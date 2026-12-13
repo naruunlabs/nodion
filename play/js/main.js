@@ -21,7 +21,7 @@ const ALL_GAMES = [Break, SpeedKick, Fight, Wall, Race, Dodge, JumpRace, Escape]
 
 const GAMES = GAME_IDS ? GAME_IDS.map(id => ALL_GAMES.find(G => G.id === id)).filter(Boolean) : ALL_GAMES;
 const ANIMALS = ['호랑이', '토끼', '곰', '용', '여우', '펭귄', '사자', '고래', '부엉이', '치타'];
-const VERSION = '0.2.3';
+const VERSION = '0.2.4';
 const RESULT_S = 5;
 const SPIN_S = 2.6;
 
@@ -420,7 +420,7 @@ function drawSelect(t) {
     if (!slots.length) drawBest();
   } else {
     eb(g, 'SELECT GAME', 1220, 60, 'right');
-    txt(g, '손을 앞으로 내밀어 카드를 잡고 옆으로 밀어요', 1220, 102, { size: 32, align: 'right' });
+    txt(g, guideStep(slots) === 2 ? '이 게임이면 한 손을 머리 위로 번쩍!' : '손을 앞으로 내밀고 옆으로 밀어 골라요', 1220, 102, { size: 32, align: 'right' });
   }
   let bx = 1220;
   const badge = (s, col, filled) => {
@@ -468,9 +468,9 @@ function drawSelect(t) {
     rr(g, 640 - bw / 2, CY - bh / 2, bw, bh, 34); g.strokeStyle = 'rgba(5,13,24,.85)'; g.lineWidth = 22; g.stroke();
     g.setLineDash([len * k, len]); g.strokeStyle = '#FACC15'; g.lineWidth = 14; g.shadowColor = '#FACC15'; g.shadowBlur = 24; g.stroke();
     g.restore();
-    const lab = '손 들고 있으면 시작!', sz = Math.round(34 + 8 * k), lw = measure(g, lab, sz) + 52, ly = CY + CH / 2 + 38;
-    rr(g, 640 - lw / 2, ly, lw, 62, 31); g.fillStyle = '#FACC15'; g.fill(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 4; g.stroke();
-    txt(g, lab, 640, ly + 33, { size: sz, color: '#2B1500', align: 'center', base: 'middle' });
+    const lab = '손 들고 있으면 시작!', sz = Math.round(32 + 6 * k), lw = measure(g, lab, sz) + 52, ly = CY + CH / 2 + 24;
+    rr(g, 640 - lw / 2, ly, lw, 56, 28); g.fillStyle = '#FACC15'; g.fill(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 4; g.stroke();
+    txt(g, lab, 640, ly + 30, { size: sz, color: '#2B1500', align: 'center', base: 'middle' });
     for (const hnd of pickHands()) if (hnd.up) {
       g.beginPath(); g.arc(hnd.x, hnd.y, 46, 0, Math.PI * 2); g.strokeStyle = 'rgba(5,13,24,.7)'; g.lineWidth = 18; g.stroke();
       ring(g, hnd.x, hnd.y, 46, k, '#FACC15', 11);
@@ -508,22 +508,82 @@ function drawSelect(t) {
 
   let warn = partial ? '뒤로 2~3걸음 · 발끝까지 보이게' : null;
   for (const s of slots) { const ck = standCheck(s); if (ck && ck[1] === C.amber) { warn = ck[0]; break; } }
-  const msg = warn ? warn
-    : idle ? (app.lock && slots.length ? '손을 머리 위로 들면 시작' : slots.length ? '잠깐만요 · 인식 중…' : '발판 위에 서면 시작해요')
-    : dp.ph === 'grab' ? '옆으로 밀어서 고르고 · 손을 내리면 놓여요' : '고른 다음 한 손을 머리 위로 들면 시작!';
-  const mc = warn ? C.amber : dp.ph === 'grab' ? C.lit : C.lime;
-  const mw = measure(g, msg, 22) + 40;
-  rr(g, 640 - mw / 2, 640, mw, 44, 999); g.fillStyle = 'rgba(5,13,24,.82)'; g.fill(); g.strokeStyle = mc; g.lineWidth = 2; g.stroke();
-  txt(g, msg, 640, 663, { size: 22, align: 'center', base: 'middle', color: mc });
+  drawGuide(t, guideStep(slots), idle && !slots.length ? 392 : 225);
+  const msg = warn || (dp.ph === 'grab' ? '잡았어요! 옆으로 밀고 · 손을 내리면 선택' : null);
+  if (msg && !(dp.upT > 0)) {
+    const mc = warn ? C.amber : C.lit, mw = measure(g, msg, 24) + 44;
+    rr(g, 640 - mw / 2, 506, mw, 48, 999); g.fillStyle = 'rgba(5,13,24,.9)'; g.fill(); g.strokeStyle = mc; g.lineWidth = 3; g.stroke();
+    txt(g, msg, 640, 531, { size: 24, align: 'center', base: 'middle', color: mc });
+  }
   if (!idle) {
     const left = Math.max(0, 10 - (app.t - app.active));
-    txt(g, Math.ceil(left) + '초 동안 안 고르면 카드가 다시 혼자 돌아요', 60, 702, { size: 15, w: 700, color: C.muted });
+    txt(g, Math.ceil(left) + '초 동안 안 고르면 카드가 다시 혼자 돌아요', 60, 112, { size: 15, w: 700, color: C.muted });
   }
   if (!CAM.on && !sim) txt(g, '카메라 화면을 기다리는 중…', 640, 300, { size: 22, w: 700, color: C.muted, align: 'center' });
 }
 
+const STEPS = [['발판 위에', '서기'], ['손 내밀고', '옆으로 밀기'], ['한 손 번쩍!', '게임 시작']];
+const guideStep = slots => !slots.length ? 0 : app.state === 'select' && dp.ph !== 'grab' && (dp.upT > 0 || dp.selT > app.st) ? 2 : 1;
+function drawGuide(t, now, x0) {
+  const w = 264, h = 132, y = 568;
+  STEPS.forEach((tx, i) => {
+    const x = x0 + i * (w + 19), on = i === now, done = i < now;
+    g.save();
+    if (on) { g.shadowColor = '#FACC15'; g.shadowBlur = 16 + 10 * Math.sin(t * 5); }
+    rr(g, x, y, w, h, 24); g.fillStyle = on ? '#12355C' : 'rgba(8,24,42,.9)'; g.fill(); g.shadowBlur = 0;
+    g.strokeStyle = on ? '#FACC15' : done ? '#4ADE80' : 'rgba(255,255,255,.35)'; g.lineWidth = on ? 6 : 3; g.stroke();
+    g.globalAlpha = on ? 1 : 0.62;
+    stepMan(i, x + 62, y + 14, on ? t : 0.9);
+    tx.forEach((ln, k) => txt(g, ln, x + 122, y + 66 + k * 33, { size: 25, w: 900, color: on && k ? '#FDE047' : '#FFFFFF' }));
+    g.globalAlpha = 1;
+    g.beginPath(); g.arc(x + 136, y + 24, 14, 0, Math.PI * 2); g.fillStyle = on ? '#FACC15' : done ? '#4ADE80' : '#8CA3B8'; g.fill();
+    txt(g, done ? '✓' : String(i + 1), x + 136, y + 25, { size: 18, w: 900, num: !done, color: '#05202A', align: 'center', base: 'middle' });
+    if (i < 2) { const ax = x + w + 9.5; g.beginPath(); g.moveTo(ax - 6, y + h / 2 - 11); g.lineTo(ax + 7, y + h / 2); g.lineTo(ax - 6, y + h / 2 + 11); g.closePath(); g.fillStyle = done ? '#4ADE80' : '#FFFFFF'; g.fill(); }
+    g.restore();
+  });
+}
+
+function stepMan(i, cx, y, t) {
+  const p = (t % 2.4) / 2.4, ease = v => v * v * (3 - 2 * v);
+  const line = (pts, col, lw) => { g.beginPath(); pts.forEach((q, n) => n ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.strokeStyle = col; g.lineWidth = lw; g.stroke(); };
+  g.save(); g.lineCap = g.lineJoin = 'round';
+  let mx = cx, lift = 0;
+  if (i === 0) {
+    const k = ease(Math.min(1, p / 0.5)); mx = cx - 26 * (1 - k); lift = p < 0.5 ? Math.abs(Math.sin(p * 4 * Math.PI)) * 5 : 0;
+    const lit = p > 0.5;
+    g.beginPath(); g.ellipse(cx, y + 100, 40, 9, 0, 0, Math.PI * 2); g.fillStyle = lit ? '#22D3EE' : '#1F5F7A'; g.fill(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 2.5; g.stroke();
+  }
+  const hy = y + 22 - lift, sh = hy + 24, hip = hy + 48, ft = y + 99 - lift;
+  let L = [[mx - 11, sh], [mx - 19, sh + 14], [mx - 17, sh + 28]], Rr = [[mx + 11, sh], [mx + 19, sh + 14], [mx + 17, sh + 28]];
+  let hand = null;
+  if (i === 1) {
+    const sw = Math.sin(p * Math.PI * 2) * 24; hand = [cx + sw, sh + 12];
+    Rr = [[mx + 11, sh], [cx + 18 + sw * 0.35, sh + 19], hand];
+  } else if (i === 2) {
+    const k = ease(Math.min(1, p / 0.25)); hand = [mx + 17 + 11 * k, sh + 28 - 58 * k];
+    Rr = [[mx + 11, sh], [mx + 19 + 6 * k, sh + 14 - 24 * k], hand];
+  }
+  for (const [col, lw] of [['#05101C', 15], ['#FFFFFF', 9]]) {
+    line([[mx - 6, hip], [mx - 10, ft]], col, lw); line([[mx + 6, hip], [mx + 10, ft]], col, lw);
+    line([[mx, sh + 4], [mx, hip - 4]], col, lw + 13); line(L, col, lw - 1);
+    if (i !== 1) line(Rr, col, lw - 1);
+    g.beginPath(); g.arc(mx, hy, 13 + (lw > 10 ? 3 : 0), 0, Math.PI * 2); g.fillStyle = col; g.fill();
+  }
+  if (i === 1) {
+    rr(g, hand[0] - 21, hand[1] - 15, 42, 29, 6); g.fillStyle = '#F97316'; g.fill(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 3; g.stroke();
+    line(Rr, '#05101C', 14); line(Rr, '#FDE047', 8);
+    for (const sd of [-1, 1]) { const ax = cx + sd * 50; line([[ax - sd * 5, hand[1] - 8], [ax + sd * 3, hand[1]], [ax - sd * 5, hand[1] + 8]], '#22D3EE', 4); }
+  }
+  if (i === 2) {
+    line(Rr, '#FDE047', 8);
+    const k = Math.max(0, Math.min(1, (p - 0.25) / 0.55));
+    if (k > 0) { g.beginPath(); g.arc(hand[0], hand[1], 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); g.strokeStyle = '#FACC15'; g.lineWidth = 5; g.stroke(); }
+  }
+  g.restore();
+}
+
 function drawBest() {
-  const x = 60, y = 476, w = 300, h = 74 + GAMES.length * 38;
+  const x = 60, y = 466, w = 300, h = 86 + GAMES.length * 38;
   glass(g, x, y, w, h, 16, 'rgba(10,24,40,.72)');
   eb(g, "TODAY'S BEST", x + 22, y + 32);
   txt(g, '오늘의 최고 기록', x + 22, y + 60, { size: 20 });
