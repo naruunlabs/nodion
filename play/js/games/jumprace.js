@@ -2,6 +2,8 @@
 
 import { C, base, PCOL, PSHORT, glass, txt, eb, pill, skeleton, hudBar, laneBg, fmtTime, rr, Pops, Shards, FX } from '../ui.js';
 
+import { spr, put } from '../sprites.js';
+
 const TARGET = 50, LIMIT = 45, TIE = 0.06, END_WAIT = 1.5;
 const TOP = 150, BOT = 590;
 
@@ -12,7 +14,7 @@ export default {
   create(env) {
     const S = {};
     for (const s of env.slots) {
-      S[s] = { count: 0, fin: null, flash: 0, boost: 0, shown: 0, jumped: 0 };
+      S[s] = { count: 0, fin: null, flash: 0, shown: 0, v: 0, jumped: 0 };
       const pl = env.pl(s); pl.rope.resetCount(); pl.rope.markStart(performance.now());
     }
     const pops = new Pops(), fx = new FX(), shards = new Shards();
@@ -34,14 +36,17 @@ export default {
       el += dt; pops.update(dt); fx.update(dt); shards.update(dt);
       for (const s of env.slots) {
         const st = S[s];
-        st.flash = Math.max(0, st.flash - dt); st.boost = Math.max(0, st.boost - dt);
-        st.shown += (st.count - st.shown) * Math.min(1, dt * 10);
+        st.flash = Math.max(0, st.flash - dt);
+
+        const om = st.fin != null ? 7 : 3;
+        st.v = Math.max(0, st.v + (om * om * (st.count - st.shown) - 2 * om * st.v) * dt);
+        st.shown = Math.min(st.count, st.shown + st.v * dt);
         if (st.fin != null) continue;
         for (const ev of env.events(s)) {
           if (ev.type !== 'rope' || st.fin != null) continue;
           st.count = Math.min(TARGET, st.count + ev.n);
           env.log?.({ s, k: 'jump', n: ev.n, c: st.count });
-          st.boost = 0.3; st.flash = 0.16; st.jumped++;
+          st.flash = 0.16; st.jumped++;
           if (st.count >= TARGET) {
             st.fin = el;
             env.snd.big(); fx.edge(env.lane(s), PCOL[s]);
@@ -56,7 +61,17 @@ export default {
       if ((endAt != null && el >= endAt) || el >= LIMIT) { el = Math.min(el, LIMIT); self.done = true; }
     };
 
-    function drawCar(g, cx, cy, col, glow) {
+    function drawCar(g, cx, cy, col, glow, sp) {
+      const im = spr(col === PCOL.p1 ? 'car' : 'car2');
+      if (im) {
+        const w = 92, h = w * im.height / im.width, cut = 0.91, y0 = -h / 2 - 10;
+        g.save(); g.translate(cx, cy);
+        if (glow) { g.shadowColor = col; g.shadowBlur = 22; }
+        const fl = h * (1 - cut) * (0.5 + 1.7 * sp) * (1 + 0.18 * Math.sin(el * 46));
+        g.drawImage(im, 0, im.height * cut, im.width, im.height * (1 - cut), -w / 2, y0 + h * cut - 0.5, w, fl);
+        g.drawImage(im, 0, 0, im.width, im.height * cut, -w / 2, y0, w, h * cut);
+        g.restore(); return;
+      }
       g.save(); g.translate(cx, cy);
       if (glow) { g.shadowColor = col; g.shadowBlur = 22; }
       g.fillStyle = '#06101c';
@@ -99,16 +114,17 @@ export default {
         g.beginPath(); g.moveTo(x + TW / 2, TOP); g.lineTo(x + TW / 2, BOT); g.stroke(); g.setLineDash([]);
         for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#12202b' : '#fff'; g.fillRect(x + 6 + i * (TW - 12) / 6, TOP - 22 + j * 9, (TW - 12) / 6, 9); }
         txt(g, 'START', x + TW / 2, BOT + 30, { size: 12, w: 800, num: true, color: 'rgba(255,255,255,.45)', align: 'center', ls: 3 });
-        txt(g, PSHORT[s] === 'P1' ? 'BLUE' : 'RED', x + TW / 2, TOP - 44, { size: 18, w: 800, num: true, color: col, align: 'center', ls: 2 });
+        if (!spr('finish')) txt(g, PSHORT[s] === 'P1' ? 'BLUE' : 'RED', x + TW / 2, TOP - 44, { size: 18, w: 800, num: true, color: col, align: 'center', ls: 2 });
 
         const p = Math.min(1, st.shown / TARGET), cy = BOT - 20 - p * (BOT - TOP - 60);
-        const hop = st.boost > 0 ? -Math.sin((0.3 - st.boost) / 0.3 * Math.PI) * 18 : 0;
-        if (st.boost > 0) {
-          g.save(); g.globalAlpha = st.boost / 0.3; g.strokeStyle = col; g.lineWidth = 4; g.lineCap = 'round';
-          for (const dx of [-18, 0, 18]) { g.beginPath(); g.moveTo(x + TW / 2 + dx, cy + hop + 62); g.lineTo(x + TW / 2 + dx, cy + hop + 62 + 40 * st.boost / 0.3); g.stroke(); }
+        const sp = Math.min(1, st.v / 3);
+        if (sp > 0.12) {
+          g.save(); g.globalAlpha = sp * 0.8; g.strokeStyle = col; g.lineWidth = 4; g.lineCap = 'round';
+          for (const dx of [-18, 0, 18]) { g.beginPath(); g.moveTo(x + TW / 2 + dx * 2, cy + 46); g.lineTo(x + TW / 2 + dx * 2, cy + 46 + 46 * sp); g.stroke(); }
           g.restore();
         }
-        drawCar(g, x + TW / 2, cy + hop, col, st.fin != null || st.boost > 0);
+        drawCar(g, x + TW / 2, cy, col, st.fin != null, sp);
+        const fin = spr('finish'); if (fin) put(g, fin, x + TW / 2, TOP - 4, TW + 18);
         const lbl = st.count + ' / ' + TARGET;
         glass(g, x + TW / 2 - 44, cy + 66, 88, 30, 15, 'rgba(6,18,33,.92)', col);
         txt(g, lbl, x + TW / 2, cy + 82, { size: 17, w: 900, num: true, align: 'center', base: 'middle' });
@@ -121,7 +137,7 @@ export default {
       fx.drawWaves(g); fx.drawEdges(g); shards.draw(g); pops.draw(g);
       const sc = {}; for (const s of env.slots) sc[s] = S[s].count;
       hudBar(g, { label: 'JUMP RACE · ' + TARGET + '회', timer: fmtTime(LIMIT - el), slots: env.slots, scores: sc });
-      if (el < 3 && S[env.slots[0]].count === 0) pill(g, '제자리에서 점프! 한 번 뛸 때마다 자동차가 앞으로', 640, 660);
+      if (el > 0 && el < 3 && S[env.slots[0]].count === 0) pill(g, '제자리에서 점프! 한 번 뛸 때마다 자동차가 앞으로', 640, 660);
     };
 
     self.result = () => {

@@ -6,6 +6,7 @@ import { T as PT } from '../pose.js';
 const DUR = 60;
 const TT0 = 2.7, TT1 = 1.9;
 const ROCK_FROM = 15;
+import { spr, put, slice3 } from '../sprites.js';
 const WIN_PRE = 0.3, WIN_POST = 0.1;
 const Z = 5, F = 1.5;
 const HORIZON = 360;
@@ -18,12 +19,12 @@ const COMBO_N = 5, COMBO_PTS = 3;
 const START_CUE = 2.0;
 
 export default {
-  id: 'escape', en: 'JUNGLE ESCAPE', name: '정글 탈출', how: '통나무는 점프 · 새는 숙이기 · 바위는 옆으로', tint: '#14532D',
-  hint: '통나무는 점프 · 새 떼는 숙이기 · 바위는 옆으로 한 걸음 · 보석은 그 자리에서 먹기',
+  id: 'escape', en: 'JUNGLE ESCAPE', name: '정글 탈출', how: '통나무는 점프 · 박쥐는 숙이기 · 바위는 옆으로', tint: '#14532D',
+  hint: '통나무는 점프 · 박쥐는 숙이기 · 바위는 옆으로 한 걸음 · 보석은 그 자리에서 먹기',
   create(env) {
     const two = env.slots.length === 2;
     const S = {};
-    for (const s of env.slots) S[s] = { score: 0, obs: [], dodged: 0, hits: 0, combo: 0, best: 0, gems: 0, hitT: 0, run: 0, runAcc: 0, runPts: 0, scroll: 0 };
+    for (const s of env.slots) S[s] = { score: 0, obs: [], dodged: 0, hits: 0, combo: 0, best: 0, gems: 0, hitT: 0, run: 0, runAcc: 0, runPts: 0, scroll: 0, bits: [] };
     const pops = new Pops(), fx = new FX(), shards = new Shards();
     let el = 0, next = 2.4, last = null;
     const self = { done: false, S };
@@ -69,6 +70,7 @@ export default {
           st.gems++; st.score += 3; env.snd.coin();
           pops.add('+3', o.x, m.base.shY, COL.gem, 52); fx.glow(o.x, m.base.shY, 2 * T, COL.gem, 0.4);
           shards.burst(o.x, m.base.shY, [COL.gem, '#FFFFFF', '#FDE68A'], 22, 520, 0.8);
+          for (let n = 0; n < 7; n++) st.bits.push({ x: o.x, y: m.base.shY, vx: (n - 3) * 95 + (Math.random() - 0.5) * 60, vy: -420 - Math.random() * 260, t: 0, w: T * (0.28 + Math.random() * 0.16) });
           o.gone = 1;
         }
         return;
@@ -104,6 +106,8 @@ export default {
       for (const s of env.slots) {
         const st = S[s];
         st.hitT = Math.max(0, st.hitT - dt);
+        for (const b of st.bits) { b.t += dt; b.vy += 1500 * dt; b.x += b.vx * dt; b.y += b.vy * dt; }
+        if (st.bits.length) st.bits = st.bits.filter(b => b.t < 0.8);
         if (!env.present(s)) continue;
         const m = env.map(s), f = m.f;
 
@@ -139,7 +143,17 @@ export default {
       path(); g.strokeStyle = '#FFFFFF'; g.lineWidth = w; g.stroke();
       g.restore();
     }
+
     function drawLog(g, x, y, len, th, a) {
+      const im = spr('log');
+      if (im) {
+        const h = th * 1.75, b = Math.abs(Math.sin(el * 8)) * th * 0.12;
+        g.save(); g.globalAlpha = a;
+        g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(x, y + h * 0.48, len * 0.49, h * 0.16, 0, 0, Math.PI * 2); g.fill();
+        g.translate(x, y - b); g.rotate(Math.sin(el * 8) * 0.012);
+        slice3(g, im, 0, 0, len, h, 0.24, 0.12);
+        g.restore(); return;
+      }
       g.save(); g.globalAlpha = a;
       const x0 = x - len / 2, x1 = x + len / 2;
       g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x, y + th * 0.62, len * 0.5, th * 0.18, 0, 0, Math.PI * 2); g.fill();
@@ -157,6 +171,15 @@ export default {
       g.restore();
     }
     function drawBirds(g, x, y, span, sz, a, t) {
+      const fr = ['bat0', 'bat1', 'bat2', 'bat1'].map(spr);
+      if (fr.every(Boolean)) {
+        g.save(); g.globalAlpha = a;
+        for (const n of [-1, 1, 0]) {
+          const p = t * 3.5 + (n + 1) * 0.31, i = fr[Math.floor(p * 4) % 4];
+          put(g, i, x + n * span * 0.62, y - (n ? 0 : sz * 0.3) - Math.cos(p * Math.PI * 2) * sz * 0.1, sz * (n ? 2.9 : 3.5));
+        }
+        g.restore(); return;
+      }
       g.save(); g.globalAlpha = a;
       for (let i = -1; i <= 1; i++) {
         const bx = x + i * span / 2, by = y + (i === 0 ? -sz * 0.35 : 0), fl = Math.sin(t * 16 + i) * 0.6;
@@ -175,7 +198,14 @@ export default {
       }
       g.restore();
     }
-    function drawRock(g, x, y, R, a) {
+    function drawRock(g, x, y, R, a, dir = 1) {
+      const im = spr('rock');
+      if (im) {
+        g.save(); g.globalAlpha = a;
+        g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(x, y + R * 0.98, R * 0.95, R * 0.17, 0, 0, Math.PI * 2); g.fill();
+        g.translate(x, y - Math.abs(Math.sin(el * 7)) * R * 0.05); g.rotate(-dir * el * 2.6);
+        put(g, im, 0, 0, R * 2.05); g.restore(); return;
+      }
       g.save(); g.globalAlpha = a;
       g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x, y + R * 0.98, R * 0.95, R * 0.16, 0, 0, Math.PI * 2); g.fill();
       const rockPath = () => {
@@ -192,6 +222,14 @@ export default {
       g.restore();
     }
     function drawGem(g, x, y, r, a, t) {
+      const im = spr('gem');
+      if (im) {
+        g.save(); g.globalAlpha = a;
+        const gl = g.createRadialGradient(x, y, r * 0.2, x, y, r * 1.9); gl.addColorStop(0, 'rgba(255,120,200,.6)'); gl.addColorStop(1, 'rgba(255,120,200,0)');
+        g.fillStyle = gl; g.fillRect(x - r * 2, y - r * 2, r * 4, r * 4);
+        g.translate(x, y + Math.sin(t * 5) * r * 0.12); g.scale(0.72 + 0.28 * Math.abs(Math.cos(t * 3)), 1);
+        put(g, im, 0, 0, r * 2.4); g.restore(); return;
+      }
       g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(1 + 0.06 * Math.sin(t * 8), 1);
       g.shadowColor = COL.gem; g.shadowBlur = r * 1.2;
       g.beginPath(); g.moveTo(0, -r); g.lineTo(r * 0.85, -r * 0.25); g.lineTo(0, r); g.lineTo(-r * 0.85, -r * 0.25); g.closePath();
@@ -225,7 +263,8 @@ export default {
         const z = ((n * 1.6 - sc) % 9.6 + 9.6) % 9.6, k = F / (z + F);
         const y = V.y + (yb - V.y) * k, hw = 18 + (bw - 18) * k, r = 46 * k;
         for (const sd of [-1, 1]) {
-          const x = V.x + sd * (hw + r * 1.2);
+          const x = V.x + sd * (hw + r * 1.2), im = spr('bush');
+          if (im) { const w = r * 3.6, h = w * im.height / im.width; g.drawImage(im, x + sd * r * 0.6 - w / 2, y - h * 0.92, w, h); continue; }
           g.fillStyle = `rgba(21,94,48,${0.75 + 0.2 * k})`;
           g.beginPath(); g.arc(x, y - r * 0.6, r, Math.PI, 0); g.arc(x + sd * r * 0.7, y - r * 0.3, r * 0.7, Math.PI, 0); g.fill();
           g.strokeStyle = 'rgba(5,46,22,.9)'; g.lineWidth = Math.max(1, 4 * k); g.stroke();
@@ -265,10 +304,12 @@ export default {
           }
           if (o.type === 'log') drawLog(g, x, y, L.w * 0.86 * k, 0.5 * T * z, a);
           else if (o.type === 'birds') drawBirds(g, x, y, 2.1 * T * z, 0.55 * T * z, a, el);
-          else if (o.type === 'rock') drawRock(g, x, y, o.R * z, a);
+          else if (o.type === 'rock') drawRock(g, x, y, o.R * z, a, o.dir);
           else drawGem(g, x, y, 0.5 * T * z, a, el);
           if (!o.judged && o.t < 1.15 && (!warn || o.t < warn.t)) warn = o;
         }
+        const gi = spr('gem');
+        if (gi) for (const b of st.bits) { g.save(); g.globalAlpha = Math.min(1, (0.8 - b.t) * 4); g.translate(b.x, b.y); g.rotate(b.vx * b.t * 0.02); put(g, gi, 0, 0, b.w); g.restore(); }
         if (m) {
           const blink = st.hitT > 0 && Math.floor(st.hitT * 5) % 2 === 0;
           skeleton(g, m.P, PCOL[s], { alpha: blink ? 0.35 : 1 });
@@ -291,7 +332,8 @@ export default {
           txt(g, '+' + st.runPts, gx + gw - 14, gy + 27, { size: 22, w: 800, num: true, align: 'right', base: 'middle', color: st.run > 0.15 ? '#BEF264' : C.muted });
         }
 
-        if (el < START_CUE) {
+        if (el > 0 && el < START_CUE) {
+
           const p = el / START_CUE, a = p < 0.75 ? 1 : 1 - (p - 0.75) / 0.25, k = p < 0.15 ? 0.6 + 0.4 * p / 0.15 : 1 + 0.05 * Math.sin(el * 12);
           g.save(); g.globalAlpha = a;
           txt(g, '달려라!', L.x + L.w / 2, 300, { size: Math.round((two ? 84 : 120) * k), w: 900, color: '#4ADE80', align: 'center', base: 'middle' });
@@ -316,8 +358,8 @@ export default {
       eb(g, 'JUNGLE ESCAPE', 640, 46, 'center', '#4ADE80');
       txt(g, fmtTime(DUR - el), 640, 86, { size: 38, w: 800, num: true, align: 'center' });
       helpRow(g, two
-        ? [['통나무 ', '점프'], ['새 떼 ', '숙이기'], ['보석 ', '+3'], ['달리면 ', '덤 점수']]
-        : [['통나무 ', '점프'], ['새 떼 ', '숙이기'], ['바위 ', '옆으로 한 걸음'], ['보석 ', '+3'], ['달리면 ', '덤 점수']], 652);
+        ? [['통나무 ', '점프'], ['박쥐 ', '숙이기'], ['보석 ', '+3'], ['달리면 ', '덤 점수']]
+        : [['통나무 ', '점프'], ['박쥐 ', '숙이기'], ['바위 ', '옆으로 한 걸음'], ['보석 ', '+3'], ['달리면 ', '덤 점수']], 652);
     };
 
     self.result = () => {

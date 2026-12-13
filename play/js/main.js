@@ -15,12 +15,13 @@ import Escape from './games/escape.js';
 import { GAME_IDS, ZONE, saveZone, resetZone } from './config.js';
 import { startLicense, LOCAL } from './license.js';
 import * as usage from './usage.js';
+import { spr, put } from './sprites.js';
 
 const ALL_GAMES = [Break, SpeedKick, Fight, Wall, Race, Dodge, JumpRace, Escape];
 
 const GAMES = GAME_IDS ? GAME_IDS.map(id => ALL_GAMES.find(G => G.id === id)).filter(Boolean) : ALL_GAMES;
 const ANIMALS = ['호랑이', '토끼', '곰', '용', '여우', '펭귄', '사자', '고래', '부엉이', '치타'];
-const VERSION = '0.1.9';
+const VERSION = '0.2.0';
 const RESULT_S = 5;
 const SPIN_S = 2.6;
 
@@ -94,7 +95,7 @@ function update(dt, t) {
     app.spinT += dt;
     if (app.spinT > SPIN_S) { app.spinT = 0; dp.pos = Math.round(dp.pos) + 1; }
     dp.shown += (dp.pos - dp.shown) * Math.min(1, dt * 4);
-    selFx.update(dt); selShards.update(dt);
+    selFx.update(dt); selShards.update(dt); selBitsUpdate(dt);
     if (app.lock) {
       if (!slots.length) { app.absentT += dt; if (app.absentT > 1) app.lock = false; } else app.absentT = 0;
       for (const s of slots) { const P = tracker.pl[s].P; if (P[15].y < P[0].y || P[16].y < P[0].y) app.lock = false; }
@@ -228,6 +229,37 @@ const wrapI = i => ((i % NG) + NG) % NG;
 const dp = { ph: 'none', armT: 0, ax: 0, ay: 0, lx: 0, ly: 0, outT: 0, pos: 0, shown: 0, snap: null, lastR: 0, tx: null, ty: null, upT: 0, mouse: null, selT: -9 };
 
 const selFx = new FX(), selShards = new Shards();
+
+const SEL_KIND = { break: 'board', jumprace: 'fire', wall: 'brick', escape: 'gem' };
+const SEL_COL = { break: ['#F5C16C', '#E39A3B', '#FFE3A8'], jumprace: ['#FF7A1A', '#FACC15', '#FFF3B0'], wall: ['#FF6B81', '#E11D74', '#FFFFFF'], escape: ['#F472B6', '#4ADE80', '#FFFFFF'] };
+let selBits = [];
+function selBurst(id) {
+  const kind = SEL_KIND[id];
+  selBits = [];
+  if (!kind) return;
+  for (let n = 0; n < 14; n++) {
+    const a = Math.PI * 2 * n / 14 + Math.random() * 0.3, v = 430 + Math.random() * 260;
+    selBits.push({ kind, x: 640 + Math.cos(a) * 170, y: CY + Math.sin(a) * 80, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.8 - 190, r: a, vr: (Math.random() - 0.5) * 9, w: 36 + Math.random() * 26, t: 0 });
+  }
+}
+function selBitsUpdate(dt) {
+  if (!selBits.length) return;
+  for (const b of selBits) { b.t += dt; b.vy += (b.kind === 'fire' ? -200 : 1100) * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.vr * dt; }
+  selBits = selBits.filter(b => b.t < 1);
+}
+function selBitsDraw() {
+  for (const b of selBits) {
+    g.save(); g.globalAlpha = Math.min(1, (1 - b.t) * 3); g.translate(b.x, b.y);
+    if (b.kind === 'fire') {
+      const r = b.w * 1.1 * (1 - b.t * 0.7), f = g.createRadialGradient(0, 0, 0, 0, 0, r);
+      f.addColorStop(0, '#FFF7C2'); f.addColorStop(0.35, '#FFC21A'); f.addColorStop(0.7, 'rgba(255,90,20,.75)'); f.addColorStop(1, 'rgba(255,60,0,0)');
+      g.fillStyle = f; g.fillRect(-r, -r, r * 2, r * 2);
+    } else if (b.kind === 'brick') {
+      g.rotate(b.r); rr(g, -b.w / 2, -b.w * 0.28, b.w, b.w * 0.56, 6); g.fillStyle = '#FF5C7A'; g.fill(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 3; g.stroke();
+    } else { g.rotate(b.r); put(g, spr(b.kind), 0, 0, b.kind === 'board' ? b.w * 1.5 : b.w); }
+    g.restore();
+  }
+}
 window.NP.pick = dp;
 const pickIdx = () => wrapI(Math.round(dp.shown));
 function pickReset() { dp.ph = 'none'; dp.snap = null; dp.tx = null; dp.upT = 0; dp.mouse = null; }
@@ -277,12 +309,13 @@ function pickUpdate(dt, t) {
     if (Math.abs(dp.snap - dp.pos) < 0.003) {
       dp.pos = dp.snap = wrapI(dp.snap); dp.shown = dp.pos; dp.snap = null; snd.select();
       dp.selT = t;
-      const sc = colOf(GAMES[pickIdx()]);
+      const sc = colOf(GAMES[pickIdx()]), sid = GAMES[pickIdx()].id;
+      selBurst(sid);
       selFx.wave(640, CY, 300, sc, 0.55, 16); selFx.wave(640, CY, 220, '#FFFFFF', 0.45, 8); selFx.glow(640, CY, 260, sc, 0.4);
-      selShards.burst(640, CY - 60, [sc, sc, '#FFFFFF', C.lime], 30, 620, 1);
+      selShards.burst(640, CY - 60, SEL_COL[sid] || [sc, sc, '#FFFFFF', C.lime], 30, 620, 1);
     }
   }
-  selFx.update(dt); selShards.update(dt);
+  selFx.update(dt); selShards.update(dt); selBitsUpdate(dt);
   const r = Math.round(dp.pos); if (r !== dp.lastR) { dp.lastR = r; snd.tick(); }
   dp.shown += (dp.pos - dp.shown) * Math.min(1, dt * 14);
 
@@ -294,7 +327,50 @@ function pickUpdate(dt, t) {
 }
 
 const CW = 380, CH = 200;
+
+const CARD_LINE = { break: '송판을 발로 차서 격파!', jumprace: '제자리 점프로 결승선까지!', wall: '구멍 모양대로 자세 잡기!', escape: '뛰고 숙이고 피해라!' };
+function cardHero(id, t, on) {
+  const s = on ? 1 : 0;
+  if (id === 'break') {
+    const hit = on ? Math.max(0, 1 - (t % 1.6) / 0.35) : 0;
+    g.save(); g.translate(296, 92); g.rotate(0.1 + Math.sin(hit * 22) * 0.07 * hit); put(g, spr('board'), 0, 0, 178 * (1 + hit * 0.1)); g.restore();
+  } else if (id === 'jumprace') {
+    put(g, spr('car2'), 252, 104 + s * Math.sin(t * 2.1) * 7, 72);
+    put(g, spr('car'), 324, 92 + s * Math.sin(t * 2.1 + 2.4) * 9, 100);
+  } else if (id === 'wall') {
+    const k = on ? 0.9 + 0.1 * ((t % 1.8) / 1.8) : 1;
+    put(g, spr('wall'), 302, 90, 160 * k);
+  } else if (id === 'escape') {
+    g.save(); g.translate(284, 152 - s * Math.abs(Math.sin(t * 7)) * 4); g.rotate(-0.1 + s * Math.sin(t * 7) * 0.02); put(g, spr('log'), 0, 0, 176); g.restore();
+    const f = on ? ['bat0', 'bat1', 'bat2', 'bat1'][Math.floor(t * 14) % 4] : 'bat1';
+    put(g, spr(f), 306, 58 - s * Math.cos(t * 22) * 4, 150);
+  }
+}
 function drawCard(G, i, held, center) {
+  const art = spr('card_' + G.id), logo = spr('title_' + G.id);
+  if (art && logo) {
+    const col = colOf(G), t = app.t;
+    g.save(); g.shadowColor = center ? col : 'rgba(0,0,0,.5)'; g.shadowBlur = held ? 55 : center ? 34 : 14; rr(g, 0, 0, CW, CH, 22); g.fillStyle = col; g.fill(); g.restore();
+    g.save(); rr(g, 0, 0, CW, CH, 22); g.clip();
+    const z = center ? 1.04 + 0.03 * Math.sin(t * 1.3) : 1.02;
+    g.drawImage(art, CW / 2 - CW * z / 2, CH / 2 - CH * z / 2, CW * z, CH * z);
+    const sh = g.createLinearGradient(0, 110, 0, CH); sh.addColorStop(0, 'rgba(4,12,24,0)'); sh.addColorStop(1, 'rgba(4,12,24,.88)');
+    g.fillStyle = sh; g.fillRect(0, 110, CW, CH - 110);
+    if (center) {
+      const x = ((t % 3.2) / 0.9) * (CW + 160) - 100;
+      if (x < CW + 100) { g.save(); g.transform(1, 0, -0.35, 1, 0, 0); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(x, 0, 46, CH); g.restore(); }
+    }
+    g.restore();
+    rr(g, 2, 2, CW - 4, CH - 4, 20); g.strokeStyle = '#FFFFFF'; g.lineWidth = center ? 6 : 4; g.stroke();
+    rr(g, -3, -3, CW + 6, CH + 6, 25); g.strokeStyle = held ? '#FFFFFF' : col; g.lineWidth = center ? 6 : 3; g.stroke();
+    if (!center) { g.save(); rr(g, -5, -5, CW + 10, CH + 10, 26); g.clip(); cardHero(G.id, t, false); g.restore(); }
+    else { g.save(); g.translate(292, 100); g.scale(1.24, 1.24); g.translate(-280, -108); cardHero(G.id, t, true); g.restore(); }
+    const lw = Math.min(G.id === 'break' ? 176 : 214, 112 * logo.width / logo.height);
+    put(g, logo, 14 + lw / 2, 78, lw * (center ? 1 + 0.02 * Math.sin(t * 4) : 1));
+    g.save(); g.lineJoin = 'round'; g.font = "900 20px 'Noto Sans KR',sans-serif"; g.strokeStyle = 'rgba(4,12,24,.9)'; g.lineWidth = 6; g.strokeText(CARD_LINE[G.id], 22, 180); g.fillStyle = '#FFFFFF'; g.fillText(CARD_LINE[G.id], 22, 180); g.restore();
+    if (!center) { rr(g, -5, -5, CW + 10, CH + 10, 26); g.fillStyle = 'rgba(4,12,24,.38)'; g.fill(); }
+    return;
+  }
   const r = { x: 0, y: 0, w: CW, h: CH }, col = colOf(G);
   g.save();
   g.shadowColor = col; g.shadowBlur = held ? 50 : center ? 30 : 0;
@@ -361,7 +437,7 @@ function drawSelect(t) {
     drawCard(G, i, held && i === c, i === c && Math.abs(d) < 0.5);
     g.restore();
   }
-  selFx.drawGlow(g); selFx.drawWaves(g); selShards.draw(g);
+  selFx.drawGlow(g); selFx.drawWaves(g); selShards.draw(g); selBitsDraw();
   const since = app.t - dp.selT;
   if (since < 1.6 && dp.ph !== 'grab') {
     const p = cardPos(0), a = since < 1.2 ? 1 : 1 - (since - 1.2) / 0.4;
@@ -443,12 +519,18 @@ function drawCount(t) {
   const left = 3 - (t - app.st);
   g.fillStyle = 'rgba(5,13,24,.3)'; g.fillRect(0, 0, W, H);
   const G = GAMES[app.gi];
-  eb(g, G.en, 640, 222, 'center');
-  txt(g, G.name, 640, 284, { size: 52, align: 'center' });
+  const logo = spr('title_' + G.id);
+  if (logo) put(g, logo, 640, 200, Math.min(440, 205 * logo.width / logo.height) * (1 + 0.03 * Math.sin(t * 5)));
+  else {
+    eb(g, G.en, 640, 222, 'center');
+    txt(g, G.name, 640, 284, { size: 52, align: 'center' });
+  }
   const n = Math.max(1, Math.ceil(left));
   ring(g, 640, 418, 92, 1 - (left % 1), C.lit, 6);
   txt(g, n, 640, 424, { size: 120, w: 800, num: true, align: 'center', base: 'middle' });
-  txt(g, G.hint, 640, 576, { size: 20, w: 700, color: C.muted, align: 'center' });
+  const hw = measure(g, G.hint, 20, 700) + 48;
+  rr(g, 640 - hw / 2, 548, hw, 44, 22); g.fillStyle = 'rgba(5,13,24,.82)'; g.fill();
+  txt(g, G.hint, 640, 577, { size: 20, w: 700, color: C.ink, align: 'center' });
 }
 function drawResult(t) {
   bg(g, 'flow');
