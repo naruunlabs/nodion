@@ -92,6 +92,7 @@ function poseBones(ang, cx, shY, hipY, T) {
 }
 const LINES = [['ls', 'le'], ['le', 'lw'], ['rs', 're'], ['re', 'rw'], ['ls', 'rs'], ['ls', 'lh'], ['rs', 'rh'], ['lh', 'rh'], ['lh', 'lk'], ['lk', 'la'], ['rh', 'rk'], ['rk', 'ra']];
 
+import { spr, put } from '../sprites.js';
 export default {
   id: 'wall', en: 'WALL', name: '벽 통과', how: '벽 구멍 모양대로 자세 잡기', tint: '#1F4A24',
   hint: '벽 10장 · 구멍 모양대로 스트레칭 자세 · 벽이 닿을 때까지 버티기',
@@ -108,11 +109,14 @@ export default {
 
     const off = document.createElement('canvas'); off.width = 1280; off.height = 720;
     const og = off.getContext('2d');
+    let rubble = [];
     let wi = 0, wt = 0, phase = 'come', at0 = null;
     const self = { done: false };
     if (env.sim) env.sim.wallPose = order[0].ang;
 
     self.update = (dt) => {
+      for (const b of rubble) { b.t += dt; if (b.t > 0) { b.vy += 1700 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.vr * dt; } }
+      if (rubble.length) rubble = rubble.filter(b => b.t < 0.75);
       wt += dt; at0 ??= performance.now() - dt * 1000; pops.update(dt); fx.update(dt); shards.update(dt);
       const pose = order[wi];
       if (env.sim) env.sim.wallPose = pose.ang;
@@ -138,6 +142,7 @@ export default {
             const L = env.lane(s), cx = L.x + L.w / 2, cy = 330;
             if (st.ok) {
               st.passed++; st.streak++; st.best = Math.max(st.best, st.streak);
+              if (spr('bricks')) for (let r = 0; r < 7; r++) for (let c = 0; c < Math.round(L.w / 130); c++) if (Math.abs(L.x + 65 + c * 130 - (env.present(s) ? env.map(s).base.hipX : cx)) > 105) rubble.push({ s, x: L.x + 65 + c * 130 + (r % 2 ? 30 : 0), y: 160 + r * 72, vx: (L.x + 65 + c * 130 - cx) * 1.5 + (Math.random() - 0.5) * 160, vy: -200 - Math.random() * 260, r: 0, vr: (Math.random() - 0.5) * 8, t: 0, sx: 10 + (c * 173 + r * 91) % 1050, sy: 4 + r * 76, L });
               fx.edge(L, C.lime); fx.wave(cx, cy, 320, C.lime, 0.5, 16); fx.wave(cx, cy, 200, '#FFFFFF', 0.4, 8);
               shards.burst(cx, cy, [C.lime, C.lit, '#FACC15', '#FFFFFF', C.blue], 40, 700, 1.1);
               if (st.streak >= 3) pops.add(st.streak + '연속!', cx, 420, C.lime, 44);
@@ -188,10 +193,14 @@ export default {
         og.beginPath(); og.roundRect(wx, wy, ww, wh, 18);
 
         og.fillStyle = failed ? 'rgba(185,28,28,.88)' : passed ? 'rgba(77,124,15,.88)' : 'rgba(15,118,110,.88)'; og.fill();
+        const tex = spr('bricks');
         og.save(); og.clip(); og.strokeStyle = 'rgba(255,255,255,.22)'; og.lineWidth = 2;
-        for (let yy = wy + 40, r = 0; yy < wy + wh; yy += 40, r++) { og.beginPath(); og.moveTo(wx, yy); og.lineTo(wx + ww, yy); og.stroke(); for (let xx = wx + (r % 2 ? 40 : 0); xx < wx + ww; xx += 80) { og.beginPath(); og.moveTo(xx, yy - 40); og.lineTo(xx, yy); og.stroke(); } }
+        if (tex) {
+          const sw = Math.min(tex.width, tex.height * ww / wh); og.drawImage(tex, (tex.width - sw) / 2, 0, sw, tex.height, wx, wy, ww, wh);
+          if (failed) { og.fillStyle = 'rgba(90,0,20,.55)'; og.fillRect(wx, wy, ww, wh); }
+        } else for (let yy = wy + 40, r = 0; yy < wy + wh; yy += 40, r++) { og.beginPath(); og.moveTo(wx, yy); og.lineTo(wx + ww, yy); og.stroke(); for (let xx = wx + (r % 2 ? 40 : 0); xx < wx + ww; xx += 80) { og.beginPath(); og.moveTo(xx, yy - 40); og.lineTo(xx, yy); og.stroke(); } }
         og.restore();
-        og.strokeStyle = col; og.lineWidth = 6; og.beginPath(); og.roundRect(wx, wy, ww, wh, 18); og.stroke();
+        og.strokeStyle = tex ? (failed || passed ? col : '#FFFFFF') : col; og.lineWidth = tex ? 10 : 6; og.beginPath(); og.roundRect(wx, wy, ww, wh, 18); og.stroke();
         const B = poseBones(pose.ang, cx, shY, hipY, T);
         og.lineCap = 'round'; og.lineJoin = 'round';
         const HW = T * 0.36;
@@ -200,10 +209,14 @@ export default {
           for (const [a, b] of LINES) { og.moveTo(B.P[a].x, B.P[a].y); og.lineTo(B.P[b].x, B.P[b].y); }
           og.stroke(); og.beginPath(); og.arc(B.head.x, B.head.y, B.head.r + (wid - HW) / 2, 0, Math.PI * 2); og.fill();
         };
-        holePath(HW + 16, '#FFFFFF', 'source-over');
+        if (tex) { holePath(HW + 34, 'rgba(60,0,50,.75)', 'source-over'); holePath(HW + 24, passed ? C.lime : '#FACC15', 'source-over'); }
+        holePath(HW + (tex ? 10 : 16), '#FFFFFF', 'source-over');
         holePath(HW, '#000', 'destination-out');
         og.globalCompositeOperation = 'source-over';
-        g.save(); g.globalAlpha = 0.6 + 0.4 * k; g.drawImage(off, 0, 0, 1280, 720); g.restore();
+        if (!(tex && phase === 'show' && st.lastOk)) { g.save(); g.globalAlpha = 0.6 + 0.4 * k; g.drawImage(off, 0, 0, 1280, 720); g.restore(); }
+        for (const b of rubble) if (b.s === s) {
+          g.save(); g.globalAlpha = Math.min(1, (0.75 - b.t) * 4); g.translate(b.x, b.y); g.rotate(b.r); rr(g, -46, -26, 92, 52, 10); g.save(); g.clip(); g.drawImage(tex, b.sx, b.sy, 138, 76, -46, -26, 92, 52); g.restore(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 4; g.stroke(); g.restore();
+        }
         if (m) {
           skeleton(g, m.P, PCOL[s]);
           if (st.seg && phase === 'come' && !st.matched) {
@@ -220,7 +233,9 @@ export default {
         const good = st.rate >= DIFF.RATIO;
         ring(g, rx, ry, 34, phase === 'show' ? (passed ? 1 : 0) : st.rate, passed || good ? C.lime : C.lit, 5);
         txt(g, phase === 'show' ? (passed ? 'OK' : '—') : Math.round(st.rate * 100) + '%', rx, ry + 1, { size: 24, w: 800, num: true, align: 'center', base: 'middle', color: passed ? C.lime : C.ink });
-        if (phase === 'show') {
+        const word = spr(st.lastOk ? 'w_pass' : 'w_miss');
+        if (phase === 'show' && word) { const pk = wt < 0.2 ? 1 + 0.5 * Math.sin(Math.PI * wt / 0.2) : 1; put(g, word, L.x + L.w / 2, 250, 330 * pk); }
+        else if (phase === 'show') {
           const pk = wt < 0.2 ? 1 + 0.5 * Math.sin(Math.PI * wt / 0.2) : 1;
           g.save(); g.font = `900 ${Math.round(110 * pk)}px Archivo, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round';
           g.strokeStyle = 'rgba(5,13,24,.85)'; g.lineWidth = 14; g.strokeText(st.lastOk ? 'PASS' : 'MISS', L.x + L.w / 2, 290);

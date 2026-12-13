@@ -5,6 +5,7 @@ import { CAM_W, CAM_H } from '../pose.js';
 
 const DUR = 30;
 const CFG = { radius: 0.70, size: 0.70, lifeMs: 2700 };
+import { spr, put } from '../sprites.js';
 const HIT_R = 0.10 * CAM_W * CFG.radius;
 const ZONES = { solo: [0.15, 0.85], first: [0.08, 0.42], second: [0.58, 0.92] };
 const TOP = [0.42, 0.82];
@@ -41,7 +42,7 @@ export default {
     const zoneOf = s => env.solo ? ZONES.solo : (s === env.slots[0] ? ZONES.first : ZONES.second);
     for (const s of env.slots) S[s] = { score: 0, combo: 0, best: 0, missed: 0, targets: [], flash: 0 };
     const pops = new Pops(), shards = new Shards(), fx = new FX();
-    let time = DUR;
+    let time = DUR, halves = [];
     const self = { done: false };
 
     const toScr = (s) => {
@@ -63,6 +64,7 @@ export default {
       const X = M.x(tg.x), Y = M.y(tg.y);
 
       shards.burst(X, Y, MATS[tg.mat].bits, 28, 560, 1.4);
+      if (tg.mat === 'board') for (const d of [-1, 1]) halves.push({ x: X, y: Y, d, k: M.k, vx: d * (300 + Math.random() * 120), vy: -330 - Math.random() * 120, r: 0, vr: d * (4 + Math.random() * 3), t: 0 });
       fx.wave(X, Y, 170, '#FFFFFF', 0.45, 14);
       fx.wave(X, Y, 120, C.lit, 0.35, 8);
       fx.glow(X, Y, 170, C.lit);
@@ -75,7 +77,10 @@ export default {
     }
 
     self.update = (dt) => {
-      time -= dt; pops.update(dt); shards.update(dt); fx.update(dt);
+      time -= dt;
+      for (const h of halves) { h.t += dt; h.vy += 1500 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.r += h.vr * dt; }
+      halves = halves.filter(h => h.t < 0.9);
+      pops.update(dt); shards.update(dt); fx.update(dt);
       for (const s of env.slots) {
         const st = S[s];
         st.flash = Math.max(0, st.flash - dt);
@@ -103,6 +108,7 @@ export default {
     };
 
     function drawMat(g, mat, w, h, t) {
+      if (mat === 'board' && spr('plank')) { put(g, spr('plank'), 0, 0, w * 1.16); return; }
       g.shadowColor = '#000'; g.shadowBlur = 14; g.shadowOffsetY = 6;
       if (mat === 'board') {
         const lg = g.createLinearGradient(0, -h / 2, 0, h / 2); lg.addColorStop(0, '#F1CF94'); lg.addColorStop(1, '#C8964F');
@@ -159,6 +165,15 @@ export default {
       g.restore();
     }
 
+    function drawHalf(g, h) {
+      const im = spr('plank'); if (!im) return;
+      const w = 128 * h.k, ht = w * im.height / im.width, z = [0, 9, -8, 10, -6, 5, 0];
+      g.save(); g.globalAlpha = Math.min(1, (0.9 - h.t) * 4); g.translate(h.x, h.y); g.rotate(h.r);
+      g.beginPath(); z.forEach((v, i) => g.lineTo(v * h.k, -ht / 2 + ht * i / 6)); g.lineTo(h.d * w, ht / 2); g.lineTo(h.d * w, -ht / 2); g.closePath();
+      g.save(); g.clip(); put(g, im, 0, 0, w); g.restore();
+      g.beginPath(); z.forEach((v, i) => g.lineTo(v * h.k, -ht / 2 + ht * i / 6)); g.strokeStyle = '#FFF3C4'; g.lineWidth = 5 * h.k; g.lineJoin = 'round'; g.stroke();
+      g.restore();
+    }
     self.draw = (g) => {
       base(g);
       for (const s of env.slots) {
@@ -177,6 +192,7 @@ export default {
       }
       fx.drawGlow(g); fx.drawWaves(g); fx.drawEdges(g);
       if (env.slots.length === 2) { g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(639, 0, 2, 720); }
+      for (const h of halves) drawHalf(g, h);
       shards.draw(g); pops.draw(g);
       const sc = {}; for (const s of env.slots) sc[s] = S[s].score;
       hudBar(g, { label: 'BREAK', timer: fmtTime(time), slots: env.slots, scores: sc });

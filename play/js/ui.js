@@ -10,6 +10,7 @@ export const PCOL = { p1: C.blue, p2: C.red, cpu: C.red };
 export const PNAME = { p1: 'PLAYER 1', p2: 'PLAYER 2', cpu: 'CPU' };
 export const PSHORT = { p1: 'P1', p2: 'P2', cpu: 'CPU' };
 
+import { toyText } from './sprites.js';
 export const W = 1280, H = 720;
 
 export const CAM = { on: false, veil: 0.18 };
@@ -196,6 +197,9 @@ export class Pops {
 
     for (const p of this.a) {
       const k = p.t < 0.2 ? 1 + 0.6 * Math.sin(Math.PI * p.t / 0.2) : 1;
+      g.save(); g.globalAlpha = Math.min(1, 2.5 * (1 - p.t));
+      const toy = toyText(g, p.text, p.x, p.y - p.t * 60 - p.size * 0.35, p.size * 1.45 * k); g.restore();
+      if (toy) continue;
       const o = { size: Math.round(p.size * k), w: 900, num: /^[A-Z0-9+\-\s!.]+$/.test(p.text), align: 'center', alpha: Math.min(1, 2.5 * (1 - p.t)) };
       g.save(); setFont(g, o.size, 900, o.num); g.lineJoin = 'round'; g.globalAlpha = o.alpha; g.textAlign = 'center';
       g.strokeStyle = 'rgba(5,13,24,.85)'; g.lineWidth = Math.max(4, o.size * 0.14); g.strokeText(String(p.text), p.x, p.y - p.t * 60); g.restore();

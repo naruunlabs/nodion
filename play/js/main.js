@@ -15,13 +15,13 @@ import Escape from './games/escape.js';
 import { GAME_IDS, ZONE, saveZone, resetZone } from './config.js';
 import { startLicense, LOCAL } from './license.js';
 import * as usage from './usage.js';
-import { spr, put } from './sprites.js';
+import { spr, put, num, numW, isNum } from './sprites.js';
 
 const ALL_GAMES = [Break, SpeedKick, Fight, Wall, Race, Dodge, JumpRace, Escape];
 
 const GAMES = GAME_IDS ? GAME_IDS.map(id => ALL_GAMES.find(G => G.id === id)).filter(Boolean) : ALL_GAMES;
 const ANIMALS = ['호랑이', '토끼', '곰', '용', '여우', '펭귄', '사자', '고래', '부엉이', '치타'];
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const RESULT_S = 5;
 const SPIN_S = 2.6;
 
@@ -149,7 +149,11 @@ function draw(t) {
   if (app.state === 'boot') bg(g, 'flow');
   else if (app.state === 'attract' || app.state === 'select') drawSelect(t);
   else if (app.state === 'count') { app.game.draw(g, t); drawCount(t); }
-  else if (app.state === 'play') app.game.draw(g, t);
+  else if (app.state === 'play') {
+    app.game.draw(g, t);
+    const e = t - app.st, im = spr('w_go');
+    if (e < 0.7 && im && GAMES[app.gi].id !== 'escape') { g.save(); g.globalAlpha = Math.min(1, (0.7 - e) * 5); put(g, im, 640, 360, 420 * (0.6 + 0.4 * backOut(e / 0.2)) * (1 + Math.max(0, e - 0.5) * 2)); g.restore(); }
+  }
   else if (app.state === 'result') drawResult(t);
   if (app.zone) drawZone();
   if (app.help) drawHelp();
@@ -526,55 +530,86 @@ function drawCount(t) {
     txt(g, G.name, 640, 284, { size: 52, align: 'center' });
   }
   const n = Math.max(1, Math.ceil(left));
-  ring(g, 640, 418, 92, 1 - (left % 1), C.lit, 6);
-  txt(g, n, 640, 424, { size: 120, w: 800, num: true, align: 'center', base: 'middle' });
+  const f = 1 - (left % 1 || 1);
+  if (!num(g, String(n), 640, 424, 250 * (f < 0.16 ? 1.7 - 0.7 * backOut(f / 0.16) : 1 - (f - 0.16) * 0.16))) txt(g, n, 640, 424, { size: 120, w: 800, num: true, align: 'center', base: 'middle' });
   const hw = measure(g, G.hint, 20, 700) + 48;
   rr(g, 640 - hw / 2, 548, hw, 44, 22); g.fillStyle = 'rgba(5,13,24,.82)'; g.fill();
   txt(g, G.hint, 640, 577, { size: 20, w: 700, color: C.ink, align: 'center' });
 }
+
+const CONF = Array.from({ length: 70 }, (_, i) => ({ x: (i * 197) % 1280, v: 150 + (i * 53) % 190, p: (i * 91) % 760, w: 10 + i % 9, c: ['#FACC15', '#F472B6', '#38BDF8', '#A3E635', '#FB923C', '#FFFFFF'][i % 6], s: 2 + i % 5 }));
+const backOut = k => { k = Math.max(0, Math.min(1, k)) - 1; return Math.max(0, k * k * (2.7 * k + 1.7) + 1); };
+let _grey = null;
+function greyStar(st) {
+  if (!_grey) { _grey = document.createElement('canvas'); _grey.width = st.width; _grey.height = st.height; const c = _grey.getContext('2d'); c.drawImage(st, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#7F93AA'; c.fillRect(0, 0, st.width, st.height); }
+  return _grey;
+}
 function drawResult(t) {
   bg(g, 'flow');
-  const r = app.result, G = GAMES[app.gi];
+  const r = app.result, G = GAMES[app.gi], e = t - app.st, col = colOf(G);
+
+  g.save(); g.translate(640, 330); g.rotate(t * 0.12); g.globalAlpha = 0.2; g.fillStyle = col;
+  for (let k = 0; k < 12; k++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(900, -110); g.lineTo(900, 110); g.closePath(); g.fill(); }
+  g.restore();
+
+  g.save();
+  for (const p of CONF) { const y = (p.p + p.v * e) % 780 - 40; g.save(); g.translate(p.x + Math.sin(t * p.s + p.p) * 18, y); g.rotate(t * p.s); g.scale(1, Math.cos(t * p.s * 1.7)); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.w / 3, p.w, p.w * 0.66); g.restore(); }
+  g.restore();
   titleBlock();
-  eb(g, G.en + ' · RESULT', 640, 70, 'center');
-  if (r.winner) {
-    const a = PSHORT[r.winner], b = ' 승리';
-    const wa = measure(g, a, 52, 800, true), wb = measure(g, b, 52);
-    txt(g, a, 640 - (wa + wb) / 2, 128, { size: 52, w: 800, num: true, color: PCOL[r.winner] });
-    txt(g, b, 640 - (wa + wb) / 2 + wa, 128, { size: 52 });
-  } else txt(g, r.title || '끝!', 640, 128, { size: 52, align: 'center' });
-  const keys = Object.keys(r.cards);
-  const cw = 440, ch = 380, gap = 40;
-  const x0 = 640 - (keys.length * cw + (keys.length - 1) * gap) / 2;
+  const keys = Object.keys(r.cards), two = keys.length > 1;
+  const hk = backOut(e / 0.35), ty = 98;
+  const won = two && r.winner;
+  const word = won ? 'w_win' : r.title === '무승부' ? 'w_draw' : r.title === '완주!' ? 'w_goal' : /끝!$/.test(r.title || '') ? 'w_end' : null;
+  if (word && spr(word)) {
+    const im = spr(word), h = 124 * hk, w = h * im.width / im.height;
+    if (won) {
+      const ph = 92 * hk, pw = ph * 1.5;
+      rr(g, 640 - (w + pw + 16) / 2, ty - ph / 2, pw, ph, ph / 2); g.fillStyle = PCOL[r.winner]; g.fill(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 6; g.stroke();
+      txt(g, PSHORT[r.winner], 640 - (w + pw + 16) / 2 + pw / 2, ty + 3, { size: Math.max(1, Math.round(56 * hk)), w: 900, num: true, align: 'center', base: 'middle' });
+      put(g, im, 640 + (pw + 16) / 2, ty, w);
+    } else put(g, im, 640, ty, w);
+  } else {
+    const s = r.title || '끝!';
+    g.save(); g.translate(640, ty); g.scale(hk, hk); g.font = "900 60px 'Noto Sans KR',sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.strokeStyle = '#FFFFFF'; g.lineWidth = 24; g.strokeText(s, 0, 0); g.strokeStyle = '#0B1440'; g.lineWidth = 14; g.strokeText(s, 0, 0);
+    const y2 = g.createLinearGradient(0, -30, 0, 30); y2.addColorStop(0, '#FFE81A'); y2.addColorStop(1, '#FF7A00'); g.fillStyle = y2; g.fillText(s, 0, 0); g.restore();
+  }
+  const cw = 440, ch = 392, gap = 56, x0 = 640 - (keys.length * cw + (keys.length - 1) * gap) / 2;
   keys.forEach((s, i) => {
-    const c = r.cards[s], x = x0 + i * (cw + gap), y = 172;
-    const win = r.winner === s;
-    glass(g, x, y, cw, ch, 18, win ? 'rgba(12,33,54,.94)' : 'rgba(12,33,54,.8)', win ? PCOL[s] : C.line);
-    if (win) { rr(g, x, y, cw, ch, 18); g.strokeStyle = PCOL[s]; g.lineWidth = 3; g.stroke(); }
-    txt(g, PNAME[s], x + 36, y + 50, { size: 20, w: 800, num: true, color: PCOL[s], ls: 2 });
-    if (r.newRec && r.newRec[s]) tag(g, '오늘 신기록', x + cw - 36 - measure(g, '오늘 신기록', 18) - 32, y + 24, C.amber, { size: 18 });
-    const bw = measure(g, c.big, 96, 800, true);
-    txt(g, c.big, x + 36, y + 150, { size: 96, w: 800, num: true });
-    txt(g, c.unit, x + 46 + bw, y + 150, { size: 22, w: 700, color: C.muted });
+    const c = r.cards[s], x = x0 + i * (cw + gap), y = 182, win = !two || r.winner === s, pc = two ? PCOL[s] : col;
+    g.save(); g.shadowColor = win ? pc : 'rgba(0,0,0,.5)'; g.shadowBlur = win ? 36 : 14; rr(g, x, y, cw, ch, 30); g.fillStyle = '#FFFFFF'; g.fill(); g.restore();
+    rr(g, x + 7, y + 7, cw - 14, ch - 14, 24); g.fillStyle = pc; g.fill();
+    const lg = g.createLinearGradient(0, y, 0, y + ch); lg.addColorStop(0, '#173A5E'); lg.addColorStop(1, '#0A1B30');
+    rr(g, x + 15, y + 15, cw - 30, ch - 30, 18); g.fillStyle = lg; g.fill();
+    rr(g, x + 30, y - 18, 150, 42, 21); g.fillStyle = pc; g.fill(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 4; g.stroke();
+    txt(g, PNAME[s], x + 105, y + 4, { size: 19, w: 900, num: true, align: 'center', base: 'middle', color: '#05202A' });
+
     for (let k = 0; k < 3; k++) {
-      const sx = x + 48 + k * 36, sy = y + 192;
-      g.save(); g.translate(sx, sy); g.beginPath();
-      for (let j = 0; j < 10; j++) { const rad = j % 2 ? 6 : 13, a = -Math.PI / 2 + j * Math.PI / 5; g.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); }
-      g.closePath();
-      if (k < c.stars) { g.fillStyle = C.lime; g.fill(); } else { g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 1.5; g.stroke(); }
-      g.restore();
+      const sx = x + cw / 2 + (k - 1) * 104, sy = y + 82 - (k === 1 ? 12 : 0), sz = k === 1 ? 104 : 88, st = spr('star');
+      if (!st) continue;
+      g.save(); g.globalAlpha = 0.3; put(g, greyStar(st), sx, sy, sz); g.restore();
+      const q = (e - 0.6 - k * 0.3) / 0.28;
+      if (k < c.stars && q > 0) { g.save(); g.translate(sx, sy); const z = q < 1 ? 2.2 - 1.2 * backOut(q) : 1 + 0.03 * Math.sin(t * 5 + k); g.scale(z, z); g.rotate((1 - Math.min(1, q)) * 0.7); g.globalAlpha = Math.min(1, q * 2); put(g, st, 0, 0, sz); g.restore(); }
     }
+
+    const v = parseFloat(c.big), dec = (String(c.big).split('.')[1] || '').length, shown = isNum(String(c.big)) && isFinite(v) ? (v * Math.min(1, e / 0.8)).toFixed(dec) : null;
+    const nh = 112, uw = measure(g, c.unit, 26, 900), nw = shown ? numW(String(c.big), nh) : 0, bx = x + cw / 2 - (nw + 10 + uw) / 2;
+    if (shown && num(g, shown, bx, y + 198, nh, 'left')) txt(g, c.unit, bx + nw + 10, y + 232, { size: 26, w: 900 });
+    else txt(g, c.big + ' ' + c.unit, x + cw / 2, y + 220, { size: 60, w: 900, align: 'center' });
     c.rows.forEach(([lab, val], k) => {
-      const ry = y + 232 + k * 46;
-      g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x + 36, ry, cw - 72, 1.5);
-      txt(g, lab, x + 36, ry + 32, { size: 20, w: 700, color: C.muted });
-      txt(g, val, x + cw - 36, ry + 32, { size: 28, w: 800, num: true, align: 'right' });
+      const n3 = c.rows.length > 2, rh = n3 ? 32 : 43, ry = y + (n3 ? 262 : 268) + k * (rh + (n3 ? 5 : 7));
+      rr(g, x + 32, ry, cw - 64, rh, rh / 3); g.fillStyle = 'rgba(255,255,255,.1)'; g.fill();
+      txt(g, lab, x + 50, ry + rh / 2 + 1, { size: n3 ? 18 : 20, w: 900, color: '#CFE3F5', base: 'middle' });
+      txt(g, val, x + cw - 50, ry + rh / 2 + 1, { size: n3 ? 21 : 25, w: 900, num: true, align: 'right', base: 'middle', color: '#FDE68A' });
     });
+    if (two && r.winner === s) put(g, spr('trophy'), x + (i ? cw + 62 : -62), y + ch - 80 + Math.sin(t * 4) * 4, 150 * backOut((e - 0.3) / 0.35));
+    if (r.newRec && r.newRec[s] && spr('w_new')) { g.save(); g.translate(x + cw - 50, y + 4); g.rotate(0.12 + Math.sin(t * 6) * 0.03); put(g, spr('w_new'), 0, 0, 178 * backOut((e - 1) / 0.35)); g.restore(); }
   });
-  const left = Math.max(0, RESULT_S - (t - app.st));
-  ring(g, 400, 626, 22, left / RESULT_S, C.lit, 4);
-  txt(g, Math.ceil(left), 400, 627, { size: 18, w: 800, num: true, align: 'center', base: 'middle' });
-  txt(g, '초 뒤 게임 고르기로 · 아무도 없으면 대기 화면', 436, 627, { size: 20, w: 700, color: C.muted, base: 'middle' });
+  if (!two && r.cards[keys[0]].stars === 3) for (const d of [-1, 1]) put(g, spr('trophy'), 640 + d * 360, 420 + Math.sin(t * 4 + d) * 8, 190 * backOut((e - 1.3) / 0.4));
+  const left = Math.max(0, RESULT_S - e), msg = Math.ceil(left) + '초 뒤 게임 고르기로', mw = measure(g, msg, 20, 700) + 90;
+  rr(g, 640 - mw / 2, 624, mw, 50, 25); g.fillStyle = 'rgba(5,13,24,.82)'; g.fill();
+  ring(g, 640 - mw / 2 + 28, 649, 14, left / RESULT_S, C.lit, 5);
+  txt(g, msg, 640 - mw / 2 + 56, 650, { size: 20, w: 700, base: 'middle' });
 }
 function drawHelp() {
   glass(g, 130, 110, 1020, 500, 18, 'rgba(5,13,24,.95)');
@@ -713,7 +748,7 @@ function run() {
       update(step, app.t);
       tracker.clearEvents();
     }
-    draw(t);
+    try { draw(t); } catch (e) { console.error('그리기 오류', e); if (g.reset) g.reset(); }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
