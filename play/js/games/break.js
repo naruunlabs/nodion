@@ -43,7 +43,7 @@ export default {
     for (const s of env.slots) S[s] = { score: 0, combo: 0, best: 0, missed: 0, targets: [], flash: 0 };
     const pops = new Pops(), shards = new Shards(), fx = new FX();
     let time = DUR, halves = [];
-    const self = { done: false };
+    const self = { done: false, get hurry() { return time <= 10; } };
 
     const toScr = (s) => {
       const L = env.lane(s), [x0, x1] = env.region(s), k = L.h / CAM_H, cx = (x0 + x1) / 2;

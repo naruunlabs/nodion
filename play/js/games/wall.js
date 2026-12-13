@@ -111,7 +111,7 @@ export default {
     const og = off.getContext('2d');
     let rubble = [];
     let wi = 0, wt = 0, phase = 'come', at0 = null;
-    const self = { done: false };
+    const self = { done: false, get hurry() { return wi >= N - 2; } };
     if (env.sim) env.sim.wallPose = order[0].ang;
 
     self.update = (dt) => {

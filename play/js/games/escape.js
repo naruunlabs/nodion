@@ -32,7 +32,7 @@ export default {
     for (const s of env.slots) S[s] = { score: 0, obs: [], dodged: 0, hits: 0, combo: 0, best: 0, gems: 0, hitT: 0, run: 0, runAcc: 0, runPts: 0, scroll: 0, bits: [] };
     const pops = new Pops(), fx = new FX(), shards = new Shards();
     let el = 0, next = 2.4, last = null;
-    const self = { done: false, S };
+    const self = { done: false, S, get hurry() { return el >= DUR - 10; } };
 
     let made = 0;
     function pickType() {

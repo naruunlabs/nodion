@@ -4,6 +4,7 @@ import { Camera, Tracker, Sim, mapPlayer, CAM_W, CAM_H } from './pose.js';
 import { C, CAM, PCOL, PNAME, PSHORT, W, H, bg, glass, txt, eb, ring, rr, skeleton, measure, tag, clamp, dist, FX, Shards } from './ui.js';
 import { drawScene } from './scenes.js';
 import { unlock, snd } from './sound.js';
+import * as music from './music.js';
 import Break from './games/break.js';
 import SpeedKick from './games/speedkick.js';
 import Race from './games/race.js';
@@ -12,7 +13,7 @@ import Fight from './games/fight.js';
 import Dodge from './games/dodge.js';
 import JumpRace from './games/jumprace.js';
 import Escape from './games/escape.js';
-import { GAME_IDS, ZONE, saveZone, resetZone } from './config.js';
+import { GAME_IDS, TRIAL_GAMES, ZONE, saveZone, resetZone } from './config.js';
 import { startLicense, LOCAL } from './license.js';
 import * as usage from './usage.js';
 import { spr, put, num, numW, isNum } from './sprites.js';
@@ -21,7 +22,7 @@ const ALL_GAMES = [Break, SpeedKick, Fight, Wall, Race, Dodge, JumpRace, Escape]
 
 const GAMES = GAME_IDS ? GAME_IDS.map(id => ALL_GAMES.find(G => G.id === id)).filter(Boolean) : ALL_GAMES;
 const ANIMALS = ['호랑이', '토끼', '곰', '용', '여우', '펭귄', '사자', '고래', '부엉이', '치타'];
-const VERSION = '0.2.5';
+const VERSION = '0.2.6';
 const RESULT_S = 5;
 const SPIN_S = 2.6;
 
@@ -59,7 +60,7 @@ function go(s) {
   if (s === 'attract') { app.spinT = 0; pickReset(); dp.pos = Math.round(dp.pos); }
   if (s !== 'count' && s !== 'play') tracker.unlock();
 }
-window.NP = { app, tracker };
+window.NP = { app, tracker, music };
 
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function loadBest() { try { return JSON.parse(localStorage.getItem('naruunplay.best.' + today())) || {}; } catch (e) { return {}; } }
@@ -94,6 +95,17 @@ function startGame(i) {
   snd.pick(); snd.big?.();
   go('count');
 }
+
+function musicTick() {
+  const s = app.state;
+  if (s === 'attract') music.follow('lobby', app.t - app.st > 300 ? 0.35 : 0.7);
+  else if (s === 'select') music.follow('lobby');
+  else if (s === 'play') music.follow(GAMES[app.gi].id, 1, app.game.hurry ? 1.08 : 1);
+  else if (s === 'result') music.follow('result', 1.2);
+  else music.follow(null);
+}
+
+for (const k of ['big', 'bad', 'ok']) { const f = snd[k]; snd[k] = () => { music.duck(0.25); f(); }; }
 
 function update(dt, t) {
   const slots = tracker.slots();
@@ -143,7 +155,7 @@ function finish() {
   saveBest(best);
   app.result = r;
   usage.endRound('done', r);
-  snd.win();
+  if (!music.has('result')) snd.win();
   go('result');
 }
 
@@ -699,7 +711,7 @@ function drawHelp() {
     ['P2', 'J·L 옆으로 · I 점프 · K 숙이기 · U 발차기 · O 주먹'],
     ['', 'P 필살기 · ; 달리기 · H 무릎 높이 · M 벽 자세 맞추기'],
     ['사람', '` 키: P1 들어오기/나가기 · Tab: P2 들어오기/나가기 · B: 뒤쪽 구경꾼'],
-    ['화면', '숫자 게임 바로 시작 · Enter 다음 · Esc 대기 · C 구역 점검(밝기 - =) · 두 번 클릭 전체 화면'],
+    ['화면', '숫자 게임 바로 시작 · Enter 다음 · Esc 대기 · C 구역 점검(밝기 - = · 음악 , .) · 두 번 클릭 전체 화면'],
     ['', 'F1 이 안내 닫기']
   ];
   rows.forEach(([a, b], i) => {
@@ -716,6 +728,7 @@ function zoneKey(e) {
   else if (k === ']') ZONE.minTorso = Math.min(200, ZONE.minTorso + 5);
   else if (k === '-') ZONE.bright = Math.max(0.8, Math.round((ZONE.bright - 0.1) * 10) / 10);
   else if (k === '=' || k === '+') ZONE.bright = Math.min(2.2, Math.round((ZONE.bright + 0.1) * 10) / 10);
+  else if (k === ',' || k === '.') { music.setVolume(music.volume() + (k === '.' ? 0.1 : -0.1)); return true; }
   else if (k === '0') { resetZone(); return true; }
   else return false;
   saveZone(); return true;
@@ -742,7 +755,7 @@ function drawZone() {
   eb(g, 'ZONE CHECK', 40, 52);
   txt(g, `플레이어 ${nOk}명 · 제외 ${nNo}명` + (tracker.locked ? ` · 판 진행 중(${tracker.locked.length}인 고정)` : ''), 40, 86, { size: 22 });
   txt(g, `발 기준선 ${ZONE.footLine || '끔'} (↑↓) · 최소 몸통 ${ZONE.minTorso} ([ ]) · 밝기 ${ZONE.bright.toFixed(1)} (- =) · 0 처음값`, 40, 118, { size: 16, w: 700, color: C.muted });
-  txt(g, 'C 키로 닫기 · 값은 이 PC 에 저장됩니다', 40, 146, { size: 15, w: 700, color: C.muted });
+  txt(g, `음악 ${music.volume() ? Math.round(music.volume() * 100) + '%' : '끔'} (, .) · C 키로 닫기 · 값은 이 PC 에 저장됩니다`, 40, 146, { size: 15, w: 700, color: C.muted });
   const fps = 1000 / perf.frame;
   txt(g, `속도 1초 ${fps.toFixed(0)}장면 · 몸 인식 ${perf.ai.toFixed(0)}ms` + (fps < 12 ? ' · 느림' : ''), 40, 180, { size: 20, w: 800, color: fps < 12 ? C.miss : C.lime });
 }
@@ -826,6 +839,7 @@ function run() {
       if (errs === 30 && app.state !== 'attract') { try { go('attract'); } catch (_) { app.state = 'attract'; } }
       if (errs === 120 && cam && !sim) { errs = 0; cam.load(cam.kind).catch(() => {}); }
     }
+    try { musicTick(); } catch (e) {}
     try { draw(t); } catch (e) { console.error('그리기 오류', e); if (g.reset) g.reset(); }
     requestAnimationFrame(frame);
   };
@@ -930,3 +944,4 @@ document.fonts.load('800 20px Archivo').catch(() => {}).finally(() => {
     onLock: () => { go('attract'); bootSay(...KEY_SAY); }
   });
 });
+music.preload(['lobby', ...GAMES.map(G => G.id).filter(id => TRIAL_GAMES.includes(id)), 'result']);

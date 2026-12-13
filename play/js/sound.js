@@ -5,6 +5,9 @@ export function unlock() {
   if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } }
   if (ac.state === 'suspended') ac.resume();
 }
+export const audio = () => ac;
+
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 const VOL = 2.2;
 function tone(freq, dur, type = 'sine', vol = 0.12, slide = 0, delay = 0) {
   if (!ac) unlock();

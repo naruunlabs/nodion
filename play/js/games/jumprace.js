@@ -19,7 +19,7 @@ export default {
     }
     const pops = new Pops(), fx = new FX(), shards = new Shards();
     let el = 0, endAt = null;
-    const self = { done: false };
+    const self = { done: false, get hurry() { return env.slots.some(s => S[s].count >= TARGET - 10); } };
     const two = env.slots.length === 2;
 
     const TW = 120;
