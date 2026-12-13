@@ -234,13 +234,24 @@ function judge(L) {
 }
 
 export class Camera {
-  constructor() { this.video = null; this.lm = null; this.lastVT = -1; this.kind = 'full'; }
+  constructor() { this.video = null; this.lm = null; this.lastVT = -1; this.kind = 'full'; this.newAt = 0; this.okAt = 0; this.tries = 0; }
+  stop() { try { for (const tr of this.video?.srcObject?.getTracks() || []) tr.stop(); } catch (e) {} }
+
+  stalled(nowMs, ms = 4000) {
+    if (!this.video) return false;
+    const tr = this.video.srcObject?.getVideoTracks()[0];
+    if (!tr || tr.readyState === 'ended') return true;
+    if (!tr.muted && nowMs - this.newAt <= ms) { this.okAt = nowMs; return false; }
+    return nowMs - (this.okAt || this.newAt) > ms;
+  }
   async start(video) {
+    this.stop();
     const st = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false });
-    video.srcObject = st; await video.play(); this.video = video;
+    video.srcObject = st; await video.play(); this.video = video; this.lastVT = -1; this.newAt = this.okAt = performance.now();
   }
   async load(kind = 'full') {
-    const { PoseLandmarker, FilesetResolver } = await import(BUNDLE);
+    const { PoseLandmarker, FilesetResolver } = await import(this.tries++ ? BUNDLE + '?r=' + this.tries : BUNDLE);
+
     const vision = await FilesetResolver.forVisionTasks(WASM);
     const mk = delegate => PoseLandmarker.createFromOptions(vision, { baseOptions: { modelAssetPath: MODEL[kind], delegate }, runningMode: 'VIDEO', numPoses: 4 });
     try { this.lm = await mk('GPU'); } catch (e) { console.warn('GPU 실패 → CPU', e); this.lm = await mk('CPU'); }
@@ -249,7 +260,7 @@ export class Camera {
   detect(nowMs) {
     const v = this.video;
     if (!v || !this.lm || v.readyState < 2 || v.currentTime === this.lastVT) return null;
-    this.lastVT = v.currentTime;
+    this.lastVT = v.currentTime; this.newAt = performance.now();
     const r = this.lm.detectForVideo(v, nowMs);
     const vw = v.videoWidth, vh = v.videoHeight;
     const sc = CAM_H / vh, offX = (CAM_W - vw * sc) / 2;

@@ -3,8 +3,10 @@
 const VERIFY_URL = 'https://ebgoolsymyzkftvavpyj.supabase.co/functions/v1/verify-play';
 const PUBKEY = { kty: 'EC', crv: 'P-256', x: 'TRVuOcoZYEagtQgi5GRgUOSIkAjiW_aUS4O9U6cfK0I', y: 'IknjHnofBQw-5FhVBgeI2hx9WFT4OIs90G4aPYBNbuc' };
 const LS_AUTH = 'npl_auth_v1', LS_DEV = 'npl_device_id';
-const RECHECK_MS = 30 * 60000, STALE_MS = 7 * 86400000;
-export const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const RECHECK_MS = 30 * 60000, RETRY_MS = 60000;
+
+const REFUSE = { inactive: '사용이 중지된 라이선스입니다.', trial_expired: '체험 기간이 끝났습니다.', expired: '라이선스 사용 기간이 끝났습니다.', device_limit: '등록된 기기 수를 모두 사용 중입니다.' };
+export const LOCAL = false;
 
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -50,13 +52,13 @@ async function verifyOnline(key) {
 }
 
 export function startLicense(o) {
-  let claims = null, pending = '', lastCheck = 0;
+  let claims = null, pending = '', lastCheck = 0, waitNet = false;
   const info = c => ({ store: c.dj || '나른플레이', lic: c.bt ? 'beta' : (c.tr || c.lt === 'trial') ? 'trial' : 'lifetime' });
   const expired = () => !!claims && ((claims.sxp && Date.now() > claims.sxp) || (claims.exp && Date.now() > claims.exp));
   const showGate = msg => { o.gate.box.hidden = false; o.gate.err.textContent = msg || ''; o.onNeedKey?.(); o.gate.input.focus?.(); };
   function lockNow(msg) {
     if (o.busy()) { pending = msg; return; }
-    pending = ''; claims = null; lsSet(LS_AUTH, null);
+    pending = ''; claims = null;
     showGate(msg); o.onLock(msg);
   }
   async function login() {
@@ -68,7 +70,7 @@ export function startLicense(o) {
       if (!res || !res.valid) throw new Error(res && res.reason === 'rate_limited' ? '인증 시도가 너무 많습니다. 잠시 뒤 다시 해 주세요.' : ((res && res.error) || '유효하지 않은 키입니다.'));
       const c = await checkTok(key, res.tok);
       if (!c) throw new Error('인증 도장 확인에 실패했습니다.');
-      claims = c; lsSet(LS_AUTH, { key, tok: res.tok, at: Date.now() });
+      claims = c; waitNet = false; lsSet(LS_AUTH, { key, tok: res.tok, at: Date.now() });
       o.gate.box.hidden = true; o.gate.input.value = '';
       o.onGrant(info(c));
     } catch (e) {
@@ -81,28 +83,32 @@ export function startLicense(o) {
     if (!force && Date.now() - lastCheck < 5 * 60000) return;
     lastCheck = Date.now();
     const a = lsGet(LS_AUTH, null); if (!a || !a.key) return;
+    const offline = () => { if (!claims || expired()) { waitNet = true; lockNow('인증 서버에 연결하지 못했습니다. 인터넷을 확인해 주세요. 연결되면 저절로 시작됩니다.'); } };
     try {
       const res = await verifyOnline(a.key);
-      if (res && res.valid === false && res.reason !== 'rate_limited') { lockNow('라이선스 확인에 실패했습니다. 다시 인증해 주세요.'); return; }
-      if (res && res.valid && res.tok) {
-        const c2 = await checkTok(a.key, res.tok);
-        if (c2) { claims = c2; lsSet(LS_AUTH, { key: a.key, tok: res.tok, at: Date.now() }); o.onRenew?.(info(c2)); }
-      }
-    } catch (e) { if (expired()) lockNow('인터넷 연결 뒤 다시 인증해 주세요.'); }
+      if (res && res.valid === false && REFUSE[res.reason]) { waitNet = false; lockNow(REFUSE[res.reason] + ' 문의 010-7657-3579'); return; }
+      const c2 = res && res.valid && res.tok ? await checkTok(a.key, res.tok) : null;
+      if (!c2) { offline(); return; }
+      const was = claims; claims = c2; waitNet = false; pending = '';
+      lsSet(LS_AUTH, { key: a.key, tok: res.tok, at: Date.now() });
+      if (was) o.onRenew?.(info(c2)); else { o.gate.box.hidden = true; o.onGrant(info(c2)); }
+    } catch (e) { offline(); }
   }
 
   o.gate.button.addEventListener('click', login);
   o.gate.input.addEventListener('keydown', e => { if (e.key === 'Enter') login(); e.stopPropagation(); });
   setInterval(() => recheck(true), RECHECK_MS);
-  setInterval(() => { if (pending && !o.busy()) lockNow(pending); else if (!pending && expired()) lockNow('라이선스 기간을 다시 확인해 주세요.'); }, 3000);
+  setInterval(() => { if (waitNet && !claims) recheck(true); }, RETRY_MS);
+  addEventListener('online', () => { if (waitNet) recheck(true); });
+  setInterval(() => { if (pending && !o.busy()) lockNow(pending); else if (!pending && expired()) { waitNet = true; lockNow('라이선스 기간을 다시 확인하고 있습니다. 인터넷을 확인해 주세요.'); } }, 3000);
   addEventListener('visibilitychange', () => { if (!document.hidden) recheck(false); });
 
   (async () => {
     if (LOCAL) { o.onGrant({ store: null, lic: 'beta', local: true }); return; }
     const a = lsGet(LS_AUTH, null);
-    if (!a || !/^NPL-/.test(a.key || '') || !a.tok || Date.now() - a.at > STALE_MS) { showGate(''); return; }
+    if (!a || !/^NPL-/.test(a.key || '')) { showGate(''); return; }
     const c = await checkTok(a.key, a.tok);
-    if (!c) { showGate('다시 인증해 주세요.'); return; }
+    if (!c) { recheck(true); return; }
     claims = c; o.onGrant(info(c)); recheck(true);
   })();
 }

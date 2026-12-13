@@ -7,7 +7,8 @@ export function unlock() {
 }
 const VOL = 2.2;
 function tone(freq, dur, type = 'sine', vol = 0.12, slide = 0, delay = 0) {
-  if (!ac) return;
+  if (!ac) unlock();
+  if (!ac || ac.state !== 'running') return;
   vol = Math.min(0.5, vol * VOL);
   const t0 = ac.currentTime + delay;
   const o = ac.createOscillator(), gn = ac.createGain();

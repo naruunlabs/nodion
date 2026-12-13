@@ -21,7 +21,7 @@ const ALL_GAMES = [Break, SpeedKick, Fight, Wall, Race, Dodge, JumpRace, Escape]
 
 const GAMES = GAME_IDS ? GAME_IDS.map(id => ALL_GAMES.find(G => G.id === id)).filter(Boolean) : ALL_GAMES;
 const ANIMALS = ['호랑이', '토끼', '곰', '용', '여우', '펭귄', '사자', '고래', '부엉이', '치타'];
-const VERSION = '0.2.4';
+const VERSION = '0.2.5';
 const RESULT_S = 5;
 const SPIN_S = 2.6;
 
@@ -815,10 +815,21 @@ function bootSay(state, title, msg) {
 const KEY_SAY = ['key', '라이선스 인증', '받으신 라이선스 키를 넣어 주세요. 한 번만 인증하면 다음부터는 바로 시작됩니다.'];
 document.getElementById('bootVer').textContent = 'v' + VERSION;
 function run() {
-  let last = performance.now();
+  let last = performance.now(), errs = 0;
   const frame = now => {
 
     const t = now / 1000, real = (now - last) / 1000, dt = Math.min(1, real); last = now; app.t = t;
+
+    try { step1(now, t, real, dt); errs = 0; } catch (e) {
+      if (errs++ % 60 === 0) console.error('계산 오류', e);
+      tracker.clearEvents();
+      if (errs === 30 && app.state !== 'attract') { try { go('attract'); } catch (_) { app.state = 'attract'; } }
+      if (errs === 120 && cam && !sim) { errs = 0; cam.load(cam.kind).catch(() => {}); }
+    }
+    try { draw(t); } catch (e) { console.error('그리기 오류', e); if (g.reset) g.reset(); }
+    requestAnimationFrame(frame);
+  };
+  function step1(now, t, real, dt) {
     let persons = null;
     const d0 = performance.now();
     if (sim) persons = sim.frame(t, Math.min(0.05, dt)); else if (cam) persons = cam.detect(now);
@@ -833,9 +844,7 @@ function run() {
       update(step, app.t);
       tracker.clearEvents();
     }
-    try { draw(t); } catch (e) { console.error('그리기 오류', e); if (g.reset) g.reset(); }
-    requestAnimationFrame(frame);
-  };
+  }
   requestAnimationFrame(frame);
 }
 function startSim() {
@@ -843,7 +852,22 @@ function startSim() {
   boot.style.display = 'none';
   go('attract'); app.help = true;
 }
+let camTry = 0;
+const againSoon = (f, ms) => { clearTimeout(camTry); camTry = setTimeout(f, ms); };
+
+let camDown = false, camBusy = false;
+async function watchCam() {
+  if (sim || !cam || !cam.lm || camBusy || document.hidden) { if (cam && document.hidden) cam.newAt = cam.okAt = performance.now(); return; }
+  if (!camDown && !cam.stalled(performance.now())) return;
+  if (!boot.style.display && !camDown) return;
+  if (!camDown) { camDown = true; if (app.state !== 'attract') go('attract'); bootSay('err', '카메라 연결이 끊겼어요', '카메라 선을 확인해 주세요. 다시 연결되면 저절로 이어집니다.'); }
+  camBusy = true;
+  try { await cam.start(document.getElementById('video')); camDown = false; boot.style.display = 'none'; go('attract'); } catch (e) {}
+  camBusy = false;
+}
+setInterval(watchCam, 3000);
 async function startCam() {
+  clearTimeout(camTry);
   let camOn = false;
   try {
     bootSay('load', '카메라를 켜고 있어요', '카메라 사용을 묻는 창이 뜨면 [허용]을 눌러 주세요.');
@@ -856,18 +880,31 @@ async function startCam() {
     go('attract');
   } catch (e) {
     console.error(e);
-    cam = null;
-    if (camOn) bootSay('err', '게임을 불러오지 못했어요', '인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+    cam?.stop(); cam = null;
+    if (!(e && e.name === 'NotAllowedError')) againSoon(startCam, 15000);
+    if (camOn) bootSay('err', '게임을 불러오지 못했어요', '인터넷 연결을 확인해 주세요. 15초마다 저절로 다시 시도합니다.');
     else if (e && e.name === 'NotAllowedError') bootSay('err', '카메라 사용이 막혀 있어요', '주소창 왼쪽 단추에서 카메라를 [허용]으로 바꾼 뒤 다시 시도해 주세요.');
     else bootSay('err', '카메라를 찾지 못했어요', '카메라가 잘 꽂혀 있는지, 다른 프로그램이 쓰고 있지 않은지 확인한 뒤 다시 시도해 주세요.');
   }
 }
-document.getElementById('retryBtn').onclick = () => startCam();
+document.getElementById('retryBtn').onclick = () => camDown ? watchCam() : startCam();
 const simBtn = document.getElementById('simBtn');
 simBtn.hidden = !LOCAL;
 simBtn.onclick = () => { if (LOCAL) { unlock(); startSim(); } };
+
+const bornAt = Date.now(), NIGHT = { FROM: 3, TO: 6, UP_MS: 3 * 3600000, IDLE_S: 600 };
+async function nightReload(now = new Date()) {
+  const h = now.getHours();
+  if (sim || h < NIGHT.FROM || h >= NIGHT.TO || now.getTime() - bornAt < NIGHT.UP_MS) return false;
+  if (app.state !== 'attract' && app.state !== 'boot') return false;
+  if (tracker.slots().length || app.t - app.st < NIGHT.IDLE_S) return false;
+  try { const r = await fetch('./index.html?alive=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return false; } catch (e) { return false; }
+  location.reload(); return true;
+}
+setInterval(() => nightReload(), 5 * 60000);
 let granted = false;
 usage.startUsage({ version: VERSION, busy: () => app.state === 'count' || app.state === 'play', idleMs: () => app.state === 'attract' ? (app.t - app.st) * 1000 : 0 });
+unlock();
 document.fonts.load('800 20px Archivo').catch(() => {}).finally(() => {
   run();
   if (LOCAL && Q.has('boot')) {
@@ -884,7 +921,7 @@ document.fonts.load('800 20px Archivo').catch(() => {}).finally(() => {
     onGrant: info => {
       if (info.store) STORE.name = info.store;
       if (!info.local) STORE.lic = info.lic;
-      if (granted) { boot.style.display = 'none'; go('attract'); return; }
+      if (granted) { if (cam || sim) { boot.style.display = 'none'; go('attract'); } else startCam(); return; }
       granted = true;
       if (LOCAL && Q.has('sim')) startSim(); else startCam();
     },
