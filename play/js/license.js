@@ -75,7 +75,7 @@ export function startLicense(o) {
       err.textContent = e && e.name === 'AbortError' ? '인증 서버가 응답하지 않습니다. 인터넷을 확인해 주세요.'
         : e instanceof TypeError ? '인증 서버에 연결하지 못했습니다. 인터넷을 확인한 뒤 다시 눌러 주세요.'
         : (e && e.message ? e.message : '인증에 실패했습니다.');
-    } finally { btn.disabled = false; btn.textContent = '인증하기'; }
+    } finally { btn.disabled = false; btn.textContent = '인증하고 시작하기'; }
   }
   async function recheck(force) {
     if (!force && Date.now() - lastCheck < 5 * 60000) return;

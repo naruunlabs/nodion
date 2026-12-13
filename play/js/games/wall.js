@@ -207,7 +207,9 @@ export default {
         const holePath = (wid, c, mode) => {
           og.globalCompositeOperation = mode; og.strokeStyle = c; og.fillStyle = c; og.lineWidth = wid; og.beginPath();
           for (const [a, b] of LINES) { og.moveTo(B.P[a].x, B.P[a].y); og.lineTo(B.P[b].x, B.P[b].y); }
-          og.stroke(); og.beginPath(); og.arc(B.head.x, B.head.y, B.head.r + (wid - HW) / 2, 0, Math.PI * 2); og.fill();
+          const n = { x: (B.P.ls.x + B.P.rs.x) / 2, y: (B.P.ls.y + B.P.rs.y) / 2 }; og.moveTo(n.x, n.y); og.lineTo(B.head.x, B.head.y);
+          og.stroke(); og.beginPath(); ['ls', 'rs', 'rh', 'lh'].forEach((j, i) => i ? og.lineTo(B.P[j].x, B.P[j].y) : og.moveTo(B.P[j].x, B.P[j].y)); og.closePath(); og.fill();
+          og.beginPath(); og.arc(B.head.x, B.head.y, B.head.r + (wid - HW) / 2, 0, Math.PI * 2); og.fill();
         };
         if (tex) { holePath(HW + 34, 'rgba(60,0,50,.75)', 'source-over'); holePath(HW + 24, passed ? C.lime : '#FACC15', 'source-over'); }
         holePath(HW + (tex ? 10 : 16), '#FFFFFF', 'source-over');
@@ -248,7 +250,7 @@ export default {
       if (env.slots.length === 2) { g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(639, 0, 2, 720); drawGuide(g, pose, 640 - 66, 150, false); }
       fx.drawWaves(g); fx.drawEdges(g); shards.draw(g); pops.draw(g);
       const sc = {}; for (const s of env.slots) sc[s] = S[s].passed;
-      hudBar(g, { label: 'WALL · ' + (wi + 1) + ' / ' + N, timer: Math.max(0, phase === 'come' ? travel() - wt : 0).toFixed(1), slots: env.slots, scores: sc });
+      hudBar(g, { label: '벽 ' + (wi + 1) + ' / ' + N, timer: Math.max(0, phase === 'come' ? travel() - wt : 0).toFixed(1), slots: env.slots, scores: sc });
       tag(g, pose.name, 640, 106, C.lime, { size: 26, align: 'center' });
       glass(g, 24, 640, 1232, 60, 14);
       eb(g, 'NEXT', 48, 675);

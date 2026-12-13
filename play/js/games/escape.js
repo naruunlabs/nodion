@@ -1,6 +1,6 @@
 
 
-import { C, base, PCOL, PSHORT, glass, txt, eb, tag, skeleton, helpRow, fmtTime, lerp, clamp, Pops, Shards, FX } from '../ui.js';
+import { C, base, PCOL, PSHORT, glass, txt, eb, tag, skeleton, helpRow, hudBar, fmtTime, lerp, clamp, Pops, Shards, FX } from '../ui.js';
 import { T as PT } from '../pose.js';
 
 const DUR = 60;
@@ -345,18 +345,9 @@ export default {
       if (two) { g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(639, 96, 2, 552); }
       fx.drawGlow(g); fx.drawWaves(g); fx.drawEdges(g); shards.draw(g); pops.draw(g);
 
-      glass(g, 24, 20, 1232, 76, 14);
-      const side = (s, right) => {
-        const st = S[s];
-        const x0 = right ? 1232 : 48, sgn = right ? -1 : 1;
-        txt(g, PSHORT[s], x0, 58, { size: 20, w: 800, num: true, color: PCOL[s], align: right ? 'right' : 'left', base: 'middle' });
-        txt(g, st.score, x0 + sgn * 46, 60, { size: 44, w: 800, num: true, align: right ? 'right' : 'left', base: 'middle' });
-        txt(g, '피한 것 ' + st.dodged + (st.combo >= 2 ? ' · ' + st.combo + '연속' : ''), x0 + sgn * 150, 59, { size: 22, w: 800, color: st.combo >= 2 ? '#FACC15' : C.ink, align: right ? 'right' : 'left', base: 'middle' });
-      };
-      side(env.slots[0], false);
-      if (env.slots[1]) side(env.slots[1], true);
-      eb(g, 'JUNGLE ESCAPE', 640, 46, 'center', '#4ADE80');
-      txt(g, fmtTime(DUR - el), 640, 86, { size: 38, w: 800, num: true, align: 'center' });
+      const sc = {}, extra = {};
+      for (const s of env.slots) { const st = S[s]; sc[s] = st.score; extra[s] = st.combo >= 2 ? st.combo + '연속!' : '피한 것 ' + st.dodged; }
+      hudBar(g, { label: '정글 탈출', timer: fmtTime(DUR - el), slots: env.slots, scores: sc, extra, labelColor: '#4ADE80' });
       helpRow(g, two
         ? [['통나무 ', '점프'], ['박쥐 ', '숙이기'], ['보석 ', '+3'], ['달리면 ', '덤 점수']]
         : [['통나무 ', '점프'], ['박쥐 ', '숙이기'], ['바위 ', '옆으로 한 걸음'], ['보석 ', '+3'], ['달리면 ', '덤 점수']], 652);

@@ -1,6 +1,6 @@
 
 
-import { C, base, PCOL, PSHORT, glass, txt, eb, pill, skeleton, hudBar, laneBg, fmtTime, rr, Pops, Shards, FX } from '../ui.js';
+import { C, base, PCOL, PSHORT, glass, txt, eb, pill, skeleton, hudBar, laneBg, fmtTime, rr, measure, Pops, Shards, FX } from '../ui.js';
 
 import { spr, put } from '../sprites.js';
 
@@ -109,11 +109,25 @@ export default {
       for (const s of env.slots) {
         const st = S[s], x = trackX(s), col = PCOL[s];
 
+        const road = spr('road');
+        if (road) {
+          g.drawImage(road, x, TOP - 30, TW, BOT - TOP + 70);
+          rr(g, x - 1, TOP - 31, TW + 2, BOT - TOP + 72, 16); g.strokeStyle = st.fin != null ? col : '#fff'; g.lineWidth = 4; g.stroke();
+
+          for (let n = 10; n < TARGET; n += 10) {
+            const ny = BOT - 20 - n / TARGET * (BOT - TOP - 60);
+            g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(x + 15, ny - 2, 22, 4); g.fillRect(x + TW - 37, ny - 2, 22, 4);
+            g.fillStyle = '#4A6283'; g.fillRect(x + 40, ny - 14, TW - 80, 28);
+            txt(g, n, x + TW / 2, ny + 1, { size: 24, w: 900, num: true, color: '#fff', align: 'center', base: 'middle' });
+          }
+        } else {
         glass(g, x, TOP - 30, TW, BOT - TOP + 70, 20, 'rgba(7,20,33,.6)', st.fin != null ? col : 'rgba(138,187,216,.36)');
         g.setLineDash([10, 10]); g.strokeStyle = 'rgba(255,255,255,.27)'; g.lineWidth = 3;
         g.beginPath(); g.moveTo(x + TW / 2, TOP); g.lineTo(x + TW / 2, BOT); g.stroke(); g.setLineDash([]);
+        }
         for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#12202b' : '#fff'; g.fillRect(x + 6 + i * (TW - 12) / 6, TOP - 22 + j * 9, (TW - 12) / 6, 9); }
-        txt(g, 'START', x + TW / 2, BOT + 30, { size: 12, w: 800, num: true, color: 'rgba(255,255,255,.45)', align: 'center', ls: 3 });
+        if (road) { g.fillStyle = '#4A6283'; g.fillRect(x + TW / 2 - 8, BOT + 8, 16, 30); }
+        txt(g, 'START', x + TW / 2, BOT + 30, { size: road ? 17 : 12, w: 900, num: true, color: road ? '#fff' : 'rgba(255,255,255,.45)', align: 'center', ls: 2 });
         if (!spr('finish')) txt(g, PSHORT[s] === 'P1' ? 'BLUE' : 'RED', x + TW / 2, TOP - 44, { size: 18, w: 800, num: true, color: col, align: 'center', ls: 2 });
 
         const p = Math.min(1, st.shown / TARGET), cy = BOT - 20 - p * (BOT - TOP - 60);
@@ -132,11 +146,13 @@ export default {
         const left = TARGET - st.count;
         const msg = st.fin != null ? (W.tie ? '공동 우승!' : two ? (W.w === s ? '우승!' : '완주!') : st.fin.toFixed(1) + '초 완주!')
           : env.slots.some(k => S[k].fin != null) ? '끝까지 달려요!' : st.count === 0 ? '점프하면 출발!' : left <= 5 ? '앞으로 ' + left + '번!' : '결승까지 ' + left + '번';
-        txt(g, msg, x + TW / 2, BOT + 66, { size: two ? 17 : 22, w: 900, color: col, align: 'center' });
+        const ms = two ? 16 : 22, mw = measure(g, msg, ms) + (two ? 16 : 30);
+        rr(g, x + TW / 2 - mw / 2, BOT + 46, mw, 34, 17); g.fillStyle = 'rgba(5,13,24,.85)'; g.fill();
+        txt(g, msg, x + TW / 2, BOT + 64, { size: ms, w: 900, color: col, align: 'center', base: 'middle' });
       }
       fx.drawWaves(g); fx.drawEdges(g); shards.draw(g); pops.draw(g);
       const sc = {}; for (const s of env.slots) sc[s] = S[s].count;
-      hudBar(g, { label: 'JUMP RACE · ' + TARGET + '회', timer: fmtTime(LIMIT - el), slots: env.slots, scores: sc });
+      hudBar(g, { label: '점프 ' + TARGET + '번', timer: fmtTime(LIMIT - el), slots: env.slots, scores: sc });
       if (el > 0 && el < 3 && S[env.slots[0]].count === 0) pill(g, '제자리에서 점프! 한 번 뛸 때마다 자동차가 앞으로', 640, 660);
     };
 

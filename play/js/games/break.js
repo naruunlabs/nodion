@@ -195,7 +195,7 @@ export default {
       for (const h of halves) drawHalf(g, h);
       shards.draw(g); pops.draw(g);
       const sc = {}; for (const s of env.slots) sc[s] = S[s].score;
-      hudBar(g, { label: 'BREAK', timer: fmtTime(time), slots: env.slots, scores: sc });
+      hudBar(g, { label: '격파', timer: fmtTime(time), slots: env.slots, scores: sc });
       pill(g, '송판을 발로 차서 깨기 · 2.7초 안에 · 30초', 640, 660);
     };
 

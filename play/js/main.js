@@ -21,7 +21,7 @@ const ALL_GAMES = [Break, SpeedKick, Fight, Wall, Race, Dodge, JumpRace, Escape]
 
 const GAMES = GAME_IDS ? GAME_IDS.map(id => ALL_GAMES.find(G => G.id === id)).filter(Boolean) : ALL_GAMES;
 const ANIMALS = ['호랑이', '토끼', '곰', '용', '여우', '펭귄', '사자', '고래', '부엉이', '치타'];
-const VERSION = '0.2.1';
+const VERSION = '0.2.2';
 const RESULT_S = 5;
 const SPIN_S = 2.6;
 
@@ -729,6 +729,13 @@ addEventListener('pointermove', fsShow); fsShow();
 cv.addEventListener('dblclick', () => { fsAuto = false; if (!isFull()) enterFull(); else document.exitFullscreen?.(); });
 
 const boot = document.getElementById('boot'), bootMsg = document.getElementById('bootMsg');
+
+function bootSay(state, title, msg) {
+  boot.dataset.s = state; boot.style.display = '';
+  document.getElementById('bootTitle').textContent = title; bootMsg.textContent = msg;
+}
+const KEY_SAY = ['key', '라이선스 인증', '받으신 라이선스 키를 넣어 주세요. 한 번만 인증하면 다음부터는 바로 시작됩니다.'];
+document.getElementById('bootVer').textContent = 'v' + VERSION;
 function run() {
   let last = performance.now();
   const frame = now => {
@@ -759,20 +766,25 @@ function startSim() {
   go('attract'); app.help = true;
 }
 async function startCam() {
+  let camOn = false;
   try {
-    bootMsg.textContent = '카메라 켜는 중…';
+    bootSay('load', '카메라를 켜고 있어요', '카메라 사용을 묻는 창이 뜨면 [허용]을 눌러 주세요.');
     cam = new Camera();
     await cam.start(document.getElementById('video'));
-    bootMsg.textContent = 'AI 몸 인식 준비 중… (처음엔 10초쯤 걸립니다)';
+    camOn = true;
+    bootSay('load', '게임을 준비하고 있어요', '처음 한 번은 10초쯤 걸립니다.');
     await cam.load('full');
     boot.style.display = 'none';
     go('attract');
   } catch (e) {
     console.error(e);
     cam = null;
-    bootMsg.textContent = '카메라를 켜지 못했습니다. 카메라 연결·권한을 확인하거나, 키보드 시험 모드로 흐름만 확인해 보세요.';
+    if (camOn) bootSay('err', '게임을 불러오지 못했어요', '인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+    else if (e && e.name === 'NotAllowedError') bootSay('err', '카메라 사용이 막혀 있어요', '주소창 왼쪽 단추에서 카메라를 [허용]으로 바꾼 뒤 다시 시도해 주세요.');
+    else bootSay('err', '카메라를 찾지 못했어요', '카메라가 잘 꽂혀 있는지, 다른 프로그램이 쓰고 있지 않은지 확인한 뒤 다시 시도해 주세요.');
   }
 }
+document.getElementById('retryBtn').onclick = () => startCam();
 const simBtn = document.getElementById('simBtn');
 simBtn.hidden = !LOCAL;
 simBtn.onclick = () => { if (LOCAL) { unlock(); startSim(); } };
@@ -780,7 +792,14 @@ let granted = false;
 usage.startUsage({ version: VERSION, busy: () => app.state === 'count' || app.state === 'play', idleMs: () => app.state === 'attract' ? (app.t - app.st) * 1000 : 0 });
 document.fonts.load('800 20px Archivo').catch(() => {}).finally(() => {
   run();
-  bootMsg.textContent = '라이선스 확인 중…';
+  if (LOCAL && Q.has('boot')) {
+    const k = Q.get('boot');
+    if (k === 'key') { bootSay(...KEY_SAY); document.getElementById('gate').hidden = false; simBtn.hidden = true; }
+    else if (k === 'err') bootSay('err', '카메라를 찾지 못했어요', '카메라가 잘 꽂혀 있는지, 다른 프로그램이 쓰고 있지 않은지 확인한 뒤 다시 시도해 주세요.');
+    else bootSay('load', '게임을 준비하고 있어요', '처음 한 번은 10초쯤 걸립니다.');
+    return;
+  }
+  bootSay('load', '라이선스 확인 중', '잠시만 기다려 주세요.');
   startLicense({
     gate: { box: document.getElementById('gate'), input: document.getElementById('gateKey'), button: document.getElementById('gateBtn'), err: document.getElementById('gateErr') },
     busy: () => app.state === 'count' || app.state === 'play',
@@ -791,8 +810,8 @@ document.fonts.load('800 20px Archivo').catch(() => {}).finally(() => {
       granted = true;
       if (LOCAL && Q.has('sim')) startSim(); else startCam();
     },
-    onNeedKey: () => { bootMsg.textContent = '처음 한 번 라이선스 키를 넣어 주세요. 이 PC 에 기억됩니다.'; },
+    onNeedKey: () => bootSay(...KEY_SAY),
     onRenew: info => { if (info.store) STORE.name = info.store; STORE.lic = info.lic; },
-    onLock: msg => { go('attract'); boot.style.display = ''; bootMsg.textContent = msg || '라이선스 키를 입력해 주세요.'; }
+    onLock: () => { go('attract'); bootSay(...KEY_SAY); }
   });
 });

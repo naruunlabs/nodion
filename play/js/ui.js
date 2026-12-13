@@ -10,7 +10,7 @@ export const PCOL = { p1: C.blue, p2: C.red, cpu: C.red };
 export const PNAME = { p1: 'PLAYER 1', p2: 'PLAYER 2', cpu: 'CPU' };
 export const PSHORT = { p1: 'P1', p2: 'P2', cpu: 'CPU' };
 
-import { toyText } from './sprites.js';
+import { toyText, spr, slice3, num, numW, isNum } from './sprites.js';
 export const W = 1280, H = 720;
 
 export const CAM = { on: false, veil: 0.18 };
@@ -171,9 +171,31 @@ export function skeleton(g, P, color, o = {}) {
   g.restore();
 }
 
+const HUD = { y: 12, h: 86, w: 392, tw: 420 };
+function toyHud(g, label, timer, slots, scores, extra) {
+  const cy = HUD.y + HUD.h / 2, my = cy + 1;
+  slots.slice(0, 2).forEach((s, i) => {
+    const x = i ? W - 20 - HUD.w : 20;
+    slice3(g, spr(s === 'p1' ? 'plate_p1' : 'plate_p2'), x + HUD.w / 2, cy, HUD.w, HUD.h, 0.12, 0.12);
+    txt(g, PSHORT[s], x + 42, my, { size: 25, w: 900, num: true, color: PCOL[s], base: 'middle' });
+    num(g, String(scores[s] ?? 0), x + 88, my, 46, 'left');
+    if (extra[s]) txt(g, extra[s], x + HUD.w - 42, my, { size: 21, w: 900, color: '#FDE68A', align: 'right', base: 'middle' });
+  });
+  slice3(g, spr('plate_time'), W / 2, cy, HUD.tw, HUD.h, 0.14, 0.14);
+  const m = timer.match(/^(\d+):(\d+)$/), sec = m ? +m[1] * 60 + +m[2] : null, show = m ? String(sec) : timer;
+  const R = W / 2 + HUD.tw / 2 - 56;
+  if (isNum(show)) {
+    const h = 46 * (sec != null && sec > 0 && sec <= 5 ? 1.08 + 0.12 * Math.sin(performance.now() / 1000 * 12) : 1);
+    txt(g, '초', R, my, { size: 20, w: 900, color: '#FDE68A', align: 'right', base: 'middle' });
+    num(g, show, R - 24 - numW(show, 46) / 2, my, h);
+  } else txt(g, show, R, my, { size: 30, w: 900, align: 'right', base: 'middle' });
+  txt(g, label, W / 2 - HUD.tw / 2 + 58, my, { size: 21, w: 900, color: '#fff', base: 'middle' });
+}
+
 export const HUD_B = 96;
 export function hudBar(g, o) {
-  const { label, timer, slots, scores = {}, labelColor = C.lit } = o;
+  const { label, timer, slots, scores = {}, labelColor = C.lit, extra = {} } = o;
+  if (spr('plate_p1') && spr('plate_p2') && spr('plate_time') && spr('num')) { toyHud(g, label, String(timer), slots, scores, extra); return; }
   glass(g, 24, 20, 1232, 76, 14);
   eb(g, label, 640, 46, 'center', labelColor);
   txt(g, timer, 640, 86, { size: 38, w: 800, num: true, align: 'center' });
