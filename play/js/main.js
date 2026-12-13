@@ -21,7 +21,7 @@ const ALL_GAMES = [Break, SpeedKick, Fight, Wall, Race, Dodge, JumpRace, Escape]
 
 const GAMES = GAME_IDS ? GAME_IDS.map(id => ALL_GAMES.find(G => G.id === id)).filter(Boolean) : ALL_GAMES;
 const ANIMALS = ['호랑이', '토끼', '곰', '용', '여우', '펭귄', '사자', '고래', '부엉이', '치타'];
-const VERSION = '0.2.2';
+const VERSION = '0.2.3';
 const RESULT_S = 5;
 const SPIN_S = 2.6;
 
@@ -85,7 +85,13 @@ function startGame(i) {
   if (!app.slots.length) app.slots = ['p1'];
   tracker.lock(app.slots);
   app.game = GAMES[i].create(makeEnv(app.slots));
-  snd.pick();
+
+  selFx.sh = {}; selBurst(GAMES[i].id);
+  const sc = colOf(GAMES[i]);
+  selFx.wave(640, CY, 620, sc, 0.7, 30); selFx.wave(640, CY, 420, '#FFFFFF', 0.55, 16); selFx.glow(640, CY, 420, sc, 0.6);
+  selShards.burst(640, CY, SEL_COL[GAMES[i].id] || [sc, '#FFFFFF'], 46, 900, 1.4);
+  dp.selT = -9;
+  snd.pick(); snd.big?.();
   go('count');
 }
 
@@ -108,6 +114,7 @@ function update(dt, t) {
     if (t - app.active > 10) { app.lock = true; app.absentT = 0; pickReset(); go('attract'); }
     if (!slots.length && !sim) { app.absentT += dt; if (app.absentT > 2) { pickReset(); go('attract'); } } else app.absentT = 0;
   } else if (app.state === 'count') {
+    selFx.update(dt); selShards.update(dt); selBitsUpdate(dt);
     const left = 3 - (t - app.st);
     if (Math.ceil(left) !== Math.ceil(left + dt) && left > 0) snd.count();
     if (left <= 0) { snd.go(); go('play'); }
@@ -443,7 +450,7 @@ function drawSelect(t) {
   }
   selFx.drawGlow(g); selFx.drawWaves(g); selShards.draw(g); selBitsDraw();
   const since = app.t - dp.selT;
-  if (since < 1.6 && dp.ph !== 'grab') {
+  if (since < 1.6 && dp.ph !== 'grab' && !(dp.upT > 0)) {
     const p = cardPos(0), a = since < 1.2 ? 1 : 1 - (since - 1.2) / 0.4;
     const k = since < 0.2 ? 1 + 0.5 * Math.sin(Math.PI * since / 0.2) : 1;
     g.save(); g.globalAlpha = a;
@@ -455,9 +462,19 @@ function drawSelect(t) {
   }
 
   if (dp.upT > 0) {
-    const p = cardPos(0), rx = p.x + CW / 2 * p.s - 34, ry = CY - CH / 2 * p.s + 34;
-    ring(g, rx, ry, 24, dp.upT / DRAG.START_S, C.lime, 5);
-    txt(g, 'GO', rx, ry + 1, { size: 15, w: 800, num: true, color: C.lime, align: 'center', base: 'middle' });
+
+    const k = Math.min(1, dp.upT / DRAG.START_S), bw = CW + 34, bh = CH + 34, len = 2 * (bw + bh) - 8 * 34 + 2 * Math.PI * 34;
+    g.save(); g.lineCap = 'round';
+    rr(g, 640 - bw / 2, CY - bh / 2, bw, bh, 34); g.strokeStyle = 'rgba(5,13,24,.85)'; g.lineWidth = 22; g.stroke();
+    g.setLineDash([len * k, len]); g.strokeStyle = '#FACC15'; g.lineWidth = 14; g.shadowColor = '#FACC15'; g.shadowBlur = 24; g.stroke();
+    g.restore();
+    const lab = '손 들고 있으면 시작!', sz = Math.round(34 + 8 * k), lw = measure(g, lab, sz) + 52, ly = CY + CH / 2 + 38;
+    rr(g, 640 - lw / 2, ly, lw, 62, 31); g.fillStyle = '#FACC15'; g.fill(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 4; g.stroke();
+    txt(g, lab, 640, ly + 33, { size: sz, color: '#2B1500', align: 'center', base: 'middle' });
+    for (const hnd of pickHands()) if (hnd.up) {
+      g.beginPath(); g.arc(hnd.x, hnd.y, 46, 0, Math.PI * 2); g.strokeStyle = 'rgba(5,13,24,.7)'; g.lineWidth = 18; g.stroke();
+      ring(g, hnd.x, hnd.y, 46, k, '#FACC15', 11);
+    }
   }
   if (CAM.on) liveSkeletons(0.6, 4);
 
@@ -530,6 +547,7 @@ function drawCount(t) {
     txt(g, G.name, 640, 284, { size: 52, align: 'center' });
   }
   const n = Math.max(1, Math.ceil(left));
+  selFx.drawGlow(g); selFx.drawWaves(g); selShards.draw(g); selBitsDraw();
   const f = 1 - (left % 1 || 1);
   if (!num(g, String(n), 640, 424, 250 * (f < 0.16 ? 1.7 - 0.7 * backOut(f / 0.16) : 1 - (f - 0.16) * 0.16))) txt(g, n, 640, 424, { size: 120, w: 800, num: true, align: 'center', base: 'middle' });
   const hw = measure(g, G.hint, 20, 700) + 48;

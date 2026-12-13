@@ -4,10 +4,15 @@ import { C, base, PCOL, PSHORT, glass, txt, eb, tag, skeleton, helpRow, hudBar, 
 import { T as PT } from '../pose.js';
 
 const DUR = 60;
-const TT0 = 2.7, TT1 = 1.9;
+const TT0 = 2.2, TT1 = 1.6;
 const ROCK_FROM = 15;
 import { spr, put, slice3 } from '../sprites.js';
-const WIN_PRE = 0.3, WIN_POST = 0.1;
+
+const WIN_PRE = 0.6, WIN_POST = 0.2;
+const CUE = 0.65;
+const GAP0 = 3.0, GAP1 = 2.3;
+const READY = { log: '점프 준비', birds: '숙일 준비' };
+const FIRST = ['log', 'birds', 'log', 'birds'];
 const Z = 5, F = 1.5;
 const HORIZON = 360;
 const FAR = 0.45;
@@ -29,7 +34,9 @@ export default {
     let el = 0, next = 2.4, last = null;
     const self = { done: false, S };
 
+    let made = 0;
     function pickType() {
+      if (made < FIRST.length) return last = FIRST[made++];
       const r = Math.random();
       const rock = !two && el >= ROCK_FROM;
       let t = r < 0.12 ? 'gem' : rock && r < 0.36 ? 'rock' : Math.random() < 0.5 ? 'log' : 'birds';
@@ -54,7 +61,7 @@ export default {
         }
         st.obs.push(o);
       }
-      next = lerp(1.7, 0.95, k);
+      next = lerp(GAP0, GAP1, k);
     }
 
     const kOf = o => o.t >= 0 ? F / (clamp(o.t / o.tt, 0, 1) * Z + F) : 1 + (-o.t) * 0.8;
@@ -102,7 +109,7 @@ export default {
     self.update = (dt) => {
       el += dt; pops.update(dt); fx.update(dt); shards.update(dt);
       next -= dt;
-      if (next <= 0 && el < DUR - TT1 - 0.2) spawn();
+      if (next <= 0 && el < DUR - TT1 - 0.4) spawn();
       for (const s of env.slots) {
         const st = S[s];
         st.hitT = Math.max(0, st.hitT - dt);
@@ -306,7 +313,7 @@ export default {
           else if (o.type === 'birds') drawBirds(g, x, y, 2.1 * T * z, 0.55 * T * z, a, el);
           else if (o.type === 'rock') drawRock(g, x, y, o.R * z, a, o.dir);
           else drawGem(g, x, y, 0.5 * T * z, a, el);
-          if (!o.judged && o.t < 1.15 && (!warn || o.t < warn.t)) warn = o;
+          if (!o.judged && !o.ok && o.t < 1.5 && (!warn || o.t < warn.t)) warn = o;
         }
         const gi = spr('gem');
         if (gi) for (const b of st.bits) { g.save(); g.globalAlpha = Math.min(1, (0.8 - b.t) * 4); g.translate(b.x, b.y); g.rotate(b.vx * b.t * 0.02); put(g, gi, 0, 0, b.w); g.restore(); }
@@ -317,8 +324,10 @@ export default {
             const T = m.base.torso, hipX = m.fx(m.f.hipX);
             const w = warn.type === 'rock' ? (warn.dir > 0 ? '오른쪽으로 →' : '← 왼쪽으로') : SAY[warn.type];
             const col = warn.type === 'rock' ? C.amber : COL[warn.type];
+            const wait = READY[warn.type] && warn.t > CUE;
             const k = 1 + 0.12 * Math.sin(el * 14);
-            tag(g, w, hipX, m.base.shY - 1.35 * T, col, { size: Math.round(30 * k), align: 'center' });
+            if (wait) tag(g, READY[warn.type], hipX, m.base.shY - 1.35 * T, C.muted, { size: 24, align: 'center' });
+            else tag(g, w, hipX, m.base.shY - 1.35 * T, col, { size: Math.round((READY[warn.type] ? 52 : 34) * k), align: 'center' });
           }
         } else txt(g, '발판 위로 돌아와 주세요', L.x + L.w / 2, L.y + L.h / 2, { size: 28, color: C.muted, align: 'center' });
 
@@ -357,7 +366,7 @@ export default {
       const cards = {}, record = {};
       for (const s of env.slots) {
         const st = S[s];
-        cards[s] = { big: String(st.score), unit: '점', stars: st.score >= 60 ? 3 : st.score >= 40 ? 2 : st.score >= 20 ? 1 : 0, rows: [['피한 것', st.dodged + ' / ' + (st.dodged + st.hits)], ['최고 연속', st.best], ['보석 · 달리기', '+' + st.gems * 3 + ' · +' + st.runPts]] };
+        cards[s] = { big: String(st.score), unit: '점', stars: st.score >= 36 ? 3 : st.score >= 22 ? 2 : st.score >= 11 ? 1 : 0, rows: [['피한 것', st.dodged + ' / ' + (st.dodged + st.hits)], ['최고 연속', st.best], ['보석 · 달리기', '+' + st.gems * 3 + ' · +' + st.runPts]] };
         record[s] = { score: st.score, text: String(st.score) };
       }
       let winner = null;
