@@ -31,7 +31,7 @@
     +'<g><path fill="#b3202c" d="M186 190h52v46h-52z"/><path fill="#f7f1e4" d="M207 190h10v46h-10z"/><path d="M212 190q-20-2-17-14t17 14q14-26 18-14t-18 14z" fill="none" stroke="#f7f1e4" stroke-width="5"/><path fill="#2f62b5" d="M4 202h48v34H4z"/><path fill="#f2b927" d="M4 214h48v8H4z"/></g>';
 
   var THEMES={
-    xmas:{ name:'크리스마스', from:1220, to:1225, hello:'메리 크리스마스!', accent:'#b3202c', line:'#f7f1e4',
+    xmas:{ name:'크리스마스', from:1201, to:1231, hello:'메리 크리스마스!', accent:'#b3202c', line:'#f7f1e4',
       edge:svg(120,34,pine()), corner:svg(242,238,TREE), fall:'snow',
       trim:svg(24,10,'<path fill="#f7f1e4" d="M0 0h24v10H0z"/><path fill="#1f7a4d" d="m6 1 4 4-4 4-4-4z"/><path fill="#c3303a" d="m18 1 4 4-4 4-4-4z"/>'),
       target:{src:svg(300,268,GIFT), ratio:268/300, bits:['#e23b44','#ffd75a','#f7f1e4','#2f9160']} }

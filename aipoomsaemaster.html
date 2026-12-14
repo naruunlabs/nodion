@@ -593,7 +593,7 @@ body.group-running #groupLesson{display:block}
 <script id="psm-core">
 
 var PSM = (function(){
-  var VERSION = '2.1.0';   
+  var VERSION = '2.1.1';   
 
   var DEFAULT_CFG = {
     SMOOTH: 0.5,        
@@ -3013,19 +3013,19 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
       dpDeck=null, dpCards=[], dpKeys=[], dpLoad=null;
 
   var DP_ART={
-    tg1:{n:'건 · 하늘',b:[1,1,1],s:'<path fill="#2f8fe0" d="M0 0h330v140H0z"/><path fill="#57aef0" d="M0 70h330v70H0z"/><circle cx="276" cy="34" r="20" fill="#ffd75a"/><g fill="#fff"><path d="M20 112q2-20 22-18 8-20 29-12 18 6 16 20 18 0 18 14H16z"/><path d="M226 120q2-15 18-13 7-15 23-9 14 5 13 15 15 0 15 11h-70z" opacity=".9"/><path d="M36 40q2-9 12-8 5-9 15-5 9 3 8 9 9 0 9 7H34z" opacity=".75"/></g>'},
-    tg2:{n:'태 · 연못',b:[0,1,1],s:'<path fill="#1f8f86" d="M0 0h330v140H0z"/><path fill="#35b3a5" d="M0 58h330v82H0z"/><g fill="none" stroke="#b8f0e4" stroke-width="3" opacity=".7"><ellipse cx="66" cy="98" rx="46" ry="11"/><ellipse cx="66" cy="98" rx="24" ry="5"/><ellipse cx="270" cy="84" rx="40" ry="9"/></g><path fill="#136b4f" d="M236 112a34 12 0 1 1 34 13l-5-13z"/><path fill="#136b4f" d="M18 66a26 8 0 1 1 26 9l-4-9z"/><g fill="#ff9ec1"><path d="M268 106q-18-8-14-26 12 4 14 20 2-16 14-20 4 18-14 26z"/><path fill="#ffd0e0" d="M268 106q-9-16 0-32 9 16 0 32z"/></g>'},
-    tg3:{n:'이 · 불',b:[1,0,1],s:'<path fill="#c8321f" d="M0 0h330v140H0z"/><path fill="#f0642a" d="M0 140V82q14 12 22-8 8-26 24-34-4 26 14 34 16-12 12-38 24 18 24 46 14-2 16-18 14 14 12 32 44 8 84 0 0-20 14-30 0 14 14 16 0-32 28-50-4 26 14 36 16-4 16-28 18 16 18 40 10 6 18-6v66z"/><path fill="#ffb52e" d="M0 140v-30q16 6 26-10 8-14 18-18-2 16 12 20 14-4 14-20 14 12 14 28 12 2 22 0 60 8 118 0 10-8 12-22 12 8 14 20 12-4 14-24 14 10 16 24 12 8 24 0 14 4 26-2v34z"/>'},
-    tg4:{n:'진 · 우레',b:[0,0,1],s:'<path fill="#3a2a78" d="M0 0h330v140H0z"/><path fill="#54409f" d="M0 0h330v30q-22 20-46 4-20 24-48 6-34 22-64 0-28 20-58 0-26 18-50-2-30 18-64-2z"/><g fill="#ffe14d"><path d="M66 26 34 80h20l-14 46 46-62H62l20-38z"/><path d="m276 24-30 50h20l-12 50 48-64h-24l18-36z"/></g>'},
-    tg5:{n:'손 · 바람',b:[1,1,0],s:'<path fill="#2f9e6b" d="M0 0h330v140H0z"/><path fill="#57bd86" d="M0 140v-34q84-34 168-10t162-12v56z"/><g fill="none" stroke="#e4fff0" stroke-width="7" stroke-linecap="round"><path d="M12 48h72q20 0 20-16t-16-15q-12 1-12 12"/><path d="M0 74h58"/><path d="M224 84h74q18 0 18 15t-15 14q-11-1-11-11"/><path d="M232 44h56q15 0 15-13t-13-12"/></g><g fill="#c9f27a"><path d="M36 104q16-16 32-6-14 16-32 6z"/><path d="M252 62q14-12 26-3-12 13-26 3z"/></g>'},
-    tg6:{n:'감 · 물',b:[0,1,0],s:'<path fill="#155fb0" d="M0 0h330v140H0z"/><path fill="#2b86da" d="M0 140V64q28-26 55 0t55 0 55 0 55 0 55 0 55 0v76z"/><path fill="#62b4f5" d="M0 140V96q28-22 55 0t55 0 55 0 55 0 55 0 55 0v44z"/><g fill="#d6efff"><path d="M50 14q15 21 0 31-15-10 0-31zM286 10q15 21 0 31-15-10 0-31zM20 34q8 12 0 17-8-5 0-17zM250 38q8 12 0 17-8-5 0-17z"/></g>'},
-    tg7:{n:'간 · 산',b:[1,0,0],s:'<path fill="#e08b4a" d="M0 0h330v140H0z"/><path fill="#8a5a44" d="m0 140 70-104 62 80 66-96 60 84 34-40 38 50v26z"/><path fill="#fff" d="m70 36-20 30 14-4 8 8 8-10 12 6zM198 20l-20 30 14-4 8 8 8-10 12 4z"/>'},
-    tg8:{n:'곤 · 땅',b:[0,0,0],s:'<path fill="#c99a3a" d="M0 0h330v140H0z"/><path fill="#8f6424" d="M0 140V70q80-24 165 0t165-6v76z"/><path fill="#6b4716" d="M0 140v-34q90-18 180 4t150-6v36z"/>'}
+    tg1:'<path fill="#2f8fe0" d="M0 0h330v140H0z"/><path fill="#57aef0" d="M0 70h330v70H0z"/><circle cx="276" cy="34" r="20" fill="#ffd75a"/><g fill="#fff"><path d="M20 112q2-20 22-18 8-20 29-12 18 6 16 20 18 0 18 14H16z"/><path d="M226 120q2-15 18-13 7-15 23-9 14 5 13 15 15 0 15 11h-70z" opacity=".9"/><path d="M36 40q2-9 12-8 5-9 15-5 9 3 8 9 9 0 9 7H34z" opacity=".75"/></g>',
+    tg2:'<path fill="#1f8f86" d="M0 0h330v140H0z"/><path fill="#35b3a5" d="M0 58h330v82H0z"/><g fill="none" stroke="#b8f0e4" stroke-width="3" opacity=".7"><ellipse cx="66" cy="98" rx="46" ry="11"/><ellipse cx="66" cy="98" rx="24" ry="5"/><ellipse cx="270" cy="84" rx="40" ry="9"/></g><path fill="#136b4f" d="M236 112a34 12 0 1 1 34 13l-5-13z"/><path fill="#136b4f" d="M18 66a26 8 0 1 1 26 9l-4-9z"/><g fill="#ff9ec1"><path d="M268 106q-18-8-14-26 12 4 14 20 2-16 14-20 4 18-14 26z"/><path fill="#ffd0e0" d="M268 106q-9-16 0-32 9 16 0 32z"/></g>',
+    tg3:'<path fill="#c8321f" d="M0 0h330v140H0z"/><path fill="#f0642a" d="M0 140V82q14 12 22-8 8-26 24-34-4 26 14 34 16-12 12-38 24 18 24 46 14-2 16-18 14 14 12 32 44 8 84 0 0-20 14-30 0 14 14 16 0-32 28-50-4 26 14 36 16-4 16-28 18 16 18 40 10 6 18-6v66z"/><path fill="#ffb52e" d="M0 140v-30q16 6 26-10 8-14 18-18-2 16 12 20 14-4 14-20 14 12 14 28 12 2 22 0 60 8 118 0 10-8 12-22 12 8 14 20 12-4 14-24 14 10 16 24 12 8 24 0 14 4 26-2v34z"/>',
+    tg4:'<path fill="#3a2a78" d="M0 0h330v140H0z"/><path fill="#54409f" d="M0 0h330v30q-22 20-46 4-20 24-48 6-34 22-64 0-28 20-58 0-26 18-50-2-30 18-64-2z"/><g fill="#ffe14d"><path d="M66 26 34 80h20l-14 46 46-62H62l20-38z"/><path d="m276 24-30 50h20l-12 50 48-64h-24l18-36z"/></g>',
+    tg5:'<path fill="#2f9e6b" d="M0 0h330v140H0z"/><path fill="#57bd86" d="M0 140v-34q84-34 168-10t162-12v56z"/><g fill="none" stroke="#e4fff0" stroke-width="7" stroke-linecap="round"><path d="M12 48h72q20 0 20-16t-16-15q-12 1-12 12"/><path d="M0 74h58"/><path d="M224 84h74q18 0 18 15t-15 14q-11-1-11-11"/><path d="M232 44h56q15 0 15-13t-13-12"/></g><g fill="#c9f27a"><path d="M36 104q16-16 32-6-14 16-32 6z"/><path d="M252 62q14-12 26-3-12 13-26 3z"/></g>',
+    tg6:'<path fill="#155fb0" d="M0 0h330v140H0z"/><path fill="#2b86da" d="M0 140V64q28-26 55 0t55 0 55 0 55 0 55 0 55 0v76z"/><path fill="#62b4f5" d="M0 140V96q28-22 55 0t55 0 55 0 55 0 55 0 55 0v44z"/><g fill="#d6efff"><path d="M50 14q15 21 0 31-15-10 0-31zM286 10q15 21 0 31-15-10 0-31zM20 34q8 12 0 17-8-5 0-17zM250 38q8 12 0 17-8-5 0-17z"/></g>',
+    tg7:'<path fill="#e08b4a" d="M0 0h330v140H0z"/><path fill="#8a5a44" d="m0 140 70-104 62 80 66-96 60 84 34-40 38 50v26z"/><path fill="#fff" d="m70 36-20 30 14-4 8 8 8-10 12 6zM198 20l-20 30 14-4 8 8 8-10 12 4z"/>',
+    tg8:'<path fill="#c99a3a" d="M0 0h330v140H0z"/><path fill="#8f6424" d="M0 140V70q80-24 165 0t165-6v76z"/><path fill="#6b4716" d="M0 140v-34q90-18 180 4t150-6v36z"/>'
   };
   function dpPic(k){
-    var a=DP_ART[k]||DP_ART.tg1, y0=26, g='';
-    a.b.forEach(function(on,i){ var y=y0+i*32; g+= on ? '<path d="M115 '+y+'h100v22H115z"/>' : '<path d="M115 '+y+'h42v22h-42zM173 '+y+'h42v22h-42z"/>'; });
-    return '<svg viewBox="0 0 330 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+a.s+'<g stroke="#111722" stroke-width="10" stroke-linejoin="round" fill="#111722">'+g+'</g><g fill="#fff">'+g+'</g></svg>';
+    var name=PSM.POOMSAE_NAME[k]||'', m=name.match(/\d+/), t=m?m[0]:name, z=m?132:Math.min(84,270/Math.max(1,t.length));
+    return '<svg viewBox="0 0 330 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+(DP_ART[k]||'<path fill="#24406e" d="M0 0h330v140H0z"/>')
+      +'<text x="165" y="'+(70+z*.36).toFixed(0)+'" text-anchor="middle" font-family="Archivo,\'Noto Sans KR\',sans-serif" font-weight="900" font-size="'+z+'" fill="#fff" stroke="#111722" stroke-width="14" stroke-linejoin="round" paint-order="stroke">'+esc(t)+'</text></svg>';
   }
   function dpIdx(){ var i=dpKeys.indexOf(pref.poomsae); return i<0?0:i; }
   function dpBuild(){
@@ -3040,7 +3040,7 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
       +'#dpDeck .dp-pic svg{position:absolute;inset:0;width:100%;height:100%;display:block}'
       +'#dpDeck .dp-low{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(var(--dh)*.035) 14px calc(var(--dh)*.045);border-top:4px solid #F5B829}'
       +'#dpDeck .dp-name{font-weight:900;font-size:calc(var(--dh)*.175);line-height:1.15;white-space:nowrap;letter-spacing:-.02em}'
-      +'#dpDeck .dp-sub{font-size:calc(var(--dh)*.078);font-weight:800;line-height:1.3;color:#F5B829;text-align:right;white-space:nowrap}'
+      +'#dpDeck .dp-sub{font-size:calc(var(--dh)*.1);font-weight:800;line-height:1.3;color:#F5B829;text-align:right;white-space:nowrap}'
       +'#dpDeck .dp-card.arrive{animation:dpPick .6s ease-out}'
       +'@keyframes dpPick{0%{border-color:#F5B829;box-shadow:0 0 0 22px rgba(245,184,41,.7),0 16px 34px rgba(0,0,0,.45)}100%{box-shadow:0 0 0 0 rgba(245,184,41,0),0 10px 26px rgba(0,0,0,.38)}}'
       +'#dpLoad{position:absolute;left:0;right:0;top:calc(var(--dh) + 8px);text-align:center;transition:opacity .2s}'
@@ -3053,7 +3053,7 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     dpCards=dpKeys.map(function(k){
       var el=document.createElement('div'); el.className='dp-card';
       el.innerHTML='<div class="dp-pic">'+dpPic(k)+'</div><div class="dp-low"><div class="dp-name">'+esc(PSM.POOMSAE_NAME[k])+'</div>'
-        +'<div class="dp-sub">'+(DP_ART[k]?DP_ART[k].n+'<br>':'')+lastMove(PSM.KEYS[k])+'동작</div></div>';
+        +'<div class="dp-sub">'+lastMove(PSM.KEYS[k])+'동작</div></div>';
       dpDeck.appendChild(el); return el;
     });
     dpLoad=document.createElement('div'); dpLoad.id='dpLoad'; dpDeck.appendChild(dpLoad);
@@ -3593,6 +3593,6 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
 if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 </script>
 
-<script src="nl-theme.js?v=1" data-app="poomsae" defer></script>
+<script src="nl-theme.js?v=2" data-app="poomsae" defer></script>
 </body>
 </html>
