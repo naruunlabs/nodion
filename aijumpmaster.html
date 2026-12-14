@@ -962,9 +962,9 @@ body.jmp-group-list #optGroup,body.jmp-group-list #optBeat,body.jmp-group-list #
   </div>
 
   <section class="panel" id="lobby" aria-label="모드 선택">
+    
     <div class="modelist" id="modelist">
-      <button class="choice" type="button" data-mode="solo" aria-pressed="true"><b>1인 모드</b></button>
-      <button class="choice" type="button" data-mode="duo" aria-pressed="false"><b>2인 모드</b></button>
+      <button class="choice" type="button" data-mode="solo" aria-pressed="true"><b>줄넘기 모드</b></button>
       <button class="choice" type="button" data-mode="relay" aria-pressed="false"><b>릴레이</b></button>
       <button class="choice" type="button" data-mode="group" aria-pressed="false"><b>단체 모드</b></button>
     </div>
@@ -1029,7 +1029,7 @@ body.jmp-group-list #optGroup,body.jmp-group-list #optBeat,body.jmp-group-list #
     </div>
 
     <div class="opts" id="optDuo" hidden>
-      <span class="option-label">2인 진행 방식</span>
+      <span class="option-label">두 명이 서면</span>
       <div class="seg two" id="duoSeg">
         <button type="button" data-duo="cooperate" class="on">협동</button>
         <button type="button" data-duo="battle">점프 레이스</button>
@@ -1240,7 +1240,7 @@ body.jmp-group-list #optGroup,body.jmp-group-list #optBeat,body.jmp-group-list #
 
 <script type="module">
 
-const APP_VERSION = '3.10.9';   
+const APP_VERSION = '4.0.0';   
 try{ window.__NL_VER = APP_VERSION; }catch(e){}   
 
 const MP_VERSION  = '1.0.1';
@@ -1860,7 +1860,9 @@ function makePlayer(id){
   attachCountFix(p);     
   return p;
 }
-function neededPoses(){ return mode==='duo'?2:1; }
+let duoPeek=false;   
+function neededPoses(){ return mode==='duo'?2:1; }            
+function watchPoses(){ return mode==='solo'&&!stepOn()?2:neededPoses(); }   
 function ensurePlayers(n){
   if(players.length===n) return;
   const keep=players.slice(0,n);
@@ -2693,10 +2695,46 @@ function hfJump(p,J){
 }
 
 function hsReset(){ hsT0=0; hsLastUp=0; hsShow(0); }
+
+const AUTO_PEOPLE={ UP_MS:800, DOWN_MS:1500, REL:.6, MIN_TORSO:.06, EDGE:.04 };
+let autoCand=0, autoT0=0;
+function autoPeopleCount(lms){
+  const C=AUTO_PEOPLE, a=[];
+  function vis(p){ return p && (p.visibility==null || p.visibility>=.4); }
+  (lms||[]).forEach(function(lm){
+    if(!lm || !vis(lm[11]) || !vis(lm[12]) || !vis(lm[23]) || !vis(lm[24])) return;
+    const x=(lm[23].x+lm[24].x)/2, t=Math.abs((lm[23].y+lm[24].y)/2-(lm[11].y+lm[12].y)/2);
+    if(t<C.MIN_TORSO || x<C.EDGE || x>1-C.EDGE) return;
+    if(a.some(function(o){ return Math.abs(o.x-x)<.05; })) return;   
+    a.push({x:x,t:t});
+  });
+  const big=a.reduce(function(m,o){ return Math.max(m,o.t); },0);
+  return Math.min(2,a.filter(function(o){ return o.t>=big*C.REL; }).length);
+}
+
+function autoPeopleStable(lms,now){
+  const n=autoPeopleCount(lms);
+  if(!n){ autoCand=0; return 0; }
+  if(n!==autoCand){ autoCand=n; autoT0=now; }
+  return now-autoT0>=(n===2?AUTO_PEOPLE.UP_MS:AUTO_PEOPLE.DOWN_MS) ? n : 0;
+}
+function setAutoPeople(n){
+  const want=n===2?'duo':'solo';
+  if((mode!=='solo'&&mode!=='duo')||mode===want) return;
+  mode=want; ensurePlayers(n); applyModeUI(); saveLobbyPrefs();
+}
+function autoPeopleTick(lms,ok,now){
+  if(!ok || (mode!=='solo'&&mode!=='duo') || stepOn()){ autoCand=0; return; }
+  if(appState==='result' && !$('result').classList.contains('compact')) return;   
+  if(poseNum!==watchPoses() && !poseBusy && !poseLoading){ ensurePose(watchPoses()).catch(e=>console.warn(e)); return; }
+  if(hsT0 || dp.ph==='grab') return;   
+  const n=autoPeopleStable(lms,now); if(n) setAutoPeople(n);
+}
 function handStartObserve(lms){
   let ok=false;
   try{ ok=hsCanStart(); }catch(e){ ok=false; }
   const now=performance.now();
+  autoPeopleTick(lms,ok,now);
   try{ dpObserve(lms, ok); }catch(e){}   
   if(dp.ph==='grab'){ if(hsT0) hsReset(); return; }   
   if(!ok){ hsWasBusy=true; hsArmed=false; hsClearSince=0; if(hsT0||hsEl) hsReset(); return; }
@@ -2936,7 +2974,7 @@ function handlePose(lms,t){
   }
   personCount=found.length;
   const slots=new Array(players.length).fill(null);
-  if(players.length===1){ slots[0]=found[0]||null; }
+  if(players.length===1){ slots[0]=found.reduce((m,f)=>!m||f.torso>m.torso?f:m,null); }   
   else{
     
     found.sort((a,b)=>a.sx-b.sx);
@@ -3378,21 +3416,23 @@ function applyModeUI(){
   $('bpm').disabled=musicLocked;
   document.body.classList.toggle('jmp-pilot-solo',mode==='solo');
   document.body.classList.toggle('jmp-pilot-duo',mode==='duo');
-  document.querySelectorAll('#modelist .choice').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  document.querySelectorAll('#modelist .choice').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===(mode==='duo'?'solo':mode))));
   document.querySelectorAll('#soloSeg button').forEach(b=>b.classList.toggle('on',b.dataset.solo===soloMode));
   document.querySelectorAll('#soloJumpSeg button').forEach(b=>b.classList.toggle('on',b.dataset.jump===soloJumpType));
   document.querySelectorAll('#alternateCountSeg button').forEach(b=>b.classList.toggle('on',b.dataset.altCount===alternateCountMode));
   document.querySelectorAll('#duoSeg button').forEach(b=>b.classList.toggle('on',b.dataset.duo===duoType));
   $('optSolo').hidden = mode!=='solo';
   $('alternateCountWrap').hidden = mode!=='solo'||soloJumpType!=='alternate';
-  $('optDuo').hidden = mode!=='duo';
+  
+  const duoUi = mode==='duo' || (mode==='solo' && duoPeek && !stepOn());
+  $('optDuo').hidden = !(mode==='duo' || (mode==='solo' && !stepOn()));
   $('soloTimeWrap').hidden = soloMode!=='timed';
   $('soloTargetWrap').hidden = soloMode!=='target';
-  $('optBeat').hidden = mode==='solo'||(mode==='group'&&groupActivity==='pace');
-  $('durationWrap').hidden = mode!=='duo';
-  $('raceTargetWrap').hidden=mode!=='duo'||duoType!=='battle';
-  $('durationWrap').querySelector('i').textContent=mode==='duo'&&duoType==='battle'?'제한시간':'게임 시간';
-  $('bpmWrap').hidden = mode==='duo'&&duoType==='battle';
+  $('optBeat').hidden = (mode==='solo'&&!duoUi)||(mode==='group'&&groupActivity==='pace');
+  $('durationWrap').hidden = !duoUi;
+  $('raceTargetWrap').hidden=!duoUi||duoType!=='battle';
+  $('durationWrap').querySelector('i').textContent=duoUi&&duoType==='battle'?'제한시간':'게임 시간';
+  $('bpmWrap').hidden = duoUi&&duoType==='battle';
   $('optRelay').hidden = mode!=='relay';
   $('optGroup').hidden = mode!=='group';
   document.querySelectorAll('#groupSeg button').forEach(b=>b.classList.toggle('on',b.dataset.gk===groupKind));
@@ -3439,7 +3479,7 @@ async function openLobby(){
     guideOverride=''; setLobbyError(cameraErrorText(e)); return;
   }
   if(mode==='group'){stopCamera();guideOverride='';refreshGuide();return;}
-  try{ await ensurePose(neededPoses()); }
+  try{ await ensurePose(watchPoses()); }
   catch(e){ console.error(e); setLobbyError('AI 모델을 불러오지 못했습니다. 인터넷 연결 또는 vendor 폴더를 확인한 뒤 새로고침해 주세요.'); }
   refreshGuide();
 }
@@ -5350,11 +5390,11 @@ document.querySelectorAll('#modelist .choice').forEach(b=>b.addEventListener('cl
   const n=neededPoses();
   ensurePlayers(n);
   if(mode==='group'){stopCamera();setLobbyError('');}
-  else{try{await ensureCamera();if(mode!=='group')await ensurePose(neededPoses());}catch(e){if(mode!=='group')setLobbyError(cameraErrorText(e));}}
+  else{try{await ensureCamera();if(mode!=='group')await ensurePose(watchPoses());}catch(e){if(mode!=='group')setLobbyError(cameraErrorText(e));}}
   refreshGuide();
 }));
 document.querySelectorAll('#soloSeg button').forEach(b=>b.addEventListener('click',()=>{
-  soloMode=b.dataset.solo; applyModeUI(); updateBest(); saveLobbyPrefs();
+  soloMode=b.dataset.solo; duoPeek=false; applyModeUI(); updateBest(); saveLobbyPrefs();
   setText($('stCountLab'), soloMode==='target'?'목표 도전':'줄넘기 개수');
 }));
 document.querySelectorAll('#soloJumpSeg button').forEach(b=>b.addEventListener('click',()=>{
@@ -5364,7 +5404,7 @@ document.querySelectorAll('#alternateCountSeg button').forEach(b=>b.addEventList
   alternateCountMode=b.dataset.altCount; applyModeUI(); updateBest(); saveLobbyPrefs();
 }));
 document.querySelectorAll('#duoSeg button').forEach(b=>b.addEventListener('click',()=>{
-  duoType=b.dataset.duo; applyModeUI(); saveLobbyPrefs();
+  duoType=b.dataset.duo; duoPeek=true; applyModeUI(); saveLobbyPrefs();
 }));
 ['raceTarget','soloTime','soloTarget','bpm','duration','relayPlayers','relayTarget','relayRounds','relayChange'].forEach(id=>$(id).addEventListener('change',()=>{ applyModeUI(); saveLobbyPrefs(); }));
 

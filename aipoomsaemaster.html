@@ -412,16 +412,17 @@ body.group-running #groupLesson{display:block}
   
   <div class="lb-main">
   <div class="modelist" id="segMode">
-    <button type="button" class="choice" data-m="solo">1인 모드<small>품새 점수 · 동작마다 판정</small></button>
-    <button type="button" class="choice" data-m="pair">2인 페어<small>함께 품새 · 각자 정확도와 두 사람의 호흡</small></button>
+    <button type="button" class="choice" data-m="solo">품새 모드<small>혼자 서면 1인 · 둘이 서면 2인 페어</small></button>
     <button type="button" class="choice" data-m="game">게임 모드<small>벽 통과 · 동작 모양 구멍</small></button>
     <button type="button" class="choice" data-m="group">단체 모드<small>로봇 구령 따라하기 · 카메라 안 씀</small></button>
   </div>
 
+  <div id="pkWrap">
   <div class="lb-label">품새</div>
   
   <select class="lb-select" id="selPoomsae" aria-label="품새" hidden></select>
   <button type="button" class="pk-row" id="pkBtn"><span class="pk-name" id="pkName">태극 1장</span><span class="pk-moves" id="pkMoves">18동작</span><span class="pk-go">선택 ›</span></button>
+  </div>
   </div>
   
   <div class="lb-opts">
@@ -430,7 +431,7 @@ body.group-running #groupLesson{display:block}
     <div class="lb-label">누가 하나요</div>
     <div class="seg c2" id="segSoloWho">
       <button type="button" data-v="student">학생<small>시험 · 점수</small></button>
-      <button type="button" data-v="master">관장 시범<small>기준 기록 · 판정음 끔</small></button>
+      <button type="button" data-v="master">관장 시범<small>늘 1인 · 판정음 끔</small></button>
     </div>
   </div>
 
@@ -439,11 +440,6 @@ body.group-running #groupLesson{display:block}
     <div class="seg c2" id="segGameKind">
       <button type="button" class="on" data-v="wall">벽 통과<small>동작 모양 구멍</small></button>
       <button type="button" disabled>더 준비 중<small>순발력 · 이어달리기</small></button>
-    </div>
-    <div class="lb-label">인원</div>
-    <div class="seg c2" id="segWallPlayers">
-      <button type="button" data-v="solo">1인<small>혼자 통과</small></button>
-      <button type="button" data-v="duo">2인 대결<small>청·홍 누가 더 많이</small></button>
     </div>
     <div class="lb-label">종류 · 벽 10개</div>
     <div class="seg c3" id="segWallKind">
@@ -597,7 +593,7 @@ body.group-running #groupLesson{display:block}
 <script id="psm-core">
 
 var PSM = (function(){
-  var VERSION = '1.3.5';   
+  var VERSION = '2.0.0';   
 
   var DEFAULT_CFG = {
     SMOOTH: 0.5,        
@@ -1584,20 +1580,24 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     $('tbAuth').textContent='● 정품 인증됨';
     boot();
   }
+
   function lock(msg){
-    lsSet(LS_AUTH,null);
+    var a=lsGet(LS_AUTH,null);
+    if(a && a.tok){ delete a.tok; lsSet(LS_AUTH,a); }
+    authClaims=null;
     $('gate').hidden=false;
     $('gateErr').textContent=msg||'';
   }
   function doLogin(){
-    var key=$('gateKey').value.trim().toUpperCase(), err=$('gateErr'), btn=$('gateBtn');
+    var saved=lsGet(LS_AUTH,null), err=$('gateErr'), btn=$('gateBtn');
+    var key=$('gateKey').value.trim().toUpperCase() || (saved&&saved.key) || '';   
     if(!/^PMS-/.test(key)){ err.textContent='품새 라이선스 키(PMS-)를 입력해 주세요.'; return; }
     btn.disabled=true; btn.textContent='인증 중…'; err.textContent='';
     verifyOnline(key).then(function(res){
       if(!res || !res.valid){ throw new Error(res && res.reason==='rate_limited' ? '인증 시도가 너무 많습니다. 잠시 뒤 다시 해 주세요.' : ((res&&res.error)||'유효하지 않은 키입니다.')); }
       return checkTok(key,res.tok).then(function(c){
         if(!c) throw new Error('인증 도장 확인에 실패했습니다.');
-        authClaims=c;
+        authClaims=c; authWaitNet=false; authLockPending='';
         var auth={key:key, dojang:res.dojang_name||'', tok:res.tok, beta:!!c.bt, at:Date.now()};
         lsSet(LS_AUTH,auth); grant(auth);
       });
@@ -1611,9 +1611,9 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
   function startAuth(){
     if(TEST){ grant({key:'TST-LOCAL', dojang:'로컬 시험', beta:true}); return; }
     var a=lsGet(LS_AUTH,null);
-    if(!a || !/^PMS-/.test(a.key||'') || !a.tok || Date.now()-a.at > 7*86400000){ lock(''); return; }
+    if(!a || !/^PMS-/.test(a.key||'')){ lock(''); return; }
     checkTok(a.key,a.tok).then(function(c){
-      if(!c){ lock('다시 인증해 주세요.'); return; }
+      if(!c){ lock('라이선스 확인 중…'); recheckAuth(true); return; }   
       authClaims=c;
       a.beta=!!c.bt;   
       grant(a);
@@ -1622,6 +1622,9 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
   }
 
   var authClaims=null, AUTH_RECHECK_MS=30*60000, authLockPending='';
+
+  var AUTH_REFUSE={ inactive:'사용이 중지된 라이선스입니다.', trial_expired:'체험 기간이 끝났습니다.', expired:'라이선스 사용 기간이 끝났습니다.', device_limit:'등록된 기기 수를 모두 사용 중입니다.' };
+  var authWaitNet=false, AUTH_RETRY_MS=2*60000;   
   function authExpired(){ var c=authClaims; return !!c && ((c.sxp && Date.now()>c.sxp) || (c.exp && Date.now()>c.exp)); }
   function busy(){ return !!rec || wall.on || groupRunning; }
   function lockNow(msg){
@@ -1637,16 +1640,28 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     lastAuthCheck=Date.now();
     var a=lsGet(LS_AUTH,null); if(!a || !a.key) return;
     verifyOnline(a.key).then(function(res){
-      if(res && res.valid===false && res.reason!=='rate_limited'){ lockNow('라이선스 확인에 실패했습니다. 다시 인증해 주세요.'); return; }
-      if(res && res.valid && res.tok){ checkTok(a.key,res.tok).then(function(c2){ if(!c2) return; authClaims=c2; a.tok=res.tok; a.beta=!!c2.bt; a.at=Date.now(); lsSet(LS_AUTH,a); isMaster=a.beta; }); }
-    }).catch(function(){
-      if(authExpired()) lockNow('인터넷 연결 뒤 다시 인증해 주세요.');
-    });
+      var now=lsGet(LS_AUTH,null); if(!now || now.key!==a.key) return;   
+      if(res && res.valid===false && AUTH_REFUSE[res.reason]){ authWaitNet=false; lockNow(AUTH_REFUSE[res.reason]+' 문의 010-7657-3579'); return; }
+      return (res && res.valid ? checkTok(a.key,res.tok) : Promise.resolve(null)).then(function(c2){
+        if(!c2){ authTrouble(); return; }
+        authClaims=c2; authWaitNet=false; authLockPending='';
+        a.tok=res.tok; a.beta=!!c2.bt; a.at=Date.now(); if(res.dojang_name) a.dojang=res.dojang_name;
+        lsSet(LS_AUTH,a); isMaster=a.beta;
+        if(!$('gate').hidden) grant(a);   
+      });
+    }, authTrouble);
+  }
+  
+  function authTrouble(){
+    if(authClaims && !authExpired()) return;
+    authWaitNet=true;
+    lockNow('인증 서버에 연결하지 못했습니다. 인터넷을 확인해 주세요. 연결되면 저절로 열립니다.');
   }
   
   function authAfterRound(){ if(authLockPending && !busy()) lockNow(authLockPending); }
   setInterval(function(){ recheckAuth(true); }, AUTH_RECHECK_MS);
   setInterval(authAfterRound, 3000);
+  setInterval(function(){ if(authWaitNet && !$('gate').hidden) recheckAuth(true); }, AUTH_RETRY_MS);
 
   var video=$('video'), canvas=$('canvas'), ctx=canvas.getContext('2d');
   var landmarker=null, poses=0, loadedModel='', stream=null, srcW=1280, srcH=720, fake=null;
@@ -1680,7 +1695,7 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     paint();
   }
 
-  function modeOf(role){ return (role==='master'||role==='student') ? 'solo' : role; }
+  function modeOf(role){ return (role==='master'||role==='student'||role==='pair') ? 'solo' : role; }
   function setRole(role){
     var old=pref.role; if(old===role) return;
     pref.role=role; lsSet(LS_PREF,pref);
@@ -1712,7 +1727,9 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
   function updateModeUi(){
     var pName=PSM.POOMSAE_NAME[pref.poomsae]||'', moves=lastMove(baseKey());
     $('mbTitle').textContent=ROLE_NAME[pref.role]||''; if($('selPoomsae').value!==pref.poomsae) $('selPoomsae').value=pref.poomsae;
-    $('mbSub').textContent=pName+' · '+moves+'동작';
+    var game=pref.role==='game';
+    $('mbSub').textContent= game ? (pref.wallPlayers==='duo'?'2인 대결':'1인')+' · 벽 '+WALL.COUNT+'개' : pName+' · '+moves+'동작';
+    $('pkWrap').hidden=game; $('lobbyStats').style.display= game ? 'none' : '';
     $('pkName').textContent=pName; $('pkMoves').textContent=moves+'동작';
     syncRotateHint();
     $('lsPoomsae').textContent=pName; $('lsMoves').textContent=moves+'동작';
@@ -1720,7 +1737,7 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     $('optGroup').hidden= pref.role!=='group';
     $('optSolo').hidden= modeOf(pref.role)!=='solo';
     $('optGame').hidden= pref.role!=='game';
-    var showStopTip=modeOf(pref.role)==='solo' || pref.role==='pair';
+    var showStopTip=modeOf(pref.role)==='solo';
     $('stopTip').hidden=!showStopTip;
     document.body.classList.toggle('has-stop-tip', showStopTip);
     document.body.classList.toggle('group-mode', pref.role==='group');
@@ -1848,7 +1865,6 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     $('selGLevelLive').addEventListener('change',function(){pref.gLevel=this.value;lsSet(LS_PREF,pref);Array.prototype.forEach.call($('segGLevel').querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.v===pref.gLevel);});applyRobot();});
     $('gKiaiPlay').addEventListener('click',function(){warmGroupAudio();if(pref.gSound==='off')return;window.__psmKiai(Number(pref.gKiai));});
     $('segGLoop').addEventListener('click', function(){ setTimeout(applyLoop,0); });
-    $('segWallPlayers').addEventListener('click', function(){ setTimeout(syncRotateHint,0); });
     $('selLoopA').addEventListener('change', function(){ pref.gLoopA=this.value; lsSet(LS_PREF,pref); applyLoop(); });
     $('selLoopB').addEventListener('change', function(){ pref.gLoopB=this.value; lsSet(LS_PREF,pref); applyLoop(); });
     
@@ -1968,7 +1984,7 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     setStatus('AI 모델 불러오는 중…');
     var old=landmarker; landmarker=null; if(old){ try{ old.close(); }catch(e){} }
     readyCheck();
-    var want=peopleNow(), mdl=modelNow();
+    var want=watchPoses(), mdl=modelNow();
     import(MP_BASE+'/vision_bundle.mjs').then(function(vision){
       return vision.FilesetResolver.forVisionTasks(MP_BASE+'/wasm').then(function(fs){
         function make(dlg){ return vision.PoseLandmarker.createFromOptions(fs,{
@@ -1996,12 +2012,17 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
   }
 
   function modelNow(){ return peopleNow()===2 ? 'lite' : 'full'; }
+  
+  function watchPoses(){ return (rec || wall.on || pref.role==='master' || pref.role==='group') ? peopleNow() : 2; }
+  var posesBusy=false;
   function ensurePoses(){
-    var want=peopleNow();
-    if(fake || !landmarker) return;
+    var want=watchPoses();
+    if(fake || !landmarker || posesBusy) return;
     if(loadedModel!==modelNow()){ loadModel(); return; }   
     if(poses===want) return;
-    landmarker.setOptions({numPoses:want}).then(function(){ poses=want; }).catch(function(){ loadModel(); });
+    var lmk=landmarker; posesBusy=true;
+    lmk.setOptions({numPoses:want}).then(function(){ posesBusy=false; if(lmk===landmarker) poses=want; ensurePoses();  })
+      .catch(function(){ posesBusy=false; if(lmk===landmarker) loadModel(); });
   }
   function readyCheck(){
     if(pref.role==='group'){ $('btnStart').disabled=false; return; }
@@ -2013,7 +2034,7 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
   var lastVT=-1;
   function loop(){
     requestAnimationFrame(loop);
-    if(!landmarker || video.readyState<2) return;
+    if(!landmarker || posesBusy || video.readyState<2) return;
     if(video.currentTime===lastVT) return;
     lastVT=video.currentTime;
     var now=performance.now(), res;
@@ -2041,7 +2062,10 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
   function assign(list){
     var xs=list.map(function(o){ return screenX((o.lm[23*4]+o.lm[24*4])/2); });
     var out=list.map(function(){ return -1; });
-    if(peopleNow()===1){ if(list.length) out[0]=0; return out; }
+    if(peopleNow()===1){   
+      var bi=-1, bt=-1; list.forEach(function(o,i){ var t=Math.abs(o.lm[23*4+1]-o.lm[11*4+1]); if(t>bt){ bt=t; bi=i; } });
+      if(bi>=0) out[bi]=0; return out;
+    }
     if(list.length>=2){
       var order=[0,1].sort(function(a,b){ return xs[a]-xs[b]; });
       if(tracks[0]!=null && tracks[1]!=null){
@@ -2509,10 +2533,10 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     if(TEST) window.__wallDebug={n:WALL.MOVES.length, last:function(){ if(wall.on) wall.n=wall.total; }, show:function(i,p){ if(!wall.on) return; wall.move=wall.kind.moves[i]; wall.nextAt=1e15; wall.state='come'; wall.P.forEach(function(q){ q.hist=[]; }); wall.dur=1e9; wall.t0=performance.now()-wall.dur*(p==null?0.99:p); $('wallMove').textContent=wall.move.name; }};
     $('weAgain').addEventListener('click', function(){ $('wallEnd').hidden=true; startFromLobby(); });
     $('weLobby').addEventListener('click', function(){ hnStop(); $('wallEnd').hidden=true; $('lobby').hidden=false; });
-    [['segWallSpeed','wallSpeed','normal'],['segWallApproach','wallApproach','normal'],['segWallKind','wallKind','basic'],['segWallMusic','wallMusic','on'],['segWallPlayers','wallPlayers','solo']].forEach(function(a){
+    [['segWallSpeed','wallSpeed','normal'],['segWallApproach','wallApproach','normal'],['segWallKind','wallKind','basic'],['segWallMusic','wallMusic','on']].forEach(function(a){
       var box=$(a[0]); if(!box) return;
       function paint(){ Array.prototype.forEach.call(box.querySelectorAll('button'), function(b){ b.classList.toggle('on', b.dataset.v===(pref[a[1]]||a[2])); }); wallTip(); }
-      box.addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return; pref[a[1]]=b.dataset.v; lsSet(LS_PREF,pref); paint(); if(a[1]==='wallPlayers'){ tracks=[null,null]; ensurePoses(); } });
+      box.addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return; pref[a[1]]=b.dataset.v; lsSet(LS_PREF,pref); paint(); });
       paint();
     });
   }
@@ -2523,7 +2547,7 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
       +(pref.wallKind==='stretch' ? '스트레칭 · 천천히 오고, 그 자세로 <b>1초 버티면</b> 통과 (만세 · 팔 벌리기 · 별 · 대각선 · 골대 팔 · 옆구리 · 다리 벌리고 손 허리 · 옆 런지 · 나무 자세)'
        : pref.wallKind==='hard' ? '고난도 · 옆차기 자세 · 주춤서기(얼굴막기 · 팔 벌리기 · 만세) · 학다리 · 한 다리 별 — 다리 모양까지 봅니다'
        : '기본동작 · 기본준비 · 아래막기 · 지르기 · 안막기 · 얼굴막기')
-      +(pref.wallPlayers==='duo' ? '<br><b>2인 대결</b> · 청은 화면 왼쪽, 홍은 오른쪽. 벽에 구멍이 두 개 뚫려 오고 각자 판정 — 많이 통과한 쪽이 이깁니다' : '')
+      +'<br><b>두 명이 서면 2인 대결</b> · 청은 화면 왼쪽, 홍은 오른쪽. 벽에 구멍이 두 개 뚫려 오고 각자 판정 — 많이 통과한 쪽이 이깁니다'
       +'<br>카메라 <b>정면 3~4m</b>에서 전신이 보이게 서세요. '+(kindKey==='stretch'||beats===2?'선택한 접근 속도를 끝까지 유지합니다.':'뒤 절반은 1박 짧아집니다 (최소 2박).');
   }
 
@@ -2651,13 +2675,13 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     $('cdN').style.fontSize='';
     beep(660,60,0.05);
     var mode=pref.role==='pair'?2:1;
-    ensurePoses();
     tracks=[null,null];
     rec={id:'psm-'+Date.now().toString(36), app:'psm-lab', ver:PSM.VERSION, created:new Date().toISOString(),
       role:pref.role, label:($('inLabel').value||'').trim(), poomsae:pref.poomsae, mode:mode, cam:pref.cam, model:loadedModel||modelNow(),
       W:srcW, H:srcH, ua:navigator.userAgent, screen:innerWidth+'x'+innerHeight, cfg:Object.assign({},cfg), key:KEY, frames:[], running:false};
     live={det:[], ptr:[0,0], marks:[[],[]], last:['',''], seen:[0,0], miss:[0,0], both:0, frames:0, lastMove:0, lastStop:0, events:[], phase:'countdown', readySince:[null,null], dirOk:[[],[]]};
     for(var k=0;k<mode;k++) live.det.push(PSM.makeDetector(cfg));
+    ensurePoses();   
     $('lobby').hidden=true;
     document.body.classList.add('recording');
     buildHud(mode);
@@ -2920,9 +2944,48 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     if($('lobby').hidden && $('wallEnd').hidden) return false;
     return !$('btnStart').disabled;
   }
+
+  var AUTO_PEOPLE={ UP_MS:800, DOWN_MS:1500, REL:.6, MIN_TORSO:.06, EDGE:.04 };
+  var autoCand=0, autoT0=0;
+  function autoPeopleCount(lms){
+    var C=AUTO_PEOPLE, a=[];
+    function vis(p){ return p && (p.visibility==null || p.visibility>=.4); }
+    (lms||[]).forEach(function(lm){
+      if(!lm || !vis(lm[11]) || !vis(lm[12]) || !vis(lm[23]) || !vis(lm[24])) return;
+      var x=(lm[23].x+lm[24].x)/2, t=Math.abs((lm[23].y+lm[24].y)/2-(lm[11].y+lm[12].y)/2);
+      if(t<C.MIN_TORSO || x<C.EDGE || x>1-C.EDGE) return;
+      if(a.some(function(o){ return Math.abs(o.x-x)<.05; })) return;   
+      a.push({x:x,t:t});
+    });
+    var big=a.reduce(function(m,o){ return Math.max(m,o.t); },0);
+    return Math.min(2,a.filter(function(o){ return o.t>=big*C.REL; }).length);
+  }
+  
+  function autoPeopleStable(lms,now){
+    var n=autoPeopleCount(lms);
+    if(!n){ autoCand=0; return 0; }
+    if(n!==autoCand){ autoCand=n; autoT0=now; }
+    return now-autoT0>=(n===2?AUTO_PEOPLE.UP_MS:AUTO_PEOPLE.DOWN_MS) ? n : 0;
+  }
+  function setAutoPeople(n){
+    if(pref.role==='game'){
+      var w=n===2?'duo':'solo'; if(pref.wallPlayers===w) return;
+      pref.wallPlayers=w; lsSet(LS_PREF,pref); tracks=[null,null]; ensurePoses(); updateModeUi(); wallTip(); return;
+    }
+    if(pref.role!=='student' && pref.role!=='pair') return;   
+    var role=n===2?'pair':'student'; if(pref.role===role) return;
+    tracks=[null,null]; setRole(role);
+  }
+  function autoPeopleTick(lms, ok, now){
+    if(!ok){ autoCand=0; return; }
+    ensurePoses();
+    if(hsT0 || dp.ph==='grab') return;   
+    var n=autoPeopleStable(lms, now); if(n) setAutoPeople(n);
+  }
   function handStartObserve(lms){
     var ok=false; try{ ok=hsCanStart(); }catch(e){ ok=false; }
     var now=performance.now();
+    autoPeopleTick(lms, ok, now);
     hnTick();
     apObserve(lms, ok);   
     if(dp.ph==='grab'){ if(hsT0) hsReset(); return; }   
@@ -3162,7 +3225,7 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     var ok=false; try{ ok=hsCanStart(); }catch(e){}
     var quiet= hn.phase!=='wait' && performance.now()<hnQuietUntil;
     
-    var fk= ok && !hsT0 ? frameHintNow(lastPoses.map(function(P){ return P.lm; })) : '';
+    var fk= ok && !hsT0 ? frameHintNow(lastPoses.filter(function(P){ return P.k>=0; }).map(function(P){ return P.lm; })) : '';
     if(fk){ hnPrompt(true, fk); return; }
     hnPrompt(ok && !hsT0 && !quiet, hn.phase==='wait' ? 'next' : 'first');   
   }

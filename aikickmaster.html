@@ -2848,9 +2848,7 @@ body.hud-v21.akm-ui button:focus-visible{
 .login-brand-meta .akm-powered{color:rgba(255,255,255,.72);font-size:11px}
 @media (orientation:landscape) and (max-height:760px){.akm-hud-meta{margin-top:2px}.akm-powered{font-size:8px}}
 
-body.hud-v21:not(.sparring-mode) #sparringTypePanel{display:none !important;}
 body.hud-v21.sparring-mode #difficultyPanel{display:none !important;}
-body.hud-v21.sparring-mode #sparringTypePanel{display:flex !important;}
 body.hud-v21.sparring-practice #enemyTarget,
 body.hud-v21.sparring-practice .enemy-target,
 body.hud-v21.sparring-practice #enemyHpWrap,
@@ -2910,7 +2908,6 @@ body.hud-v21.akm-ui .cam-wrap::after{
 button{transition:transform .14s ease, filter .14s ease, background .14s ease}button:hover{filter:brightness(1.06)}.mode-btn,.game-btn,.drill-btn,.start-btn,#startBtn,.btns button{border-radius:14px!important}.panel{box-shadow:inset 1px 0 0 rgba(255,255,255,.04)}#modeBadge,#timerBadge,#status,.stat-box{backdrop-filter:blur(12px)}
 
 #difficultyPanel{display:none;}
-#sparringTypePanel{display:none;}
 #drillResult{pointer-events:auto !important; overflow:auto; padding:24px;}
 #drillResultSub.auto-result-summary{
   width:min(520px,82vw); max-height:44vh; overflow:auto;
@@ -3366,37 +3363,22 @@ body.akm-group-open.akm-group-running .stage>.panel>.mode-row *{visibility:hidde
       </div>
     </div>
 
-    <div id="p2PlayerToggle" class="show">
-      <button class="active" id="m_p1" onclick="setPlayerCount(1)">1인</button>
-      <button id="m_p2" onclick="setPlayerCount(2)">2인</button>
-    </div>
-
     <div id="leftSettings">
     
     <div id="drillPickPanel" aria-label="연습할 발차기">
-      <div class="dpp-label">발차기 · 이 순서로 찹니다</div>
-      <div class="dpp-row"><span id="drillPickSum">앞R → 앞L → 돌R → 돌L</span><button type="button" id="drillPickBtn" onclick="openDrillPick()">선택 ›</button></div>
+      <div class="dpp-label">발차기 · 이 순서로 양발</div>
+      <div class="dpp-row"><span id="drillPickSum">앞 → 돌려 · 3번씩</span><button type="button" id="drillPickBtn" onclick="openDrillPick()">선택 ›</button></div>
     </div>
     <div id="kickLevelPanel" class="difficulty-panel kick-level-panel" aria-label="발차기 판정 난이도 선택">
       <button type="button" class="diff-btn kick-level-btn active" data-kick-level="easy" onclick="setKickLevel('easy')">쉬움</button>
       <button type="button" class="diff-btn kick-level-btn" data-kick-level="hard" onclick="setKickLevel('hard')">어려움</button>
     </div>
-    
-    <div id="huPracticePanel" class="difficulty-panel hu-practice-panel" aria-label="뒤후려차기 연습">
-      <button type="button" class="diff-btn hu-practice-btn active" data-hu-practice="off" onclick="setHuPractice(false)">끄기</button>
-      <button type="button" class="diff-btn hu-practice-btn" data-hu-practice="on" onclick="setHuPractice(true)">켜기</button>
-    </div>
-
     <div id="difficultyPanel" class="difficulty-panel" aria-label="격파 난이도 선택">
       <button type="button" class="diff-btn" data-diff="easy" onclick="setDifficulty('easy')">쉬움</button>
       <button type="button" class="diff-btn active" data-diff="normal" onclick="setDifficulty('normal')">보통</button>
       <button type="button" class="diff-btn" data-diff="hard" onclick="setDifficulty('hard')">어려움</button>
     </div>
 
-    <div id="sparringTypePanel" class="difficulty-panel sparring-type-panel" aria-label="겨루기 방식 선택">
-      <button type="button" class="diff-btn sparring-type-btn active" data-sparring-type="speed" onclick="setSparringMode('speed')">스피드</button>
-      <button type="button" class="diff-btn sparring-type-btn" data-sparring-type="live" onclick="setSparringMode('live')">실전</button>
-    </div>
     </div>
 
     <div class="section-label">— 연습 모드</div>
@@ -3421,13 +3403,18 @@ body.akm-group-open.akm-group-running .stage>.panel>.mode-row *{visibility:hidde
       <button class="drill-btn" id="m_hu_x"    onclick="setMode('hu_x')"    style="display:none !important">뒤후↔</button>
     </div>
     <div class="game-area" id="drillCountArea">
-      <div class="drill-count-row">
+      
+      <div class="drill-count-row" style="display:none !important">
         <label>목표 횟수</label>
         
         <select id="drillCountSel">
-          <option value="4" selected>4회</option>
+          <option value="2">2회</option>
+          <option value="3" selected>3회</option>
+          <option value="4">4회</option>
+          <option value="5">5회</option>
           <option value="6">6회</option>
           <option value="8">8회</option>
+          <option value="10">10회</option>
         </select>
       </div>
       
@@ -3441,13 +3428,17 @@ body.akm-group-open.akm-group-running .stage>.panel>.mode-row *{visibility:hidde
     <div class="section-label">— 게임 모드</div>
     <div class="mode-row hud-drill-row">
       
-      <button class="game-btn active" id="m_drillhome" onclick="goDrillHome()">발차기 모드</button>
+      <button class="game-btn active" id="m_drillhome" onclick="goDrillHome()">연습 모드</button>
     </div>
     <div class="mode-row hud-balloon-row">
       <button class="game-btn" id="m_balloon" onclick="setMode('balloon')">격파 모드</button>
     </div>
+    
+    <div class="mode-row hud-sparring-row hud-speed-row">
+      <button class="game-btn" id="m_speed" onclick="goSparring('speed')">스피드 모드</button>
+    </div>
     <div class="mode-row hud-sparring-row">
-      <button class="game-btn" id="m_sparring" onclick="setMode('sparring')">겨루기 모드</button>
+      <button class="game-btn" id="m_sparring" onclick="goSparring('live')">겨루기 모드</button>
     </div>
     
     <div class="mode-row hud-lab-row hud-group-row">
@@ -3473,7 +3464,7 @@ body.akm-group-open.akm-group-running .stage>.panel>.mode-row *{visibility:hidde
       </div>
       
       <div class="drill-count-row sparring-round-row">
-        <label>겨루기 판수</label>
+        <label>판수</label>
         <select id="sparringRoundSel">
           <option value="3" selected>3판 2승</option>
           <option value="5">5판 3승</option>
@@ -3658,8 +3649,8 @@ body.akm-group-open.akm-group-running .stage>.panel>.mode-row *{visibility:hidde
     <div class="dp-body">
       <h4><b class="dp-step">1</b>무엇을 찰까요? <span>누른 순서대로 찹니다</span></h4>
       <div class="dp-kinds" id="dpKinds"></div>
-      <h4><b class="dp-step">2</b>발은 어떻게?</h4>
-      <div class="dp-feet" id="dpFeet"></div>
+      <h4><b class="dp-step">2</b>한 발에 몇 번? <span>오른발을 다 차고 왼발을 찹니다</span></h4>
+      <div class="dp-feet dp-counts" id="dpCounts"></div>
       <h4 class="dp-h-prev">이렇게 찹니다 <span id="dpSum"></span></h4>
       <div class="dp-preview" id="dpPreview"></div>
     </div>
@@ -3934,15 +3925,16 @@ function cleanDrillSeq(arr){
   try{
     const raw=localStorage.getItem(DRILL_SEQ_LS_KEY);
     if(raw){
-      let s=cleanDrillSeq(JSON.parse(raw).seq);
-      
-      const plain=s.filter(m=>!m.startsWith('hu_'));
-      if(plain.length && plain.length<s.length) s=plain;
+      const s=cleanDrillSeq(JSON.parse(raw).seq);
       if(s.length) drillSeq=s;
     }
   }catch(e){}
   if(!drillSeq.length) drillSeq=['apcha_r','apcha_l','dollo_r','dollo_l'];
+  drillSeq=bothFeetSeq(drillKindsOf(drillSeq));   
 })();
+
+function drillKindsOf(seq){ const out=[]; (seq||[]).forEach(m=>{ const k=m.slice(0,m.lastIndexOf('_')); if(!out.includes(k)) out.push(k); }); return out; }
+function bothFeetSeq(kinds){ const out=[]; kinds.forEach(k=>{ out.push(k+'_r',k+'_l'); }); return cleanDrillSeq(out); }
 function saveDrillPick(){
   try{ localStorage.setItem(DRILL_SEQ_LS_KEY, JSON.stringify({seq:drillSeq})); }catch(e){}
 }
@@ -4144,6 +4136,7 @@ function updateSelectedKickButtons(){
   });
   const drillHome=document.getElementById('m_drillhome');
   if(drillHome) drillHome.classList.toggle('active',isDrillMode());
+  syncSparringBtns();
 }
 function autoDrillStageLabel(){
   return (autoDrillIndex+1)+' / '+AUTO_DRILL_SEQUENCE.length;
@@ -4282,8 +4275,10 @@ function shoulderRatioNow(m){
   return Math.max(0, Math.min(1.5, m.shoulderW/base));
 }
 
-let drillTarget=parseInt(drillCountSel.value)||4, drillDone=0, drillScores=[], drillResultTimer=null;   
-drillCountSel.addEventListener('change',()=>{ if(running) return; drillTarget=parseInt(drillCountSel.value)||4; renderStats(); });
+const DRILL_COUNT_LS_KEY='akm_drillcount_v1';
+try{ const n=localStorage.getItem(DRILL_COUNT_LS_KEY); if(n && [...drillCountSel.options].some(o=>o.value===n)) drillCountSel.value=n; }catch(e){}
+let drillTarget=parseInt(drillCountSel.value)||3, drillDone=0, drillScores=[], drillResultTimer=null;   
+drillCountSel.addEventListener('change',()=>{ if(running) return; drillTarget=parseInt(drillCountSel.value)||3; try{ localStorage.setItem(DRILL_COUNT_LS_KEY,String(drillTarget)); }catch(e){} renderStats(); });
 
 let AUTO_DRILL_SEQUENCE=autoDrillModes();
 let autoDrillIndex=0;
@@ -4320,7 +4315,7 @@ window.setSparringMode=(type)=>{
   if(!SPARRING_TYPES.includes(type)) return;
   sparringMode=type;
   try{ localStorage.setItem('akm_sparring_mode', type); }catch(e){}
-  document.querySelectorAll('.sparring-type-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.sparringType===type));
+  syncSparringBtns();
 
   document.body.classList.toggle('sparring-practice', currentMode==='sparring' && type==='practice');
   document.body.classList.toggle('sparring-live', currentMode==='sparring' && type==='live');
@@ -4363,7 +4358,6 @@ function initSparringMode(){
   
   if(!SPARRING_TYPES.includes(saved)) saved='speed';
   sparringMode=saved;
-  document.querySelectorAll('.sparring-type-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.sparringType===saved));
   
   document.body.classList.toggle('sparring-practice', currentMode==='sparring' && saved==='practice');
   document.body.classList.toggle('sparring-live', currentMode==='sparring' && saved==='live');
@@ -5120,7 +5114,7 @@ function modeTitleText(){
   if(currentMode==='sparring'){
     if(sparringMode==='speed'){
       const _n=speedRoundSetting();
-      return ['겨루기 스피드', twoPlayerMode ? '삐 소리에 먼저 차는 쪽이 승 · '+_n+'판 '+(_n===5?3:2)+'승'
+      return ['스피드 모드', twoPlayerMode ? '삐 소리에 먼저 차는 쪽이 승 · '+_n+'판 '+(_n===5?3:2)+'승'
                                             : '삐 소리에 얼마나 빨리 차는지 · '+speedTries1p()+'번'];
     }
     if(sparringMode==='practice'){
@@ -5129,7 +5123,7 @@ function modeTitleText(){
       if(twoPlayerMode) return ['겨루기 연습모드','청·홍 각자 자기 화살표를 따라 차기'];
       return ['겨루기 연습모드', mission ? '화살표 미션 · '+mission.label : '랜덤 발차기 화살표 미션'];
     }
-    return ['겨루기 실전모드','키에 맞춰 나오는 머리/몸통 타겟 공격'];
+    return ['겨루기 모드','키에 맞춰 나오는 머리/몸통 타겟 공격'];
   }
   const autoPrefix=autoDrillStageLabel()+' · ';
 
@@ -6998,6 +6992,7 @@ window.startGame=()=>{
     return;
   }
   if(twoPlayerMode) closeP2Result();
+  if(!running) setMainPoses(playPoses());   
   if(running){
 
     autoNextManualStop=true; autoNextArmed=false; autoNextReset();
@@ -7633,11 +7628,21 @@ function updateKickButtonVisibility(){
 
 window.goDrillHome=()=>setMode(activeKickModes()[0]);
 
+window.goSparring=(type)=>{
+  if(currentMode!=='sparring') setMode('sparring');
+  if(type!==sparringMode) setSparringMode(type);
+};
+function syncSparringBtns(){
+  const on=currentMode==='sparring';
+  document.getElementById('m_speed')?.classList.toggle('active',on && sparringMode==='speed');
+  document.getElementById('m_sparring')?.classList.toggle('active',on && sparringMode!=='speed');
+}
+
 window.setMode=(mode)=>{
   
   if(isDrillMode() && MODE_CFG[mode]?.isDrill && mode!==currentMode){
     statusEl.style.opacity='1';
-    statusEl.textContent='발차기는 설정에서 고른 순서대로 이어집니다.';
+    statusEl.textContent='발차기는 왼쪽 [선택]에서 고른 순서대로 이어집니다.';
     return;
   }
   try{
@@ -7651,22 +7656,19 @@ window.setMode=(mode)=>{
   
   if(typeof twoPlayerMode!=='undefined' && twoPlayerMode) reset2pAll();
   const diffPanel=document.getElementById('difficultyPanel');
-  const sparPanel=document.getElementById('sparringTypePanel');
   const drillSelected=MODE_CFG[mode]?.isDrill===true;
   
   const levelPanel=document.getElementById('kickLevelPanel');
   if(levelPanel) levelPanel.style.setProperty('display',drillSelected?'flex':'none','important');
   const pickPanel=document.getElementById('drillPickPanel');
   if(pickPanel) pickPanel.style.display=drillSelected?'':'none';
-  const huPanel=document.getElementById('huPracticePanel');
-  if(huPanel) huPanel.style.setProperty('display',drillSelected?'flex':'none','important');
   if(diffPanel) diffPanel.style.setProperty('display',(mode==='balloon')?'flex':'none','important');
-  if(sparPanel) sparPanel.style.setProperty('display',(mode==='sparring')?'flex':'none','important');
   const all=activeKickModes().concat(['balloon','sparring']);
   all.forEach(m=>{ const el=document.getElementById('m_'+m); if(el) el.classList.toggle('active',m===mode); });
   const isDrill=MODE_CFG[mode].isDrill;
   const drillHome=document.getElementById('m_drillhome');
   if(drillHome) drillHome.classList.toggle('active',isDrill);
+  syncSparringBtns();
   drillCountArea.style.display=isDrill?'flex':'none';
   gameArea.style.display=(!isDrill)?'flex':'none';
   setStartBtn(false,'시작!'); setGrResult('');
@@ -7688,7 +7690,6 @@ function syncAutoDrillSequence(){
 
   const cnt=document.getElementById('drillPickSum');
   if(cnt) cnt.textContent=drillPickSentence();
-  syncHuPanel();
 
   EVERY_KICK_MODE.forEach(m=>{
     const btn=document.getElementById('m_'+m);
@@ -7707,37 +7708,9 @@ function syncAutoDrillSequence(){
   }
 }
 const KICK_KIND_LABEL={apcha:'앞', dollo:'돌려', yeop:'옆', dwi:'뒤', hu:'뒤후'};
-const FOOT_LABEL={right:'오른발로', left:'왼발로', both:'양발로', alt:'번갈아'};
-
-function drillShort(m){ const b=document.getElementById('m_'+m); return b?b.textContent.trim():m; }
 
 function drillPickSentence(){
-  const s=activeKickModes();
-  if(s.length<=4) return s.map(drillShort).join(' → ');
-  return s.slice(0,3).map(drillShort).join(' → ')+' … '+s.length+'개';
-}
-
-const HU_PREV_LS_KEY='akm_hu_prev_v1';
-function isHuPracticeOn(){ return drillSeq.length>0 && drillSeq.every(m=>m.startsWith('hu_')); }
-function huPrevSeq(){
-  try{ const s=cleanDrillSeq(JSON.parse(localStorage.getItem(HU_PREV_LS_KEY)||'{}').seq).filter(m=>!m.startsWith('hu_')); if(s.length) return s; }catch(e){}
-  return ['apcha_r','apcha_l','dollo_r','dollo_l'];
-}
-window.setHuPractice=function(on){
-  if(running) return;
-  if(on===isHuPracticeOn()) return;
-  if(on){
-    try{ localStorage.setItem(HU_PREV_LS_KEY, JSON.stringify({seq:drillSeq})); }catch(e){}
-    const f=drillDraftFromSeq(drillSeq).foot;
-    drillSeq = f==='x'?['hu_x'] : f==='r'?['hu_r'] : f==='l'?['hu_l'] : ['hu_r','hu_l'];
-  }else{
-    drillSeq=huPrevSeq();
-  }
-  altFootReset(); applyDrillPickChange();
-};
-function syncHuPanel(){
-  const on=isHuPracticeOn();
-  document.querySelectorAll('#huPracticePanel .hu-practice-btn').forEach(b=>b.classList.toggle('active',(b.dataset.huPractice==='on')===on));
+  return drillKindsOf(activeKickModes()).map(k=>KICK_KIND_LABEL[k]).join(' → ')+' · '+drillCountSel.value+'번씩';
 }
 
 function applyDrillPickChange(){
@@ -7753,50 +7726,23 @@ function applyDrillPickChange(){
 
 let drillDraft=null;   
 const DRILL_KIND_NAME={apcha:'앞차기', dollo:'돌려차기', yeop:'옆차기', dwi:'뒤차기', hu:'뒤후려차기'};
-const DRILL_FEET=[
-  ['rl','오른발 → 왼발','오른발을 다 차고 왼발'],
-  ['x','번갈아','오른·왼 한 번씩 바꿔 가며'],
-  ['r','오른발만',''],
-  ['l','왼발만','']
-];
-
-function drillSeqFromDraft(d){
-  const out=[];
-  d.kinds.forEach(k=>{
-    if(d.foot==='rl'){ out.push(k+'_r', k+'_l'); }
-    else out.push(k+'_'+d.foot);
-  });
-  return cleanDrillSeq(out);
-}
-
-function drillDraftFromSeq(seq){
-  const kinds=[], feet=new Set();
-  seq.forEach(m=>{ const [k,f]=m.split('_'); if(!kinds.includes(k)) kinds.push(k); feet.add(f); });
-  let foot='rl';
-  if(feet.size===1){ const f=[...feet][0]; foot = f==='x'?'x':(f==='r'?'r':'l'); }
-  if(foot==='r'||foot==='l'){  }
-  return {kinds, foot};
-}
 function renderDrillPick(){
-  const d=drillDraft||{kinds:[],foot:'rl'};
-  const kinds=document.getElementById('dpKinds'), feet=document.getElementById('dpFeet'), prev=document.getElementById('dpPreview');
-  if(!kinds||!feet||!prev) return;
-  kinds.innerHTML=KICK_KINDS.filter(k=>k!=='hu').map(k=>{
+  const d=drillDraft||{kinds:[],count:3};
+  const kinds=document.getElementById('dpKinds'), counts=document.getElementById('dpCounts'), prev=document.getElementById('dpPreview');
+  if(!kinds||!counts||!prev) return;
+  kinds.innerHTML=KICK_KINDS.map(k=>{
     const i=d.kinds.indexOf(k);
-    return '<button type="button" class="dp-kind-btn'+(i>=0?' on':'')+'" data-dp-kind="'+k+'">'+(i>=0?'<b>'+(i+1)+'</b>':'')+DRILL_KIND_NAME[k]+'</button>';
+    return '<button type="button" class="dp-kind-btn'+(i>=0?' on':'')+'" data-dp-kind="'+k+'">'+(i>=0?'<b>'+(i+1)+'</b>':'')+DRILL_KIND_NAME[k]+(k==='hu'?'<small>점수 없음</small>':'')+'</button>';
   }).join('');
-  feet.innerHTML=DRILL_FEET.map(([v,lab,sub])=>'<button type="button" class="dp-foot-btn'+(d.foot===v?' on':'')+'" data-dp-foot="'+v+'">'+lab+(sub?'<small>'+sub+'</small>':'')+'</button>').join('');
-  const seq=drillSeqFromDraft(d);
-  prev.innerHTML=seq.length?seq.map((m,i)=>'<span class="dp-pv"><b>'+(i+1)+'</b>'+(MODE_CFG[m]?.label||m)+'</span>').join('<i>→</i>')
+  counts.innerHTML=[...drillCountSel.options].map(o=>'<button type="button" class="dp-foot-btn'+(d.count===+o.value?' on':'')+'" data-dp-count="'+o.value+'">'+o.value+'번</button>').join('');
+  prev.innerHTML=d.kinds.length?d.kinds.map((k,i)=>'<span class="dp-pv"><b>'+(i+1)+'</b>'+DRILL_KIND_NAME[k]+' 오른발 '+d.count+'번 · 왼발 '+d.count+'번</span>').join('<i>→</i>')
     :'<span class="dp-empty">위에서 발차기를 하나 이상 눌러 주세요</span>';
-  const sum=document.getElementById('dpSum'); if(sum) sum.textContent=seq.length?seq.length+'종목':'';
-  const save=document.getElementById('dpSave'); if(save) save.disabled=!seq.length;
+  const sum=document.getElementById('dpSum'); if(sum) sum.textContent=d.kinds.length?'모두 '+(d.kinds.length*2*d.count)+'번':'';
+  const save=document.getElementById('dpSave'); if(save) save.disabled=!d.kinds.length;
 }
 window.openDrillPick=function(){
   if(running) return;
-  
-  drillDraft=drillDraftFromSeq(isHuPracticeOn()?huPrevSeq():activeKickModes());
-  drillDraft.kinds=drillDraft.kinds.filter(k=>k!=='hu');
+  drillDraft={kinds:drillKindsOf(activeKickModes()), count:+drillCountSel.value};
   renderDrillPick();
   const m=document.getElementById('drillPickModal'); if(m) m.hidden=false;
 };
@@ -7809,11 +7755,12 @@ window.closeDrillPick=function(){ const m=document.getElementById('drillPickModa
     const b=e.target.closest('button'); if(!b){ if(e.target===modal) closeDrillPick(); return; }
     const d=drillDraft;
     if(b.dataset.dpKind){ const k=b.dataset.dpKind, i=d.kinds.indexOf(k); if(i>=0) d.kinds.splice(i,1); else d.kinds.push(k); }
-    else if(b.dataset.dpFoot){ d.foot=b.dataset.dpFoot; }
+    else if(b.dataset.dpCount){ d.count=+b.dataset.dpCount; }
     else if(b.id==='dpClose'){ closeDrillPick(); return; }
     else if(b.id==='dpSave'){
-      const s=drillSeqFromDraft(d); if(!s.length) return;
+      const s=bothFeetSeq(d.kinds); if(!s.length) return;
       if(running && isDrillMode()) stopGame();
+      drillCountSel.value=String(d.count); drillCountSel.dispatchEvent(new Event('change'));
       drillSeq=s; altFootReset(); closeDrillPick(); applyDrillPickChange(); return;
     }
     renderDrillPick();
@@ -8102,6 +8049,7 @@ const MODEL_URLS={
 };
 let visionResolver=null, currentModelKind='full', currentDelegate='GPU';
 let modelLoading=false, modelPreparing=false, modelSelectedKey='';
+let mainPoses=0, posesWant=0, posesBusy=false, posesFail=false;   
 const MODEL_PROFILE_VERSION='akm-mp1.0.1-pose1-select1';   
 const MODEL_PROFILE_MAX_AGE=7*24*60*60*1000;
 function modelProfileKey(){ return twoPlayerMode?(crop2pEnabled?'2-crop':'2-whole'):'1'; }
@@ -8116,7 +8064,7 @@ function readModelProfile(){
 function writeModelProfile(kind,stats){
   try{ localStorage.setItem(MODEL_PROFILE_VERSION+':'+modelProfileKey(),JSON.stringify({kind,at:Date.now(),agent:navigator.userAgent,...stats})); }catch(e){}
 }
-async function initModel(numPoses=twoPlayerMode?(crop2pEnabled?1:2):1, modelKind=readModelProfile()?.kind||'full'){
+async function initModel(numPoses=2, modelKind=readModelProfile()?.kind||'full'){
   if(modelLoading || running || readyTimer) throw new Error('AI 모델을 변경할 수 없는 상태입니다.');
   modelLoading=true;
   modelSelectedKey='';
@@ -8138,6 +8086,7 @@ async function loadModel(numPoses, modelKind, forceCPU=false){
   statusEl.textContent='AI 모델 로딩 중…';
   if(!visionResolver) visionResolver=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/wasm");
   const vision=visionResolver;
+  while(posesBusy) await new Promise(r=>setTimeout(r,30));   
   const MODEL_URL=MODEL_URLS[modelKind]||MODEL_URLS.full;
   if(poseLandmarker){ try{ poseLandmarker.close(); }catch(e){} poseLandmarker=null; }
   try{
@@ -8163,6 +8112,7 @@ async function loadModel(numPoses, modelKind, forceCPU=false){
       throw cpuErr;
     }
   }
+  mainPoses=posesWant=numPoses; posesFail=false;
   currentModelKind=modelKind;
   drawingUtils=new DrawingUtils(ctx);
   statusEl.textContent='카메라 준비 중…';
@@ -8211,7 +8161,7 @@ function closeCropModels(){
   }
   cropModelKind=null;
 }
-function cropReady(){ return crop2pEnabled && twoPlayerMode && poseCrop.c && poseCrop.h; }
+function cropReady(){ return (running || readyTimer || modelPreparing) && crop2pEnabled && twoPlayerMode && poseCrop.c && poseCrop.h; }
 
 function cropHome(key, VW, cw){
   const mirrored=camWrap.classList.contains('mirrored');
@@ -8436,6 +8386,42 @@ function showP2Notice(text){
   p2NoticeTimer=setTimeout(()=>el.classList.remove('show'),2200);
 }
 
+const AUTO_PEOPLE={ UP_MS:800, DOWN_MS:1500, REL:.6, MIN_TORSO:.06, EDGE:.04 };
+let apCand=0, apT0=0;
+function autoPeopleCount(lms){
+  const C=AUTO_PEOPLE, vis=(p)=>p && (p.visibility==null || p.visibility>=.4), a=[];
+  (lms||[]).forEach(lm=>{
+    if(!lm || !vis(lm[11]) || !vis(lm[12]) || !vis(lm[23]) || !vis(lm[24])) return;
+    const x=(lm[23].x+lm[24].x)/2, t=Math.abs((lm[23].y+lm[24].y)/2-(lm[11].y+lm[12].y)/2);
+    if(t<C.MIN_TORSO || x<C.EDGE || x>1-C.EDGE) return;
+    if(a.some(o=>Math.abs(o.x-x)<.05)) return;   
+    a.push({x,t});
+  });
+  const big=a.reduce((m,o)=>Math.max(m,o.t),0);
+  return Math.min(2,a.filter(o=>o.t>=big*C.REL).length);
+}
+function playPoses(){ return twoPlayerMode && !crop2pEnabled ? 2 : 1; }
+async function setMainPoses(n){
+  posesWant=n;
+  if(posesBusy || posesFail) return;
+  posesBusy=true;
+  try{
+    while(poseLandmarker && mainPoses!==posesWant){ const w=posesWant; await poseLandmarker.setOptions({numPoses:w}); mainPoses=w; }
+  }catch(e){ posesFail=true; console.warn('인식 인원을 바꾸지 못해 그대로 씁니다.',e); }
+  finally{ posesBusy=false; }
+}
+function autoPeopleTick(lms){
+  let ok=false; try{ ok=hsCanStart() && !window.__groupOverlayOpen; }catch(e){}
+  if(!ok || posesBusy){ apCand=0; return; }
+  if(mainPoses!==2){ setMainPoses(2); return; }
+  const open=id=>document.getElementById(id)?.classList.contains('show');
+  if(hsT0 || open('p2Result') || open('drillResult')) return;   
+  const n=autoPeopleCount(lms), now=performance.now();
+  if(!n){ apCand=0; return; }
+  if(n!==apCand){ apCand=n; apT0=now; }
+  if((n===2)!==twoPlayerMode && now-apT0>=(n===2?AUTO_PEOPLE.UP_MS:AUTO_PEOPLE.DOWN_MS)) window.setPlayerCount(n);
+}
+
 window.setPlayerCount=async function(n){
   if(modelLoading || modelPreparing || readyTimer) return;
   const want=(n===2)?2:1;
@@ -8443,8 +8429,6 @@ window.setPlayerCount=async function(n){
   if(running){ statusEl.textContent='경기/연습을 먼저 종료한 뒤 인원을 바꿔주세요'; return; }
   twoPlayerMode=(want===2);
   document.body.classList.toggle('two-player-mode',twoPlayerMode);
-  document.getElementById('m_p1')?.classList.toggle('active',!twoPlayerMode);
-  document.getElementById('m_p2')?.classList.toggle('active',twoPlayerMode);
   if(twoPlayerMode){
 
     if(!MODE_CFG[currentMode]) setMode(activeKickModes()[0]);
@@ -8455,8 +8439,11 @@ window.setPlayerCount=async function(n){
   }
   try{
 
-    const np = twoPlayerMode ? (crop2pEnabled?1:2) : 1;
-    await initModel(np);
+    const kind=readModelProfile()?.kind||'full';
+    if(poseLandmarker && currentModelKind===kind){
+      modelLoading=true; modelSelectedKey='';
+      try{ await initCropModels(kind); }finally{ modelLoading=false; }
+    }else await initModel();
     await prepareDeviceModel();
   }catch(e){ console.error('2인 모드 전환 중 모델 재초기화 실패',e); }
 };
@@ -8484,7 +8471,7 @@ window.setCrop2p=async function(on){
   try{
     if(twoPlayerMode){
 
-      await initModel(crop2pEnabled?1:2);
+      await initModel();
       await prepareDeviceModel();
     }else{
       closeCropModels();
@@ -9575,6 +9562,7 @@ async function prepareDeviceModel(){
     let kind=saved?.kind, stats=null;
     if(!kind){
       statusEl.textContent='기기 성능 확인 중… 약 5초 동안 화면 안에 서 주세요.';
+      await setMainPoses(playPoses());   
       const samples=[]; let previous=-1, warmUntil=0, first=0, last=0, errors=0, seenFrames=0;
       const deadline=performance.now()+8000;
       while(performance.now()<deadline){
@@ -9608,13 +9596,13 @@ async function prepareDeviceModel(){
       kind=currentModelKind==='full' && valid && p90<=1000/PERF_LOW_FPS && fps>=PERF_LOW_FPS?'full':'lite';
       if(valid) stats={median,p90,fps,samples:samples.length,errors,reason:'startup-measurement'};
     }
-    if(currentModelKind!==kind) await initModel(twoPlayerMode?(crop2pEnabled?1:2):1,kind);
+    if(currentModelKind!==kind) await initModel(2,kind);
     kind=currentModelKind; 
     if(stats) writeModelProfile(kind,stats);
     modelSelectedKey=key;
     perfDowngraded=false; perfResetMonitor();
     statusEl.textContent='AI 준비 완료 · '+(kind==='full'?'정밀 모델':'경량 모델');
-  }finally{ modelPreparing=false; }
+  }finally{ modelPreparing=false; setMainPoses(2); }
 }
 
 const HAND_START={ HOLD_MS:2000, COOLDOWN_MS:3000, CLEAR_MS:400, GAP_MS:350 };
@@ -9768,8 +9756,6 @@ function handStartObserve(lms){
   let ok=false;
   try{ ok=hsCanStart(); }catch(e){ ok=false; }
   const now=performance.now();
-  try{ dpObserve(lms, ok); }catch(e){}   
-  if(dp.ph==='grab'){ if(hsT0) hsReset(); return; }   
   if(!ok){ hsWasBusy=true; hsArmed=false; hsClearSince=0; if(hsT0||hsEl) hsReset(); return; }
   if(hsWasBusy){ hsWasBusy=false; hsBlockUntil=now+HAND_START.COOLDOWN_MS; }
   const up=(lms||[]).some(hsRaised);
@@ -9849,210 +9835,13 @@ function hsCanStart(){
   if(typeof auto2pTransitioning!=='undefined' && auto2pTransitioning) return false;
   if(typeof p2StageResultTimer!=='undefined' && p2StageResultTimer) return false;
   const ls=document.getElementById('loginScreen'); if(ls && !ls.classList.contains('hidden')) return false;
+  const pm=document.getElementById('drillPickModal'); if(pm && !pm.hidden) return false;
   for(const id of ['settingsModal','kickLabModal']){
     const m=document.getElementById(id); if(m && m.classList.contains('show')) return false;
   }
   return true;
 }
 function hsDoStart(){ if(!running) window.startGame(); }   
-
-const DRAG_PICK={ GRAB_MS:300, STILL:.18, HSTEP_SW:.95, OUT_MS:250, TOP:.6, BOTTOM:1.3, SIDE:2.4 };
-const DP_LIST=[
-  ['apcha','앞차기','AP CHAGI','오른발 → 왼발'],
-  ['dollo','돌려차기','DOLLYEO CHAGI','오른발 → 왼발'],
-  ['yeop','옆차기','YEOP CHAGI','오른발 → 왼발'],
-  ['dwi','뒤차기','DWI CHAGI','오른발 → 왼발']];
-const dp={ph:'none',armT:0,armX:0,armY:0,lx:0,ly:0,outT:0,pos:0,shown:0,snap:null,lastR:0,vel:0,tilt:0,on:false,tx:null,ty:null,lastT:0,raf:0};
-let dpDeck=null, dpCards=[], dpLoad=null, dpTw=null, dpCv=null;
-function dpKind(){ const m=drillSeq[0]||''; return m.slice(0,m.lastIndexOf('_')); }
-function dpIdx(){ const i=DP_LIST.findIndex(d=>d[0]===dpKind()); return i<0?0:i; }
-function dpExact(i){ const k=DP_LIST[i][0]; return drillSeq.length===2 && drillSeq[0]===k+'_r' && drillSeq[1]===k+'_l'; }
-function dpBuild(){
-  if(dpDeck) return;
-  holoCss();
-  const st=document.createElement('style'); st.id='dragPickCss';
-  st.textContent='#dpDeck{position:fixed;left:0;right:0;top:19%;height:206px;perspective:1000px;pointer-events:none;z-index:99975;opacity:0;transition:opacity .25s;overflow:hidden}'
-    +'#dpDeck.on{opacity:1}'
-    +'#dpDeck .dp-card{position:absolute;left:50%;top:4px;width:var(--dpw,360px);margin-left:calc(var(--dpw,360px) / -2);overflow:hidden;will-change:transform,opacity;'
-    +'padding:14px 20px 16px;text-align:center;color:#e9fdff;background:linear-gradient(180deg,rgba(30,110,150,.34),rgba(4,22,38,.62));'
-    +'border:1px solid rgba(111,242,255,.5);box-shadow:0 0 26px rgba(0,225,255,.28),inset 0 0 32px rgba(0,225,255,.12);transition:box-shadow .2s,border-color .2s}'
-    +'#dpDeck .dp-card.held{border-color:#bff8ff;box-shadow:0 0 40px rgba(120,245,255,.6),inset 0 0 40px rgba(120,245,255,.22)}'
-    +'#dpDeck .dp-card::before,#dpDeck .dp-card::after{content:"";position:absolute;width:18px;height:18px;border:2px solid #6ff2ff;filter:drop-shadow(0 0 5px rgba(0,225,255,.9))}'
-    +'#dpDeck .dp-card::before{left:5px;top:5px;border-right:0;border-bottom:0}#dpDeck .dp-card::after{right:5px;bottom:5px;border-left:0;border-top:0}'
-    +'#dpDeck .dp-tag{font-size:11px;font-weight:800;letter-spacing:.34em;color:#6ff2ff;opacity:.85;white-space:nowrap}'
-    +'#dpDeck .dp-name{font-weight:900;font-size:min(52px,6.4vw);line-height:1.15;margin-top:4px;white-space:nowrap;text-shadow:0 0 18px rgba(0,225,255,.75),0 2px 4px rgba(0,0,0,.9)}'
-    +'#dpDeck .dp-sub{font-size:12px;font-weight:700;letter-spacing:.22em;color:#bff8ff;opacity:.9;margin-top:2px;white-space:nowrap}'
-    +'#dpDeck .dp-desc{font-size:14px;font-weight:700;opacity:.85;margin-top:6px;white-space:nowrap}'
-    +'#dpDeck .dp-bar{display:flex;gap:6px;justify-content:center;margin-top:10px}#dpDeck .dp-bar i{width:24px;height:4px;background:rgba(111,242,255,.22)}'
-    +'#dpDeck .dp-bar i.on{background:#7ff5ff;box-shadow:0 0 8px #7ff5ff}'
-    +'#dpDeck .dp-scan{position:absolute;left:0;right:0;top:0;height:35%;opacity:0;background:linear-gradient(180deg,transparent,rgba(170,255,255,.45),transparent)}'
-    +'#dpDeck .dp-card.arrive{animation:dpFlash .8s ease-out}#dpDeck .dp-card.arrive .dp-scan{animation:dpScan .75s ease-out}#dpDeck .dp-card.arrive .dp-name{animation:dpGlitch .55s ease-out}'
-    +'@keyframes dpFlash{0%{box-shadow:0 0 90px 24px rgba(130,250,255,.95),inset 0 0 70px rgba(170,255,255,.7);border-color:#fff}100%{box-shadow:0 0 26px rgba(0,225,255,.28),inset 0 0 32px rgba(0,225,255,.12)}}'
-    +'@keyframes dpScan{0%{transform:translateY(-100%);opacity:1}100%{transform:translateY(320%);opacity:0}}'
-    +'@keyframes dpGlitch{0%{text-shadow:-8px 0 #ff3df0,8px 0 #3dfcff;letter-spacing:.35em;opacity:.2}25%{text-shadow:5px 0 #ff3df0,-5px 0 #3dfcff;opacity:1}50%{text-shadow:-2px 0 #ff3df0,2px 0 #3dfcff;letter-spacing:.05em}100%{text-shadow:0 0 18px rgba(0,225,255,.75),0 2px 4px rgba(0,0,0,.9)}}'
-    +'#dpLoad{position:absolute;left:0;right:0;top:184px;text-align:center;font-size:13px;font-weight:800;letter-spacing:.24em;color:#7ff5ff;text-shadow:0 0 10px rgba(0,225,255,.8);white-space:nowrap;transition:opacity .2s}'
-    +'#dpCur{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99976}'
-    +'#dpDeck.short{top:13%;height:150px}#dpDeck.short .dp-card{padding:8px 10px 10px}#dpDeck.short .dp-name{font-size:34px}#dpDeck.short .dp-tag,#dpDeck.short .dp-sub{font-size:9px;letter-spacing:.16em}'
-    +'#dpDeck.short .dp-desc{font-size:11px;margin-top:3px}#dpDeck.short .dp-bar{margin-top:6px}#dpDeck.short #dpLoad{top:128px;font-size:10px;letter-spacing:.14em}';
-  document.head.appendChild(st);
-  dpDeck=document.createElement('div'); dpDeck.id='dpDeck';
-  const N=DP_LIST.length;
-  dpCards=DP_LIST.map((d,i)=>{
-    const el=document.createElement('div'); el.className='dp-card';
-    el.innerHTML='<div class="dp-scan"></div><div class="dp-tag">KICK · 0'+(i+1)+' / 0'+N+'</div>'
-      +'<div class="dp-name">'+d[1]+'</div><div class="dp-sub">'+d[2]+'</div><div class="dp-desc">'+d[3]+'</div>'
-      +'<div class="dp-bar">'+DP_LIST.map((_,j)=>'<i'+(j===i?' class="on"':'')+'></i>').join('')+'</div>';
-    dpDeck.appendChild(el); return el;
-  });
-  dpLoad=document.createElement('div'); dpLoad.id='dpLoad'; dpDeck.appendChild(dpLoad);
-  document.body.appendChild(dpDeck);
-  dpCv=document.createElement('canvas'); dpCv.id='dpCur'; document.body.appendChild(dpCv);
-  dp.pos=dp.shown=dp.lastR=dpIdx();
-}
-function dpType(i){
-  const t='▸ KICK '+(i+1)+' · '+DP_LIST[i][2]+' · R → L · LOADED'; let n=0;
-  clearInterval(dpTw); dpLoad.textContent='';
-  dpTw=setInterval(()=>{ n++; dpLoad.textContent=t.slice(0,n)+(n<t.length?'▌':''); if(n>=t.length) clearInterval(dpTw); },22);
-}
-function dpSound(kind){   
-  try{
-    if(kind==='grab'){ tone(990,.06,'sine',.18); tone(1480,.08,'sine',.15,.05); }
-    else if(kind==='tick'){ tone(2400,.03,'triangle',.06); tone(1200,.04,'triangle',.1,.01); }
-    else if(kind==='done'){ tone(1320,.07,'sine',.2); tone(1760,.1,'sine',.2,.09); }
-    else if(kind==='drop') tone(520,.08,'sine',.12);
-  }catch(e){}
-}
-
-function dpVis(lm,i){ return lm[i] && (lm[i].visibility==null || lm[i].visibility>=.5); }
-function dpHands(lm){   
-  if(!lm || lm.length<17 || !dpVis(lm,11) || !dpVis(lm,12)) return [];
-  const vw=video.videoWidth||1280, vh=video.videoHeight||720, mir=camWrap.classList.contains('mirrored');
-  const P=i=>[(mir?1-lm[i].x:lm[i].x)*vw, lm[i].y*vh];
-  const sL=P(11), sR=P(12), sw=Math.hypot(sL[0]-sR[0], sL[1]-sR[1]); if(sw<vw*.02) return [];
-  const cx=(sL[0]+sR[0])/2, shY=(sL[1]+sR[1])/2, D=DRAG_PICK, out=[];
-  [[15,13],[16,14]].forEach(p=>{
-    if(!dpVis(lm,p[0])) return;
-    const w=P(p[0]), e=dpVis(lm,p[1]) ? P(p[1]) : null;
-    const z= w[1]>=shY-D.TOP*sw && w[1]<=shY+D.BOTTOM*sw && Math.abs(w[0]-cx)<=D.SIDE*sw && (!e || w[1]<=e[1]+.15*sw);
-    out.push({w, inZone:z, sw, n:[lm[p[0]].x, lm[p[0]].y]});
-  });
-  return out;
-}
-function dpSetPick(i){
-  if(running || dpExact(i)) return;
-  const k=DP_LIST[i][0];
-  drillSeq=[k+'_r',k+'_l']; altFootReset(); applyDrillPickChange();   
-}
-function dpRelease(){ dp.ph='none'; dp.snap=Math.round(dp.pos); }
-function dpAllowed(ok){
-  if(!ok || running || !isDrillMode() || isHuPracticeOn()) return false;
-  if(!stream || !poseLandmarker) return false;
-  const dr=document.getElementById('drillResult'), pr=document.getElementById('p2Result');
-  if((dr && dr.classList.contains('show')) || (pr && pr.classList.contains('show'))) return false;   
-  const pm=document.getElementById('drillPickModal'); if(pm && pm.classList.contains('show')) return false;
-  return true;
-}
-function dpObserve(lms, ok){
-  const now=performance.now(), on=dpAllowed(ok) && !hsT0;
-  if(on && !dp.on){   
-    dpBuild();
-    
-    let L=0, R=innerWidth;
-    try{ const lb=document.getElementById('leftSettings'); const r=lb && lb.getBoundingClientRect(); if(r && r.width>0 && r.right<innerWidth*.6) L=Math.round(r.right+12); }catch(e){}
-    try{ document.querySelectorAll('.stats-row').forEach(s=>{ const r=s.getBoundingClientRect(); if(r.width>0 && r.left>innerWidth*.5 && r.top<innerHeight*.7) R=Math.min(R, Math.round(r.left-8)); }); }catch(e){}
-    if(R-L<200){ L=0; R=innerWidth; }
-    const short=innerHeight<=560;
-    dpDeck.classList.toggle('short', short);
-    dpDeck.style.left=L+'px'; dpDeck.style.right=(innerWidth-R)+'px'; dp.dw=R-L;
-    dpDeck.style.setProperty('--dpw', Math.round(Math.min(short?300:360, (R-L)*.86))+'px');
-  }
-  dp.on=on;
-  if(on && !dp.raf) dp.raf=requestAnimationFrame(dpFrame);
-  if(!on){ if(dp.ph==='grab') dpRelease(); dp.ph='none'; dp.tx=null; return; }
-  if(dp.ph==='none' && dp.snap==null){ const cur=dpIdx(); if(Math.abs(dp.pos-cur)>.001){ dp.pos=dp.shown=dp.lastR=cur; } }   
-  let hs=[]; (lms||[]).forEach(lm=>{ hs=hs.concat(dpHands(lm)); });
-  let h=null;
-  if(dp.ph!=='none' && dp.tx!=null){
-    let best=1e9; hs.forEach(c=>{ const d=Math.hypot(c.w[0]-dp.tx,c.w[1]-dp.ty); if(d<best && d<c.sw*1.2){ best=d; h=c; } });
-  } else hs.forEach(c=>{ if(!h && c.inZone) h=c; });
-  const z=!!(h && h.inZone);
-  if(h){ dp.tx=h.w[0]; dp.ty=h.w[1]; dp.nx=h.n[0]; dp.ny=h.n[1]; }
-  if(dp.ph==='none'){
-    if(z){ dp.ph='arm'; dp.armT=now; dp.armX=h.w[0]; dp.armY=h.w[1]; }
-  } else if(dp.ph==='arm'){
-    if(!z){ dp.ph='none'; dp.tx=null; return; }
-    if(Math.hypot(h.w[0]-dp.armX,h.w[1]-dp.armY)>DRAG_PICK.STILL*h.sw){ dp.armT=now; dp.armX=h.w[0]; dp.armY=h.w[1]; }
-    else if(now-dp.armT>=DRAG_PICK.GRAB_MS){ dp.ph='grab'; dp.lx=h.w[0]; dp.ly=h.w[1]; dp.outT=0; dp.snap=null; dpSound('grab'); }
-  } else if(dp.ph==='grab'){
-    if(!z){ if(!dp.outT) dp.outT=now; if(now-dp.outT>DRAG_PICK.OUT_MS){ dpRelease(); dp.tx=null; } return; }
-    dp.outT=0;
-    const dx=h.w[0]-dp.lx, dy=h.w[1]-dp.ly; dp.lx=h.w[0]; dp.ly=h.w[1];
-    if(Math.abs(dy)<=Math.abs(dx)*1.2) dp.pos-=dx/(DRAG_PICK.HSTEP_SW*h.sw);
-    const r=Math.round(dp.pos); if(r!==dp.lastR){ dp.lastR=r; dpSound('tick'); }
-  }
-}
-function dpFrame(now){
-  dp.raf=0;
-  const N=DP_LIST.length;
-  if(!dp.on){ dpDeck.classList.remove('on'); dpDraw(null); return; }   
-  dp.raf=requestAnimationFrame(dpFrame);
-  const dt=Math.min(.05,(now-(dp.lastT||now))/1000); dp.lastT=now;
-  dpDeck.classList.add('on');
-  if(dp.ph!=='grab' && dp.snap!=null){
-    dp.pos+=(dp.snap-dp.pos)*Math.min(1,dt*11);
-    if(Math.abs(dp.snap-dp.pos)<.003){
-      const i=((dp.snap%N)+N)%N; dp.pos=dp.shown=dp.snap=i; dp.lastR=i;
-      if(!dpExact(i)){ dpSetPick(i); const el=dpCards[i]; el.classList.remove('arrive'); void el.offsetWidth; el.classList.add('arrive'); dpType(i); dpSound('done'); }
-      else dpSound('drop');
-      dp.snap=null;
-    }
-  }
-  const prev=dp.shown; dp.shown+=(dp.pos-dp.shown)*Math.min(1,dt*14);
-  dp.vel=dp.vel*.8+((dp.shown-prev)/(dt||.016))*.2; dp.tilt=Math.max(-16,Math.min(16,-dp.vel*9));
-  const step=Math.min(300, (dp.dw||innerWidth)*.42), grab=dp.ph==='grab', c=((Math.round(dp.shown)%N)+N)%N;
-  dpCards.forEach((el,i)=>{
-    let d=i-dp.shown; d=((d%N)+N)%N; if(d>=N/2) d-=N;
-    const ad=Math.abs(d); let s=1-.34*Math.min(1,ad)-.18*Math.max(0,Math.min(1,ad-1)); if(grab && i===c) s*=1.04;
-    el.style.transform='translateX('+(d*step).toFixed(1)+'px) translateZ('+(-140*ad).toFixed(0)+'px) rotateY('+(-Math.max(-1.5,Math.min(1.5,d))*40+dp.tilt).toFixed(1)+'deg) scale('+s.toFixed(3)+')';
-    el.style.opacity= ad<1 ? (1-.66*ad).toFixed(3) : Math.max(0,.34*(2-ad)).toFixed(3);
-    el.style.filter= ad<.5 ? 'none' : 'blur(1px) saturate(.7)';
-    el.style.zIndex= 10-Math.round(ad);
-    el.classList.toggle('held', grab && i===c);
-  });
-  dpLoad.style.opacity= grab ? '0' : '1';
-  dpDraw(now);
-}
-
-let dpDirty=false;
-function dpDraw(now){
-  const cv=dpCv; if(!cv) return;
-  const W=innerWidth, H=innerHeight, r0=Math.min(2,window.devicePixelRatio||1);
-  const show=!(now==null || dp.tx==null || dp.ph==='none');
-  if(!show && !dpDirty) return;   
-  if(cv.width!==Math.round(W*r0) || cv.height!==Math.round(H*r0)){ cv.width=Math.round(W*r0); cv.height=Math.round(H*r0); }
-  const ctx=cv.getContext('2d'); ctx.setTransform(r0,0,0,r0,0,0); ctx.clearRect(0,0,W,H); dpDirty=false;
-  if(!show) return;
-  dpDirty=true;
-  const q=footPointToViewport(dp.nx,dp.ny), x=q.x, y=q.y, r=Math.max(24,H*.04);
-  ctx.save(); ctx.translate(x,y); ctx.shadowColor='#00e1ff'; ctx.shadowBlur=12; ctx.lineCap='round';
-  if(dp.ph==='arm'){
-    const p=Math.min(1,(now-dp.armT)/DRAG_PICK.GRAB_MS);
-    ctx.strokeStyle='rgba(111,242,255,.25)'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.stroke();
-    ctx.strokeStyle='#7ff5ff'; ctx.beginPath(); ctx.arc(0,0,r,-Math.PI/2,-Math.PI/2+Math.PI*2*p); ctx.stroke();
-    const k=r*(1.9-.7*p); ctx.lineWidth=2; ctx.strokeStyle='rgba(111,242,255,.85)';
-    for(let i=0;i<4;i++){ ctx.save(); ctx.rotate(i*Math.PI/2+Math.PI/4); ctx.beginPath(); ctx.moveTo(k,-6); ctx.lineTo(k,0); ctx.lineTo(k-6,0); ctx.stroke(); ctx.restore(); }
-  } else if(dp.ph==='grab'){
-    ctx.fillStyle='rgba(120,245,255,.18)'; ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill();
-    ctx.strokeStyle='#e9fdff'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.stroke();
-    ctx.save(); ctx.rotate(now/400); ctx.strokeStyle='rgba(111,242,255,.7)'; ctx.lineWidth=1.5; ctx.setLineDash([4,6]); ctx.beginPath(); ctx.arc(0,0,r*1.45,0,Math.PI*2); ctx.stroke(); ctx.restore();
-    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(0,0,5,0,Math.PI*2); ctx.fill();
-    const a=(now/220)%1; ctx.fillStyle='rgba(191,248,255,'+(1-a)+')';
-    [-1,1].forEach(s=>{ const ax=s*(r*1.8+a*10); ctx.beginPath(); ctx.moveTo(ax+s*8,0); ctx.lineTo(ax,-7); ctx.lineTo(ax,7); ctx.closePath(); ctx.fill(); });
-    ctx.font='800 11px Archivo, sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#bff8ff'; ctx.fillText('GRAB',0,-r*1.75);
-  }
-  ctx.restore();
-}
-window.__akmDragPick={ state:dp, cfg:DRAG_PICK, hands:dpHands, observe:dpObserve };   
 
 function loop(){
   requestAnimationFrame(loop);
@@ -10062,7 +9851,7 @@ function loop(){
   try{ handNextTick(); }catch(e){}
   if(trainingClock.paused || document.hidden)return;
   try{
-  if(!modelLoading && !modelPreparing && poseLandmarker && video.readyState>=2 && video.currentTime!==lastVideoTime){
+  if(!modelLoading && !modelPreparing && !posesBusy && poseLandmarker && video.readyState>=2 && video.currentTime!==lastVideoTime){
     lastVideoTime=video.currentTime;
     
     if(!running){
@@ -10077,6 +9866,8 @@ function loop(){
       : poseLandmarker.detectForVideo(video,performance.now());
     const inferMs=performance.now()-t0;
     handStartObserve(result && result.landmarks);   
+    autoPeopleTick(result && result.landmarks);     
+    if(modelLoading || modelPreparing) return;      
     perfMonitorTick(performance.now(),inferMs);
     tickFps(performance.now());   
     liteFxTick(performance.now()); 
@@ -10162,7 +9953,7 @@ async function resumeTraining(){
   try{
     if(runtimeFault==='model' || !poseLandmarker){
       modelLoading=true;
-      try{closeCropModels();await loadModel(twoPlayerMode?(crop2pEnabled?1:2):1,currentModelKind||'lite',true);}
+      try{closeCropModels();await loadModel(running||readyTimer?playPoses():2,currentModelKind||'lite',true);}
       finally{modelLoading=false;}
     }
     const live=stream && stream.getVideoTracks().some(t=>t.readyState==='live');
@@ -10263,7 +10054,6 @@ initSparringMode();
   autoNextTeam=0; autoNextManualStop=false; autoNextArmed=false;
   autoNextSyncBtn();
 })();
-document.getElementById('sparringTypePanel')?.style.setProperty('display','none','important');
 document.getElementById('difficultyPanel')?.style.setProperty('display','none','important');
 document.getElementById('kickLevelPanel')?.style.setProperty('display','flex','important');
 updateModeBadge();
@@ -10892,7 +10682,7 @@ const _AKM_CACHE_DAYS  = 7;
 const _AKM_TRIAL_CACHE_DAYS = 1;   
 const _AKM_FETCH_TIMEOUT_MS = 8 * 1000;   
 
-const _AKM_VERSION     = '3.5.14';   
+const _AKM_VERSION     = '4.0.0';   
 try{ window.__NL_VER = _AKM_VERSION; }catch(e){}   
 
 let _akmFailCount = 0;
@@ -12056,9 +11846,7 @@ html body.hud-v21.akm-ui #leftSettings .difficulty-panel::before{
   color:rgba(255,255,255,.72) !important; text-shadow:0 1px 3px rgba(0,0,0,.8) !important;
 }
 html body.hud-v21.akm-ui #leftSettings #kickLevelPanel::before{content:"난이도" !important}
-html body.hud-v21.akm-ui #leftSettings #huPracticePanel::before{content:"뒤후려차기 연습 · 점수 없음" !important}
 html body.hud-v21.akm-ui #leftSettings #difficultyPanel::before{content:"난이도" !important}
-html body.hud-v21.akm-ui #leftSettings #sparringTypePanel::before{content:"겨루기 방식" !important}
 html body.hud-v21.akm-ui #leftSettings .diff-btn{
   flex:1 1 0 !important; width:auto !important; min-width:0 !important; height:38px !important; min-height:38px !important;
   margin:0 !important; padding:0 4px !important; transform:none !important; clip-path:none !important;
@@ -12113,12 +11901,6 @@ html body.hud-v21.akm-ui .hud-sparring-row .game-btn::before,html body.hud-v21.a
 html body.hud-v21.akm-ui .hud-drill-row .game-btn::after,html body.hud-v21.akm-ui .hud-balloon-row .game-btn::after,
 html body.hud-v21.akm-ui .hud-sparring-row .game-btn::after,html body.hud-v21.akm-ui .hud-lab-row .game-btn::after{content:none !important;display:none !important}
 
-html body #p2PlayerToggle.show{display:grid !important;grid-template-columns:1fr 1fr !important;gap:3px !important;width:var(--nl-col) !important}
-html body #p2PlayerToggle.show::before{content:"인원";grid-column:1/-1;margin-bottom:2px;font-size:13px;font-weight:800;line-height:1.2;color:rgba(255,255,255,.72);text-shadow:0 1px 3px rgba(0,0,0,.8)}
-html body #p2PlayerToggle.show button{all:unset;box-sizing:border-box;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;
-  background:rgba(3,15,27,.38);border-bottom:3px solid transparent;color:rgba(255,255,255,.62);font-family:var(--kr);font-size:14px;font-weight:900;text-shadow:0 2px 3px rgba(0,0,0,.9)}
-html body #p2PlayerToggle.show button.active{background:rgba(255,106,26,.22);border-bottom-color:var(--orange);color:#fff}
-
 html body.hud-v21.akm-ui #leftSettings{width:var(--nl-col)}
 html body.hud-v21.akm-ui #leftSettings .difficulty-panel{gap:3px !important}
 html body.hud-v21.akm-ui #leftSettings .diff-btn{
@@ -12127,8 +11909,6 @@ html body.hud-v21.akm-ui #leftSettings .diff-btn{
   text-shadow:0 2px 3px rgba(0,0,0,.9) !important}
 html body.hud-v21.akm-ui #leftSettings .diff-btn.active{background:rgba(255,106,26,.22) !important;border-bottom-color:var(--orange) !important;color:#fff !important}
 html body.hud-v21.akm-ui #leftSettings.ls-side .diff-btn{height:32px !important;min-height:32px !important}
-html body #p2PlayerToggle.show.ls-side button{height:32px}
-html body #p2PlayerToggle.show.ls-side::before{font-size:11px}
 
 #drillPickPanel{display:block}
 #drillPickPanel .dpp-label{margin-bottom:4px;font-size:13px;font-weight:800;line-height:1.2;color:rgba(255,255,255,.72);text-shadow:0 1px 3px rgba(0,0,0,.8)}
@@ -12154,10 +11934,10 @@ html body.hud-v21.akm-ui #leftSettings.ls-side #drillPickPanel .dpp-row,html bod
 .dp-body h4:first-child{margin-top:4px}
 .dp-body h4 span{font-size:12px;font-weight:700;color:var(--s-dim)}
 .dp-step{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;font-family:var(--num);font-size:13px}
-.dp-kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dp-kinds{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .dp-kind-btn small{display:block;margin-top:3px;font-size:10.5px;font-weight:700;color:var(--s-dim)}
 .dp-kind-btn.on small{color:#FFB27A}
-.dp-feet{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dp-feet{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .dp-kind-btn,.dp-foot-btn{position:relative;min-height:56px;padding:6px 4px;border:0;border-bottom:3px solid transparent;background:var(--s-tile);color:rgba(255,255,255,.72);font-family:var(--kr);font-size:16px;font-weight:900;line-height:1.2;cursor:pointer}
 .dp-foot-btn{font-size:15px}
 .dp-foot-btn small{display:block;margin-top:3px;font-size:11px;font-weight:700;color:var(--s-dim)}
@@ -12187,7 +11967,7 @@ html body.hud-v21.akm-ui #leftSettings.ls-side #drillPickPanel .dpp-row,html bod
   .dp-foot-btn small{display:none}
   .dp-foot{padding:8px 16px 10px}.dp-foot button{height:38px;padding:0 12px}
 }
-@media (max-width:620px){ .dp-kinds,.dp-feet{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:620px){ .dp-kinds{grid-template-columns:repeat(2,1fr)} .dp-feet{grid-template-columns:repeat(4,1fr)} }
 
 html body #drillResult.show,html body #p2Result.show{
   inset:auto !important;left:50% !important;top:50% !important;transform:translate(-50%,-50%) !important;
@@ -12208,24 +11988,28 @@ html body.hud-v21.akm-ui.playing-ui #startBtn,html body.hud-v21.akm-ui.playing-u
 <script id="akm-left-settings">
 
 (function(){
-  var box=document.getElementById('leftSettings'), toggle=document.getElementById('p2PlayerToggle');
-  if(!box||!toggle) return;
+  var box=document.getElementById('leftSettings');
+  var rows=['m_drillhome','m_balloon','m_speed','m_sparring','m_group'].map(function(id){ var b=document.getElementById(id); return b&&b.closest('.mode-row'); });
+  if(!box||rows.some(function(x){return !x;})) return;
   function shown(el){ return !!el && el.getClientRects().length>0 && getComputedStyle(el).display!=='none'; }
   function place(){
+    if(!shown(rows[0])) return;
+    rows[1].style.removeProperty('top');
+    var top0=parseFloat(getComputedStyle(rows[0]).top), step=parseFloat(getComputedStyle(rows[1]).top)-top0;
+    if(!(step>0)) return;
     
-    toggle.classList.remove('ls-side');
-    ['top','left','width'].forEach(function(k){ toggle.style.removeProperty(k); });
-    var r=toggle.getBoundingClientRect();
+    var m0=rows[0].getBoundingClientRect(), low=['drillCountArea','gameArea'].map(function(id){return document.getElementById(id);}).filter(shown)[0];
+    if(low) step=Math.min(step,Math.max(m0.height+1,(low.getBoundingClientRect().top-4-m0.height-8-m0.top)/4));
+    [1,2,3,4].forEach(function(i){ rows[i].style.setProperty('top',Math.round(top0+step*i+(i===4?8:0))+'px','important'); });
+    var mr=rows[0].getBoundingClientRect(), r=rows[4].getBoundingClientRect();
     if(!r.height || !shown(box)) return;
     var p=box.offsetParent?box.offsetParent.getBoundingClientRect():{top:0,left:0};
     box.classList.remove('ls-side');
-    box.style.top=(r.bottom-p.top+14)+'px';
+    box.style.top=(r.bottom-p.top+24)+'px';
     box.style.left=(r.left-p.left)+'px';
     var area=['drillCountArea','gameArea'].map(function(id){return document.getElementById(id);}).filter(shown)[0];
-    var areaTop=area?area.getBoundingClientRect().top:Infinity;
-    if(area && box.getBoundingClientRect().bottom+8>areaTop){
-      var m=document.querySelector('.hud-drill-row'), mr=m?m.getBoundingClientRect():r;
-      var sideLeft=Math.max(r.right,mr.right)+16, sideW=190, sideTop=mr.top;
+    if(area && box.getBoundingClientRect().bottom+8>area.getBoundingClientRect().top){
+      var sideLeft=mr.right+16, sideW=190, sideTop=mr.top;
       
       document.querySelectorAll('#p2Hud *').forEach(function(e){
         if(e.children.length || !e.textContent.trim() || !shown(e)) return;
@@ -12236,13 +12020,6 @@ html body.hud-v21.akm-ui.playing-ui #startBtn,html body.hud-v21.akm-ui.playing-u
       });
       box.classList.add('ls-side');
       box.style.top=(sideTop-p.top)+'px';
-      if(r.bottom+6>areaTop){
-        toggle.classList.add('ls-side');
-        toggle.style.setProperty('left',sideLeft+'px','important');
-        toggle.style.setProperty('top',sideTop+'px','important');
-        toggle.style.setProperty('width',sideW+'px','important');
-        box.style.top=(toggle.getBoundingClientRect().bottom-p.top+10)+'px';
-      }
       box.style.left=(sideLeft-p.left)+'px';
     }
   }
