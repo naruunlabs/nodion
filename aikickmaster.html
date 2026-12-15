@@ -10645,7 +10645,7 @@ const _AKM_CACHE_DAYS  = 7;
 const _AKM_TRIAL_CACHE_DAYS = 1;   
 const _AKM_FETCH_TIMEOUT_MS = 8 * 1000;   
 
-const _AKM_VERSION     = '4.1.1';   
+const _AKM_VERSION     = '4.1.2';   
 try{ window.__NL_VER = _AKM_VERSION; }catch(e){}   
 
 let _akmFailCount = 0;
@@ -10673,6 +10673,82 @@ window.akmCanOpenKickGroupGame=function(){ return !!window.akmCanOpenGroup(); };
 window.akmPrepareKickGroupGame=async function(){ return window.akmCanOpenKickGroupGame(); };
 function _akmClearCache(){ _akmGroupAuthenticated=false; try{ localStorage.removeItem(_AKM_LS_KEY); }catch(e){} }
 
+const _akmGEN_KEY='akm_auth_gen_v1';
+function _akmGen(){ try{ return localStorage.getItem(_akmGEN_KEY)||''; }catch(e){ return ''; } }
+function _akmNewGen(){ try{ localStorage.setItem(_akmGEN_KEY, Date.now()+'-'+Math.random().toString(36).slice(2)); }catch(e){} }
+function _akmStoredKey(){ const c=_akmGetCache(); return (c && c.license_key) || null; }
+let _akmInFlight=null;
+function _akmBegin(key,manual){
+  if(!manual && _akmInFlight) return null;
+  return (_akmInFlight={key,manual:!!manual,before:_akmStoredKey(),gen:_akmGen()});
+}
+function _akmCurrent(t){
+  if(!t || _akmInFlight!==t) return false;
+  return _akmGen()===t.gen && _akmStoredKey()===t.before && (t.manual || t.before===t.key);
+}
+
+function _akmToldOtherTab(t){
+  if(_akmInFlight!==t) return;
+  const el=document.getElementById('loginError');
+  if(el) el.textContent='다른 창에서 인증 정보가 바뀌었습니다. 화면을 새로고침해주세요.';
+}
+function _akmEnd(t){ if(t && _akmInFlight===t) _akmInFlight=null; }
+function _akmCancel(){ _akmNewGen(); _akmInFlight=null; _akmStopRetry(); _akmPendingBlock=null; }
+
+function _akmVerdict(r){
+  if(!r || typeof r!=='object') return 'unknown';
+  if(r.valid===true) return 'ok';
+  if(r.valid!==false) return 'unknown';
+  if(r.code==='unknown_key') return 'missing';
+  if(r.reason==='inactive' || r.reason==='trial_expired' || r.reason==='expired') return 'block';
+  if(r.reason==='device_limit') return 'device';
+  if(r.reason==='rate_limited') return 'limited';
+  if(r.reason==='server_error' || r.reason==='signing_unavailable') return 'unknown';
+  return 'refused';
+}
+function _akmKeepForRetry(cache,drop){
+  _akmClearCache();
+  if(drop || !cache || !cache.license_key) return;
+  _akmSetCache({license_key:cache.license_key, dojang_name:cache.dojang_name, is_trial:!!cache.is_trial,
+    is_beta:false, tok:null, expires_at:null, cached_at:0});
+}
+let _akmRetryTimer=null, _akmRetryCount=0, _akmLimitedOnce=false;
+const _akmRETRY_MIN=[2,4,8,15];
+function _akmStopRetry(){ clearTimeout(_akmRetryTimer); _akmRetryTimer=null; _akmRetryCount=0; _akmLimitedOnce=false; }
+function _akmRetryLater(key,kind,r){
+  clearTimeout(_akmRetryTimer); _akmRetryTimer=null;
+  let sec=0;   
+  if(kind==='limited'){
+    if(_akmLimitedOnce) return 0;
+    _akmLimitedOnce=true; sec=Math.max(120,Number(r&&r.retry_after)||600);
+  }else if(kind==='unknown'){
+    sec=_akmRETRY_MIN[Math.min(_akmRetryCount++,_akmRETRY_MIN.length-1)]*60;
+  }else return 0;
+  _akmRetryTimer=setTimeout(()=>{ _akmRetryTimer=null; if(_akmStoredKey()===key) _akmAskServer(key); }, sec*1000);
+  return sec;
+}
+function _akmTroubleText(kind,r,sec){
+  const min=Math.ceil((sec||Number(r&&r.retry_after)||600)/60);
+  if(kind==='limited') return sec ? `인증 시도가 너무 많습니다. ${min}분 뒤에 저절로 한 번 더 확인합니다.`
+    : `인증 시도가 너무 많습니다. ${min}분 후 다시 시도해주세요.`;
+  if(kind==='sign') return '인증 서명을 확인하지 못했습니다. 기기의 날짜와 시각이 맞는지 확인한 뒤 다시 시도해주세요.';
+  if(kind==='unknown') return sec ? `인증을 확인하지 못했습니다. 인터넷 연결을 확인해주세요. ${min}분 뒤에 저절로 다시 확인합니다.`
+    : '인증을 확인하지 못했습니다. 인터넷 연결을 확인하고 잠시 후 다시 시도해주세요.';
+  return (r&&r.error) || '라이선스를 확인하지 못했습니다. 문의해 주세요.';
+}
+
+function _akmSetBlock(info,drop){
+  const c=_akmGetCache(); if(c && !c.recheck) _akmSetCache(Object.assign({},c,{recheck:true}));
+  const now=_akmGetCache();
+  _akmPendingBlock=Object.assign({},info,{drop:!!drop, key:_akmStoredKey(), marked:!!(now && now.recheck)});
+  _akmApplyBlock();
+}
+
+function _akmBlockOutdated(info){
+  const c=_akmGetCache();
+  return !!c && (c.license_key!==info.key || (info.marked && !!c.tok && !c.recheck));
+}
+
 const _AKM_SIGN_PUBKEY = {"kty":"EC","crv":"P-256",
   "x":"TRVuOcoZYEagtQgi5GRgUOSIkAjiW_aUS4O9U6cfK0I",
   "y":"IknjHnofBQw-5FhVBgeI2hx9WFT4OIs90G4aPYBNbuc"};
@@ -10696,45 +10772,52 @@ function _akmB64urlToBytes(s){
   return out;
 }
 
-async function _akmCheckToken(cache){
-  if(!cache || !cache.tok) return 'none';
-
-  if(!(window.crypto && window.crypto.subtle)) return 'none';
+async function _akmReadToken(tok,key){
+  if(!tok) return {state:'none'};
+  if(!(window.crypto && window.crypto.subtle)) return {state:'nocrypto'};
   try{
-    const parts = String(cache.tok).split('.');
-    if(parts.length !== 2) return 'bad';
-
-    const key = await _akmSignPubKey();
-    const ok = await crypto.subtle.verify(
-      { name:'ECDSA', hash:'SHA-256' }, key,
-      _akmB64urlToBytes(parts[1]),
-      new TextEncoder().encode(parts[0]));
-    if(!ok) return 'bad';
-
-    const c = JSON.parse(new TextDecoder().decode(_akmB64urlToBytes(parts[0])));
-
-    if(!/^AKM-/.test(String(c.k||''))) return 'bad';   
-    if(c.k !== cache.license_key) return 'bad';   
-    if(!c.sxp || Date.now() > c.sxp) return 'bad';   
-    if(c.exp && Date.now() > c.exp) return 'bad';    
-
-    _akmSetCache(Object.assign({}, cache, {
-      dojang_name : c.dj || cache.dojang_name,
-      license_type: c.lt || cache.license_type,
-      is_trial    : !!c.tr,
-      is_beta     : !!c.bt,
-      expires_at  : c.exp ? new Date(c.exp).toISOString() : null
-    }));
-    return 'ok';
-  }catch(e){ return 'bad'; }
+    const parts=String(tok).split('.');
+    if(parts.length!==2) return {state:'bad'};
+    const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'}, await _akmSignPubKey(),
+      _akmB64urlToBytes(parts[1]), new TextEncoder().encode(parts[0]));
+    if(!ok) return {state:'bad'};
+    const c=JSON.parse(new TextDecoder().decode(_akmB64urlToBytes(parts[0])));
+    if(!/^AKM-/.test(String(c.k||'')) || c.k!==key) return {state:'bad'};   
+    if(!c.sxp || Date.now()>c.sxp) return {state:'bad'};
+    if(c.exp && Date.now()>c.exp) return {state:'bad'};
+    return {state:'ok',claims:c};
+  }catch(e){ return {state:'bad'}; }
 }
 
-async function _akmSignatureAllows(cache){
-  const v = await _akmCheckToken(cache);
-  if(v === 'ok') return true;
-  if(v === 'none' && Date.now() < _AKM_SIGN_REQUIRED_FROM) return true;
-  try{ console.warn('[AKM] 라이선스 도장 확인 실패:', v); }catch(_){}
-  return false;
+function _akmFromClaims(base,c){
+  return Object.assign({},base,{
+    dojang_name : c.dj || base.dojang_name,
+    license_type: c.lt || base.license_type,
+    is_trial    : !!c.tr,
+    is_beta     : !!c.bt,
+    expires_at  : c.exp ? new Date(c.exp).toISOString() : null
+  });
+}
+
+async function _akmConfirm(t,r){
+  const v=await _akmReadToken(r.tok,t.key);
+  if(!_akmCurrent(t)) return 'stale';
+  if(v.state!=='ok') return v.state;
+  const old=_akmGetCache(), prev=(old && old.license_key===t.key) ? old : {};
+  if(t.manual) _akmNewGen();   
+  _akmSetCache(_akmFromClaims({
+    license_key : t.key,
+    dojang_name : r.dojang_name || prev.dojang_name,
+    license_type: r.license_type || prev.license_type,
+    version     : r.version || prev.version || _AKM_VERSION,
+    device_slots: r.device_slots || prev.device_slots || [],
+    max_devices : r.max_devices || prev.max_devices || 2,
+    tune        : r.tune || prev.tune || null,
+    tune_version: r.tune_version || prev.tune_version || null,
+    tok         : r.tok,
+    cached_at   : Date.now()
+  },v.claims));
+  return 'ok';
 }
 
 function _akmIsCacheExpired(cache){
@@ -10818,38 +10901,38 @@ function _akmLoadContactLinks(){
 let _akmTuneRetried=false;
 async function _akmRefetchTune(dojang_name, version){
   const cache=_akmGetCache();
-  const fail=(msg)=>{
-
+  const fail=(msg)=>{   
     try{ console.error('[AKM] 판정 기준값 적용 실패:', msg,
-      { applyAkmTune: typeof window.applyAkmTune,
-        tune: !!((_akmGetCache()||{}).tune) }); }catch(_){}
+      { applyAkmTune: typeof window.applyAkmTune, tune: !!((_akmGetCache()||{}).tune) }); }catch(_){}
     const el=document.getElementById('loginError');
     if(el) el.textContent=msg;
-    _akmClearCache();
+    _akmGroupAuthenticated=false;
     const ls=document.getElementById('loginScreen');
     if(ls) ls.classList.remove('hidden');
   };
-
   if(_akmTuneRetried || !cache || !cache.license_key){
     fail('기준값을 받지 못했습니다. 인터넷 연결을 확인하고 다시 인증해주세요.');
     return;
   }
   _akmTuneRetried=true;
-
+  const t=_akmBegin(cache.license_key,false); if(!t) return;
   try{
-    const r=await _akmVerifyWithServer(cache.license_key);
-    if(r && r.valid && r.tune){
-      _akmSetCache(Object.assign({}, cache, {
-        tune         : r.tune,
-        tune_version : r.tune_version || null,
-        cached_at    : Date.now()
-      }));
-      _akmShowAuthedUI(dojang_name, version);   
+    let r=null;
+    try{ r=await _akmVerifyWithServer(cache.license_key); }catch(e){}
+    if(!_akmCurrent(t)) return;
+    const kind=_akmVerdict(r);
+    if(kind==='ok' && r.tune){
+      const s=await _akmConfirm(t,r);
+      if(s==='stale') return;
+      if(s==='ok'){ _akmEnd(t); _akmShowAuthedUI(dojang_name, version); return; }
+    }
+    if(kind==='block' || kind==='missing'){
+      _akmKeepForRetry(_akmGetCache(),kind==='missing');
+      const m=_akmBlockMessage(r); _akmShowTrialExpired(m.msg,m.title,m.icon);
       return;
     }
-  }catch(e){  }
-
-  fail('기준값을 받지 못했습니다. 인터넷에 연결한 뒤 다시 인증해주세요.');
+    fail('기준값을 받지 못했습니다. 인터넷에 연결한 뒤 다시 인증해주세요.');
+  }finally{ _akmEnd(t); }
 }
 
 function _akmShowAuthedUI(dojang_name, version){
@@ -10914,84 +10997,56 @@ async function doLicenseActivate(){
   if(!key){ errorEl.textContent='라이선스 키를 입력해주세요.'; return; }
   if(!/^AKM-/.test(key)){ errorEl.textContent='올바른 형식의 키를 입력해주세요. (AKM-으로 시작)'; return; }
 
+  _akmStopRetry();                       
+  const t=_akmBegin(key,true);           
+  _akmTuneRetried=false;
   btn.textContent='인증 중...'; btn.disabled=true; errorEl.textContent='';
+  const done=()=>{ if(_akmInFlight!==t) return false; _akmEnd(t); btn.textContent='인증하기'; btn.disabled=false; return true; };
+  const mine=()=>{ const c=_akmGetCache(); return c && c.license_key===key ? c : null; };
 
   try{
     const result=await _akmVerifyWithServer(key);
-    if(!result.valid){
-      btn.textContent='인증하기'; btn.disabled=false;
-
-      if(result.reason==='rate_limited'){
-        const min=Math.ceil((result.retry_after||600)/60);
-        errorEl.textContent=`인증 시도가 너무 많습니다. ${min}분 후 다시 시도해주세요.`;
-        return;
-      }
-
-      if(result.reason==='trial_expired'){
-        _akmClearCache();
-        _akmShowTrialExpired(
-          `<b>${result.trial_days||3}일 체험 기간</b>이 모두 사용되었습니다.<br>` +
-          `계속 사용하시려면 <b>정식 라이선스</b>가 필요합니다.<br>` +
-          `월 구독료 없이, <b>한 번 구매로 계속 사용</b>하실 수 있습니다.`,
-          '체험 기간이 끝났습니다', ''
-        );
-        return;
-      }
-      
-      if(result.reason==='expired'){
-        _akmClearCache();
-        _akmShowTrialExpired(
-          `라이선스 <b>사용 기간이 종료</b>되었습니다.<br>` +
-          `연장 또는 재발급은 아래로 문의해 주세요.`,
-          '라이선스 기간이 끝났습니다', '⏳'
-        );
-        return;
-      }
-
-      _akmFailCount++;
-      if(_akmFailCount>=5){ _akmFailLockUntil=Date.now()+30000; _akmFailCount=0; errorEl.textContent='입력 오류가 많습니다. 30초 후 다시 시도해주세요.'; }
-      else{ errorEl.textContent=result.error||'유효하지 않은 라이선스 키입니다.'; }
+    if(!_akmCurrent(t)){ _akmToldOtherTab(t); return; }
+    const kind=_akmVerdict(result);
+    if(kind==='ok'){
+      const s=await _akmConfirm(t,result);
+      if(s==='stale'){ _akmToldOtherTab(t); return; }
+      if(s!=='ok'){ errorEl.textContent=_akmTroubleText('sign'); return; }
+      _akmFailCount=0; _akmPendingBlock=null;
+      done();
+      _akmEnterAuthed(_akmGetCache());
       return;
     }
-    _akmFailCount=0;
-    const cacheData={
-      license_key:key,
-      dojang_name:result.dojang_name,
-      license_type:result.license_type,
-      version:result.version||_AKM_VERSION,
-      device_slots:result.device_slots||[],
-      max_devices:result.max_devices||2,
-      is_trial: !!result.is_trial,
-      expires_at: result.expires_at || null,
-
-      is_beta: !!result.is_beta,
-
-      tune        : result.tune || null,
-      tune_version: result.tune_version || null,
-      
-      tok         : result.tok || null,
-      cached_at:Date.now()
-    };
-    _akmSetCache(cacheData);
-    btn.textContent='인증하기'; btn.disabled=false;
-    _akmShowTrialBadge(cacheData);
-    _akmShowAuthedUI(result.dojang_name, result.version);
+    if(kind==='block' || kind==='missing'){ const c=mine(); if(c) _akmKeepForRetry(c,kind==='missing'); }
+    if(result && (result.reason==='trial_expired' || result.reason==='expired')){
+      const m=_akmBlockMessage(result); _akmShowTrialExpired(m.msg,m.title,m.icon);
+      return;
+    }
+    if(kind==='unknown'){
+      errorEl.textContent=(result && result.valid===false && result.error) || '인증 서버가 잠시 불안정합니다. 잠시 후 다시 시도해주세요.';
+      const sec=mine() ? _akmRetryLater(key,'unknown') : 0;
+      if(sec) errorEl.textContent=_akmTroubleText('unknown',null,sec);
+      return;
+    }
+    if(kind==='limited' || kind==='device'){ errorEl.textContent=_akmTroubleText(kind,result); return; }
+    _akmFailCount++;
+    if(_akmFailCount>=5){ _akmFailLockUntil=Date.now()+30000; _akmFailCount=0; errorEl.textContent='입력 오류가 많습니다. 30초 후 다시 시도해주세요.'; }
+    else{ errorEl.textContent=result.error||'유효하지 않은 라이선스 키입니다.'; }
   }catch(e){
-    const cache=_akmGetCache();
+    if(!_akmCurrent(t)){ _akmToldOtherTab(t); return; }
     
-    if(cache && cache.license_key===key && !_akmIsCacheExpired(cache) && await _akmSignatureAllows(cache)){
-      btn.textContent='인증하기'; btn.disabled=false;
-      const verifiedCache=_akmGetCache() || cache;
-      _akmShowTrialBadge(verifiedCache);
-      _akmShowAuthedUI(verifiedCache.dojang_name, verifiedCache.version);
-      return;
+    const cache=mine();
+    if(cache && !cache.recheck && !_akmIsCacheExpired(cache)){
+      const v=await _akmReadToken(cache.tok,key);
+      if(!_akmCurrent(t)){ _akmToldOtherTab(t); return; }
+      if(v.state==='ok'){ _akmSetCache(_akmFromClaims(cache,v.claims)); done(); _akmEnterAuthed(_akmGetCache()); return; }
     }
-    if(cache && cache.license_key===key) _akmClearCache();
     errorEl.textContent = (e && e.name==='AbortError')
       ? '서버 응답이 너무 늦습니다. 인터넷 연결을 확인한 뒤 다시 시도해주세요.'
       : '네트워크 오류가 발생했습니다. 인터넷 연결을 확인해주세요.';
-    btn.textContent='인증하기'; btn.disabled=false;
-  }
+    const sec=cache ? _akmRetryLater(key,'unknown') : 0;
+    if(sec) errorEl.textContent=_akmTroubleText('unknown',null,sec);
+  }finally{ done(); }
 }
 
 document.addEventListener('keydown', function(e){
@@ -11008,8 +11063,7 @@ function _akmEnterAuthed(cache){
       const c=_akmGetCache();
       if(!c || !c.expires_at) return;
       if(Date.now() > new Date(c.expires_at).getTime()){
-        _akmClearCache();
-        location.reload();
+        if(!_akmPendingBlock) _akmSetBlock(_akmBlockMessage({reason:c.is_trial?'trial_expired':'expired'}));
       } else {
         _akmShowTrialBadge(c);
       }
@@ -11017,67 +11071,50 @@ function _akmEnterAuthed(cache){
   }
 }
 
-function _akmExpiredMessage(cache){
-  return [
-    cache.is_trial
-      ? `<b>체험 기간</b>이 모두 사용되었습니다.<br>계속 사용하시려면 <b>정식 라이선스</b>가 필요합니다.<br>월 구독료 없이, <b>한 번 구매로 계속 사용</b>하실 수 있습니다.`
-      : `라이선스 <b>사용 기간이 종료</b>되었습니다.<br>연장 또는 재발급은 아래로 문의해 주세요.`,
-    cache.is_trial ? '체험 기간이 끝났습니다' : '라이선스 기간이 끝났습니다'
-  ];
-}
-
-async function _akmRecheckExpired(cache){
-  let result=null;
+async function _akmAskServer(key){
+  const t=_akmBegin(key,false); if(!t) return;
   try{
-    result = await _akmVerifyWithServer(cache.license_key);
-  }catch(e){  }
-
-  if(result && result.valid){
-    _akmSetCache({
-      license_key : cache.license_key,
-      dojang_name : result.dojang_name || cache.dojang_name,
-      license_type: result.license_type || cache.license_type,
-      version     : result.version || cache.version,
-      device_slots: result.device_slots || cache.device_slots || [],
-      max_devices : result.max_devices || cache.max_devices || 2,
-      is_trial    : !!result.is_trial,
-      expires_at  : result.expires_at || null,
-      is_beta     : !!result.is_beta,
-
-      tune        : result.tune || cache.tune || null,
-      tune_version: result.tune_version || cache.tune_version || null,
-
-      tok         : result.tok || cache.tok || null,
-      cached_at   : Date.now()
-    });
-    _akmEnterAuthed(_akmGetCache());
-    if(window._akmStartHeartbeat) window._akmStartHeartbeat();
-    return;
-  }
-
-  _akmClearCache();
-  const [msg,title] = _akmExpiredMessage(cache);
-  _akmShowTrialExpired(msg, title, '', '');
+    let r=null;
+    try{ r=await _akmVerifyWithServer(key); }catch(e){}
+    if(_akmGroupAuthenticated) return;
+    if(!_akmCurrent(t)){ _akmToldOtherTab(t); return; }
+    let kind=_akmVerdict(r);
+    if(kind==='ok'){
+      const s=await _akmConfirm(t,r);
+      if(s==='stale'){ _akmToldOtherTab(t); return; }
+      if(s==='ok'){ _akmEnd(t); _akmStopRetry(); _akmEnterAuthed(_akmGetCache()); return; }
+      kind='sign';
+    }
+    _akmKeepForRetry(_akmGetCache(),kind==='missing');
+    if(kind==='block' || kind==='missing'){
+      _akmStopRetry();
+      const m=_akmBlockMessage(r); _akmShowTrialExpired(m.msg,m.title,m.icon);
+      return;
+    }
+    const sec=_akmRetryLater(key,kind,r);
+    const el=document.getElementById('loginError'); if(el) el.textContent=_akmTroubleText(kind,r,sec);
+  }finally{ _akmEnd(t); }
 }
 
 window.addEventListener('load', async function(){
+  try{ if(sessionStorage.getItem(_AKM_BLOCK_MSG_KEY)) return; }catch(e){}   
   const cache=_akmGetCache();
-  if(!cache) return;
+  if(!cache || !cache.license_key) return;
 
-  if(cache.expires_at && Date.now() > new Date(cache.expires_at).getTime()){
-    _akmRecheckExpired(cache);
-    return;
+  if(!cache.recheck && !_akmIsCacheExpired(cache)){
+    const t=_akmBegin(cache.license_key,false); if(!t) return;
+    const v=await _akmReadToken(cache.tok,cache.license_key);
+    const live=_akmCurrent(t); if(!live) _akmToldOtherTab(t);
+    _akmEnd(t);
+    if(!live) return;
+    if(v.state==='ok'){ _akmSetCache(_akmFromClaims(_akmGetCache(),v.claims)); _akmEnterAuthed(_akmGetCache()); return; }
   }
-  
-  if(_akmIsCacheExpired(cache)){ _akmClearCache(); return; }
-
-  if(!(await _akmSignatureAllows(cache))){ _akmClearCache(); return; }
-
-  _akmEnterAuthed(_akmGetCache() || cache);
+  _akmAskServer(cache.license_key);
 });
 
 window.logoutLicense=()=>{
-  _akmClearCache();
+  _akmCancel(); _akmClearCache();
+  { const b=document.querySelector('.login-btn'); if(b){ b.textContent='인증하기'; b.disabled=false; } }
   const badge=document.getElementById('trialBadge'); if(badge) badge.classList.remove('show');
   document.getElementById('loginScreen').classList.remove('hidden');
   showKeyInput();
@@ -11091,19 +11128,10 @@ const _AKM_BLOCK_MSG_KEY = 'akm_block_msg';
 
 let _akmHeartbeatTimer = null;
 let _akmBlockWatchTimer = null;
-let _akmPendingBlockMsg = null;   
+let _akmPendingBlock = null;   
 
 function _akmIsTraining(){
   try{ return document.body.classList.contains('playing-ui'); }catch(e){ return false; }
-}
-
-function _akmShouldBlock(result){
-  if(!result || result.valid) return false;
-  const r = result.reason;
-  
-  if(!r) return true;
-
-  return r === 'inactive' || r === 'trial_expired' || r === 'expired';
 }
 
 function _akmBlockMessage(result){
@@ -11122,13 +11150,15 @@ function _akmBlockMessage(result){
 }
 
 function _akmApplyBlock(){
-  if(!_akmPendingBlockMsg) return;
+  if(!_akmPendingBlock) return;
   if(_akmIsTraining()) return;   
-  const info = _akmPendingBlockMsg;
-  _akmPendingBlockMsg = null;
+  const info = _akmPendingBlock;
+  _akmPendingBlock = null;
+  if(_akmBlockOutdated(info)) return;
+  delete info.key;
   if(_akmHeartbeatTimer){ clearInterval(_akmHeartbeatTimer); _akmHeartbeatTimer = null; }
   if(_akmBlockWatchTimer){ clearInterval(_akmBlockWatchTimer); _akmBlockWatchTimer = null; }
-  _akmClearCache();
+  _akmKeepForRetry(_akmGetCache(),info.drop);
   
   try{ sessionStorage.setItem(_AKM_BLOCK_MSG_KEY, JSON.stringify(info)); }catch(e){}
   location.reload();
@@ -11136,34 +11166,20 @@ function _akmApplyBlock(){
 
 async function _akmHeartbeat(){
   const cache = _akmGetCache();
-  if(!cache || !cache.license_key) return;
-
-  let result;
+  if(!_akmGroupAuthenticated || !cache || !cache.license_key) return;
+  const t=_akmBegin(cache.license_key,false); if(!t) return;   
+  let result, kind;
   try{
     result = await _akmVerifyWithServer(cache.license_key);
+    if(!_akmCurrent(t)) return;
+    kind=_akmVerdict(result);
+    if(kind==='ok' && await _akmConfirm(t,result)!=='ok') return;   
   }catch(e){
     return;   
-  }
+  }finally{ _akmEnd(t); }
 
-  if(result && result.valid){
-
-    _akmSetCache({
-      license_key : cache.license_key,
-      dojang_name : result.dojang_name || cache.dojang_name,
-      license_type: result.license_type || cache.license_type,
-      version     : result.version || cache.version,
-      device_slots: result.device_slots || cache.device_slots || [],
-      max_devices : result.max_devices || cache.max_devices || 2,
-      is_trial    : !!result.is_trial,
-      expires_at  : result.expires_at || null,
-      is_beta     : !!result.is_beta,
-
-      tune        : result.tune || cache.tune || null,
-      tune_version: result.tune_version || cache.tune_version || null,
-
-      tok         : result.tok || cache.tok || null,
-      cached_at   : Date.now()
-    });
+  if(kind==='ok'){
+    _akmPendingBlock=null;   
     _akmShowTrialBadge(_akmGetCache());
 
     try{
@@ -11175,11 +11191,7 @@ async function _akmHeartbeat(){
     }catch(e){}
     return;
   }
-
-  if(_akmShouldBlock(result)){
-    _akmPendingBlockMsg = _akmBlockMessage(result);
-    _akmApplyBlock();
-  }
+  if(kind==='block' || kind==='missing') _akmSetBlock(_akmBlockMessage(result),kind==='missing');
   
 }
 
@@ -11197,7 +11209,7 @@ function _akmStartHeartbeat(){
   _akmHeartbeatTimer  = setInterval(_akmHeartbeat, _AKM_HEARTBEAT_MS);
   
   _akmBlockWatchTimer = setInterval(function(){
-    if(_akmPendingBlockMsg && !_akmIsTraining()) _akmApplyBlock();
+    if(_akmPendingBlock && !_akmIsTraining()) _akmApplyBlock();
   }, _AKM_BLOCK_WATCH_MS);
 }
 window._akmStartHeartbeat = _akmStartHeartbeat;
@@ -11214,7 +11226,7 @@ window.addEventListener('load', function(){
     }
   }catch(e){}
 
-  if(_akmGetCache()) _akmStartHeartbeat();
+  if(_akmGroupAuthenticated) _akmStartHeartbeat();
 });
 </script>
 
