@@ -1240,7 +1240,7 @@ body.jmp-group-list #optGroup,body.jmp-group-list #optBeat,body.jmp-group-list #
 
 <script type="module">
 
-const APP_VERSION = '4.1.1';   
+const APP_VERSION = '4.1.3';   
 try{ window.__NL_VER = APP_VERSION; }catch(e){}   
 
 const MP_VERSION  = '1.0.1';
@@ -5637,7 +5637,7 @@ document.querySelectorAll('#devTypeRow [data-dev]').forEach(b=>b.addEventListene
 }));
 devTypeRender();
 $('homePageBtn').addEventListener('click',()=>{ location.href='./jumpmaster.html'; });
-$('logoutBtn').addEventListener('click',()=>{ _jmpClearCache(); location.reload(); });
+$('logoutBtn').addEventListener('click',()=>{ _jmpCancel(); _jmpClearCache(); location.reload(); });
 
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
@@ -5698,6 +5698,82 @@ function _jmpGetCache(){ return store.json(_JMP_LS_KEY); }
 function _jmpSetCache(d){ store.set(_JMP_LS_KEY,JSON.stringify(d)); }
 function _jmpClearCache(){ store.del(_JMP_LS_KEY); _jmpAuth={ok:false,key:'',beta:false,trial:false,exp:null}; }
 
+const _jmpGEN_KEY='jmp_auth_gen_v1';
+function _jmpGen(){ try{ return localStorage.getItem(_jmpGEN_KEY)||''; }catch(e){ return ''; } }
+function _jmpNewGen(){ try{ localStorage.setItem(_jmpGEN_KEY, Date.now()+'-'+Math.random().toString(36).slice(2)); }catch(e){} }
+function _jmpStoredKey(){ const c=_jmpGetCache(); return (c && c.license_key) || null; }
+let _jmpInFlight=null;
+function _jmpBegin(key,manual){
+  if(!manual && _jmpInFlight) return null;
+  return (_jmpInFlight={key,manual:!!manual,before:_jmpStoredKey(),gen:_jmpGen()});
+}
+function _jmpCurrent(t){
+  if(!t || _jmpInFlight!==t) return false;
+  return _jmpGen()===t.gen && _jmpStoredKey()===t.before && (t.manual || t.before===t.key);
+}
+
+function _jmpToldOtherTab(t){
+  if(_jmpInFlight!==t) return;
+  const el=document.getElementById('loginError');
+  if(el) el.textContent='다른 창에서 인증 정보가 바뀌었습니다. 화면을 새로고침해주세요.';
+}
+function _jmpEnd(t){ if(t && _jmpInFlight===t) _jmpInFlight=null; }
+function _jmpCancel(){ _jmpNewGen(); _jmpInFlight=null; _jmpStopRetry(); _jmpPendingBlock=null; }
+
+function _jmpVerdict(r){
+  if(!r || typeof r!=='object') return 'unknown';
+  if(r.valid===true) return 'ok';
+  if(r.valid!==false) return 'unknown';
+  if(r.code==='unknown_key') return 'missing';
+  if(r.reason==='inactive' || r.reason==='trial_expired' || r.reason==='expired') return 'block';
+  if(r.reason==='device_limit') return 'device';
+  if(r.reason==='rate_limited') return 'limited';
+  if(r.reason==='server_error' || r.reason==='signing_unavailable') return 'unknown';
+  return 'refused';
+}
+function _jmpKeepForRetry(cache,drop){
+  _jmpClearCache();
+  if(drop || !cache || !cache.license_key) return;
+  _jmpSetCache({license_key:cache.license_key, dojang_name:cache.dojang_name, is_trial:!!cache.is_trial,
+    is_beta:false, tok:null, expires_at:null, cached_at:0});
+}
+let _jmpRetryTimer=null, _jmpRetryCount=0, _jmpLimitedOnce=false;
+const _jmpRETRY_MIN=[2,4,8,15];
+function _jmpStopRetry(){ clearTimeout(_jmpRetryTimer); _jmpRetryTimer=null; _jmpRetryCount=0; _jmpLimitedOnce=false; }
+function _jmpRetryLater(key,kind,r){
+  clearTimeout(_jmpRetryTimer); _jmpRetryTimer=null;
+  let sec=0;   
+  if(kind==='limited'){
+    if(_jmpLimitedOnce) return 0;
+    _jmpLimitedOnce=true; sec=Math.max(120,Number(r&&r.retry_after)||600);
+  }else if(kind==='unknown'){
+    sec=_jmpRETRY_MIN[Math.min(_jmpRetryCount++,_jmpRETRY_MIN.length-1)]*60;
+  }else return 0;
+  _jmpRetryTimer=setTimeout(()=>{ _jmpRetryTimer=null; if(_jmpStoredKey()===key) _jmpAskServer(key); }, sec*1000);
+  return sec;
+}
+function _jmpTroubleText(kind,r,sec){
+  const min=Math.ceil((sec||Number(r&&r.retry_after)||600)/60);
+  if(kind==='limited') return sec ? `인증 시도가 너무 많습니다. ${min}분 뒤에 저절로 한 번 더 확인합니다.`
+    : `인증 시도가 너무 많습니다. ${min}분 후 다시 시도해주세요.`;
+  if(kind==='sign') return '인증 서명을 확인하지 못했습니다. 기기의 날짜와 시각이 맞는지 확인한 뒤 다시 시도해주세요.';
+  if(kind==='unknown') return sec ? `인증을 확인하지 못했습니다. 인터넷 연결을 확인해주세요. ${min}분 뒤에 저절로 다시 확인합니다.`
+    : '인증을 확인하지 못했습니다. 인터넷 연결을 확인하고 잠시 후 다시 시도해주세요.';
+  return (r&&r.error) || '라이선스를 확인하지 못했습니다. 문의해 주세요.';
+}
+
+function _jmpSetBlock(info,drop){
+  const c=_jmpGetCache(); if(c && !c.recheck) _jmpSetCache(Object.assign({},c,{recheck:true}));
+  const now=_jmpGetCache();
+  _jmpPendingBlock=Object.assign({},info,{drop:!!drop, key:_jmpStoredKey(), marked:!!(now && now.recheck)});
+  _jmpApplyBlock();
+}
+
+function _jmpBlockOutdated(info){
+  const c=_jmpGetCache();
+  return !!c && (c.license_key!==info.key || (info.marked && !!c.tok && !c.recheck));
+}
+
 let _jmpVerifyKeyP=null;
 function _jmpSignPubKey(){
   if(!_jmpVerifyKeyP){
@@ -5714,42 +5790,49 @@ function _jmpB64urlToBytes(s){
   return out;
 }
 
-async function _jmpCheckToken(cache){
-  if(!cache || !cache.tok) return 'none';
-
-  if(!(window.crypto && window.crypto.subtle)) return 'none';
+async function _jmpReadToken(tok,key){
+  if(!tok) return {state:'none'};
+  if(!(window.crypto && window.crypto.subtle)) return {state:'nocrypto'};
   try{
-    const parts=String(cache.tok).split('.');
-    if(parts.length!==2) return 'bad';
-    const key=await _jmpSignPubKey();
-    const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'}, key,
+    const parts=String(tok).split('.');
+    if(parts.length!==2) return {state:'bad'};
+    const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'}, await _jmpSignPubKey(),
       _jmpB64urlToBytes(parts[1]), new TextEncoder().encode(parts[0]));
-    if(!ok) return 'bad';
-
+    if(!ok) return {state:'bad'};
     const c=JSON.parse(new TextDecoder().decode(_jmpB64urlToBytes(parts[0])));
-
-    if(!/^JMP-/.test(String(c.k||''))) return 'bad';
-    if(c.k !== cache.license_key) return 'bad';        
-    if(!c.sxp || Date.now() > c.sxp) return 'bad';     
-    if(c.exp && Date.now() > c.exp) return 'bad';      
-
-    _jmpSetCache(Object.assign({}, cache, {
-      dojang_name : c.dj || cache.dojang_name,
-      license_type: c.lt || cache.license_type,
-      is_trial    : !!c.tr,
-      is_beta     : !!c.bt,
-      expires_at  : c.exp ? new Date(c.exp).toISOString() : null
-    }));
-    _jmpAuth = { ok:true, key:c.k, beta:!!c.bt, trial:!!c.tr, exp:c.exp||null };
-    return 'ok';
-  }catch(e){ return 'bad'; }
+    if(!/^JMP-/.test(String(c.k||'')) || c.k!==key) return {state:'bad'};   
+    if(!c.sxp || Date.now()>c.sxp) return {state:'bad'};
+    if(c.exp && Date.now()>c.exp) return {state:'bad'};
+    return {state:'ok',claims:c};
+  }catch(e){ return {state:'bad'}; }
 }
 
-async function _jmpSignatureAllows(cache){
-  const v=await _jmpCheckToken(cache);
-  if(v==='ok') return true;
-  try{ console.warn('[JMP] 라이선스 도장 확인 실패:', v); }catch(_){}
-  return false;
+function _jmpFromClaims(base,c){
+  return Object.assign({},base,{
+    dojang_name : c.dj || base.dojang_name,
+    license_type: c.lt || base.license_type,
+    is_trial    : !!c.tr,
+    is_beta     : !!c.bt,
+    expires_at  : c.exp ? new Date(c.exp).toISOString() : null
+  });
+}
+
+async function _jmpCheckToken(cache){
+  return (await _jmpReadToken(cache&&cache.tok, cache&&cache.license_key)).state;
+}
+function _jmpAccept(cache,c){
+  _jmpSetCache(_jmpFromClaims(cache,c));
+  _jmpAuth={ ok:true, key:c.k, beta:!!c.bt, trial:!!c.tr, exp:c.exp||null };
+}
+
+async function _jmpConfirm(t,r){
+  const v=await _jmpReadToken(r.tok,t.key);
+  if(!_jmpCurrent(t)) return 'stale';
+  if(v.state!=='ok') return v.state;
+  const old=_jmpGetCache(), prev=(old && old.license_key===t.key) ? old : null;
+  if(t.manual) _jmpNewGen();   
+  _jmpAccept(_jmpCacheFromResult(t.key,r,prev),v.claims);
+  return 'ok';
 }
 
 function _jmpIsCacheExpired(cache){
@@ -5842,8 +5925,7 @@ function _jmpCacheFromResult(key,r,prev){
     is_beta     : !!r.is_beta,
     expires_at  : r.expires_at || null,
     days_left   : r.days_left ?? null,
-
-    tok         : r.tok || prev?.tok || null,
+    tok         : r.tok || null,
     cached_at   : Date.now()
   };
 }
@@ -5854,43 +5936,52 @@ async function doLicenseActivate(){
   if(Date.now()<_jmpFailLockUntil){ errorEl.textContent=`잠시 후 다시 시도해주세요. (${Math.ceil((_jmpFailLockUntil-Date.now())/1000)}초)`; return; }
   if(!key){ errorEl.textContent='라이선스 키를 입력해주세요.'; return; }
   if(!/^JMP-/.test(key)){ errorEl.textContent='올바른 형식의 키를 입력해주세요. (JMP-으로 시작)'; return; }
+  _jmpStopRetry();                       
+  const t=_jmpBegin(key,true);           
+  _jmpEndChecking();
   btn.textContent='인증 중...'; btn.disabled=true; errorEl.textContent='';
+  const done=()=>{ if(_jmpInFlight!==t) return false; _jmpEnd(t); btn.textContent='인증하기'; btn.disabled=false; return true; };
+  const mine=()=>{ const c=_jmpGetCache(); return c && c.license_key===key ? c : null; };
   try{
     const r=await _jmpVerifyWithServer(key);
-    if(!r.valid){
-      if(r.reason==='rate_limited'){
-        errorEl.textContent=`인증 시도가 너무 많습니다. ${Math.ceil((r.retry_after||600)/60)}분 후 다시 시도해주세요.`;
-        return;
-      }
-      _jmpFailCount++;
-      if(_jmpFailCount>=5){ _jmpFailLockUntil=Date.now()+30000; _jmpFailCount=0; errorEl.textContent='입력 오류가 많습니다. 30초 후 다시 시도해주세요.'; }
-      else errorEl.textContent=r.error||'유효하지 않은 라이선스 키입니다.';
+    if(!_jmpCurrent(t)){ _jmpToldOtherTab(t); return; }
+    const kind=_jmpVerdict(r);
+    if(kind==='ok'){
+      const s=await _jmpConfirm(t,r);
+      if(s==='stale'){ _jmpToldOtherTab(t); return; }
+      if(s!=='ok'){ errorEl.textContent=_jmpTroubleText('sign'); return; }
+      _jmpFailCount=0; _jmpPendingBlock=null;
+      done();
+      initAudio();
+      showAuthed(_jmpGetCache());
       return;
     }
-    _jmpFailCount=0;
-    const c=_jmpCacheFromResult(key,r,_jmpGetCache());
-    _jmpSetCache(c);
-
-    await _jmpCheckToken(_jmpGetCache());
-    if(!_jmpAuth.ok){
-
-      try{ console.warn('[JMP] 도장 없이 인증됨 — Supabase Secrets 의 AKM_SIGN_KEY 를 확인하세요.'); }catch(_){}
-      _jmpAuth.key=key; _jmpAuth.trial=!!r.is_trial; _jmpAuth.exp=r.expires_at?new Date(r.expires_at).getTime():null;
+    if(kind==='block' || kind==='missing'){ const c=mine(); if(c) _jmpKeepForRetry(c,kind==='missing'); }
+    if(kind==='unknown'){
+      errorEl.textContent=(r && r.valid===false && r.error) || '인증 서버가 잠시 불안정합니다. 잠시 후 다시 시도해주세요.';
+      const sec=mine() ? _jmpRetryLater(key,'unknown') : 0;
+      if(sec) errorEl.textContent=_jmpTroubleText('unknown',null,sec);
+      return;
     }
-    initAudio();
-    showAuthed(_jmpGetCache());
+    if(kind==='limited' || kind==='device'){ errorEl.textContent=_jmpTroubleText(kind,r); return; }
+    _jmpFailCount++;
+    if(_jmpFailCount>=5){ _jmpFailLockUntil=Date.now()+30000; _jmpFailCount=0; errorEl.textContent='입력 오류가 많습니다. 30초 후 다시 시도해주세요.'; }
+    else errorEl.textContent=r.error||'유효하지 않은 라이선스 키입니다.';
   }catch(e){
-
-    const cache=_jmpGetCache();
-    if(cache && cache.license_key===key && !_jmpIsCacheExpired(cache) && await _jmpSignatureAllows(cache)){
-      showAuthed(cache); return;
+    if(!_jmpCurrent(t)){ _jmpToldOtherTab(t); return; }
+    
+    const cache=mine();
+    if(cache && !cache.recheck && !_jmpIsCacheExpired(cache)){
+      const v=await _jmpReadToken(cache.tok,key);
+      if(!_jmpCurrent(t)){ _jmpToldOtherTab(t); return; }
+      if(v.state==='ok'){ _jmpAccept(cache,v.claims); done(); showAuthed(_jmpGetCache()); return; }
     }
     errorEl.textContent = (e && e.name==='AbortError')
       ? '서버 응답이 너무 늦습니다. 인터넷 연결을 확인한 뒤 다시 시도해주세요.'
       : '네트워크 오류가 발생했습니다. 인터넷 연결을 확인해주세요.';
-  }finally{
-    btn.textContent='인증하기'; btn.disabled=false;
-  }
+    const sec=cache ? _jmpRetryLater(key,'unknown') : 0;
+    if(sec) errorEl.textContent=_jmpTroubleText('unknown',null,sec);
+  }finally{ done(); }
 }
 $('loginBtn').addEventListener('click',doLicenseActivate);
 $('licenseKeyInput').addEventListener('keydown',e=>{ if(e.key==='Enter') doLicenseActivate(); });
@@ -5898,37 +5989,37 @@ $('licenseKeyInput').addEventListener('keydown',e=>{ if(e.key==='Enter') doLicen
 function _jmpIsTraining(){
   return appState==='running' || appState==='countdown' || !!running || echoPlaying;
 }
-function _jmpShouldBlock(result){
-  if(!result || result.valid) return false;
-  const r=result.reason;
-  if(!r) return true;                                   
-  
-  return r==='inactive' || r==='trial_expired' || r==='expired';
-}
 function _jmpApplyBlock(){
   if(!_jmpPendingBlock) return;
   if(_jmpIsTraining()) return;                          
   const info=_jmpPendingBlock; _jmpPendingBlock=null;
+  if(_jmpBlockOutdated(info)) return;
+  delete info.key;
   if(_jmpHeartbeatTimer){ clearInterval(_jmpHeartbeatTimer); _jmpHeartbeatTimer=null; }
   if(_jmpBlockWatchTimer){ clearInterval(_jmpBlockWatchTimer); _jmpBlockWatchTimer=null; }
   if(_jmpExpiryWatchTimer){ clearInterval(_jmpExpiryWatchTimer); _jmpExpiryWatchTimer=null; }
-  _jmpClearCache();
+  _jmpKeepForRetry(_jmpGetCache(),info.drop);
   try{ sessionStorage.setItem(_JMP_BLOCK_MSG_KEY, JSON.stringify(info)); }catch(e){}
   location.reload();          
 }
 async function _jmpHeartbeat(){
   const cache=_jmpGetCache();
-  if(!cache || !cache.license_key) return;
-  let result;
-  try{ result=await _jmpVerifyWithServer(cache.license_key); }
-  catch(e){ return; }          
-  if(result && result.valid){
-    _jmpSetCache(_jmpCacheFromResult(cache.license_key,result,cache));
-    await _jmpCheckToken(_jmpGetCache());
+  if(appState==='login' || !cache || !cache.license_key) return;
+  const t=_jmpBegin(cache.license_key,false); if(!t) return;   
+  let result, kind;
+  try{
+    result=await _jmpVerifyWithServer(cache.license_key);
+    if(!_jmpCurrent(t)) return;
+    kind=_jmpVerdict(result);
+    if(kind==='ok' && await _jmpConfirm(t,result)!=='ok') return;   
+  }catch(e){ return; }         
+  finally{ _jmpEnd(t); }
+  if(kind==='ok'){
+    _jmpPendingBlock=null;     
     applyJmpLabVisibility();   
     return;
   }
-  if(_jmpShouldBlock(result)){ _jmpPendingBlock=_jmpBlockMessage(result); _jmpApplyBlock(); }
+  if(kind==='block' || kind==='missing') _jmpSetBlock(_jmpBlockMessage(result),kind==='missing');
 }
 function _jmpStartHeartbeat(){
   if(_jmpHeartbeatTimer) return;
@@ -5948,10 +6039,35 @@ function _jmpStartHeartbeat(){
     const c=_jmpGetCache();
     if(!c) return;
     if(_jmpIsCacheExpired(c)){
-      _jmpPendingBlock=_jmpBlockMessage({reason:c.is_trial?'trial_expired':'expired'});
-      _jmpApplyBlock();
+      if(!_jmpPendingBlock) _jmpSetBlock(_jmpBlockMessage({reason:c.is_trial?'trial_expired':'expired'}));
     }
   },_JMP_EXPIRY_WATCH_MS);
+}
+
+function _jmpShowOtherTab(t){
+  if(_jmpInFlight!==t) return;
+  _jmpEndChecking(); $('loginScreen').hidden=false; _jmpToldOtherTab(t);
+}
+async function _jmpAskServer(key){
+  const t=_jmpBegin(key,false); if(!t) return;
+  try{
+    let r=null;
+    try{ r=await _jmpVerifyWithServer(key); }catch(e){}
+    if(appState!=='login') return;
+    if(!_jmpCurrent(t)){ _jmpShowOtherTab(t); return; }
+    let kind=_jmpVerdict(r);
+    if(kind==='ok'){
+      const s=await _jmpConfirm(t,r);
+      if(s==='stale'){ _jmpShowOtherTab(t); return; }
+      if(s==='ok'){ _jmpEnd(t); _jmpStopRetry(); _jmpEndChecking(); showAuthed(_jmpGetCache()); return; }
+      kind='sign';
+    }
+    _jmpKeepForRetry(_jmpGetCache(),kind==='missing');
+    _jmpEndChecking(); $('loginScreen').hidden=false;
+    if(kind==='block' || kind==='missing'){ _jmpStopRetry(); _jmpShowBlocked(_jmpBlockMessage(r)); return; }
+    const sec=_jmpRetryLater(key,kind,r);
+    const el=$('loginError'); if(el) el.textContent=_jmpTroubleText(kind,r,sec);
+  }finally{ _jmpEnd(t); }
 }
 
 (async function _jmpBoot(){
@@ -5971,28 +6087,15 @@ function _jmpStartHeartbeat(){
 
   _jmpShowChecking();
 
-  if(!_jmpIsCacheExpired(cache) && await _jmpSignatureAllows(cache)){
-    _jmpEndChecking();
-    showAuthed(_jmpGetCache());
-    return;
+  if(!cache.recheck && !_jmpIsCacheExpired(cache)){
+    const t=_jmpBegin(cache.license_key,false); if(!t) return;
+    const v=await _jmpReadToken(cache.tok,cache.license_key);
+    const live=_jmpCurrent(t); if(!live) _jmpShowOtherTab(t);
+    _jmpEnd(t);
+    if(!live) return;
+    if(v.state==='ok'){ _jmpAccept(_jmpGetCache(),v.claims); _jmpEndChecking(); showAuthed(_jmpGetCache()); return; }
   }
-
-  try{
-    const r=await _jmpVerifyWithServer(cache.license_key);
-    if(r && r.valid){
-      _jmpSetCache(_jmpCacheFromResult(cache.license_key,r,cache));
-      await _jmpCheckToken(_jmpGetCache());
-      if(!_jmpAuth.ok){ _jmpAuth.key=cache.license_key; _jmpAuth.trial=!!r.is_trial; }
-      _jmpEndChecking();
-      showAuthed(_jmpGetCache());
-      return;
-    }
-    if(_jmpShouldBlock(r)){ _jmpClearCache(); _jmpEndChecking(); _jmpShowBlocked(_jmpBlockMessage(r)); $('loginScreen').hidden=false; return; }
-  }catch(e){}
-
-  _jmpClearCache();
-  _jmpEndChecking();
-  $('loginScreen').hidden=false;
+  await _jmpAskServer(cache.license_key);
 })();
 
 const JMP_LAB_LOG_KEY  = 'jmp_lab_log_v1';
