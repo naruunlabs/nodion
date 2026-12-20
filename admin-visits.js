@@ -203,17 +203,14 @@ function renderFunnel(since) {
   var pick = VS_FUN_MODE === 'today' ? function (r) { return r.day === today; }
     : VS_FUN_MODE === 'yday' ? function (r) { return r.day === yday; }
     : function (r) { return r.day >= from; };
-  var site = {}, cell = {}, lastDone = {}, todayDone = {};
+  var site = {}, cell = {}, todayDone = {};
   VS_DATA.sources.forEach(function (r) { if (pick(r)) site[r.source] = (site[r.source] || 0) + (Number(r.visitors) || 0); });
   (VS_DATA.pageSources || []).forEach(function (r) {
     if (!pick(r)) return;
     var n = Number(r.visitors) || 0;
     var k = r.source + '|' + r.page;
     cell[k] = (cell[k] || 0) + n;
-    if (r.page === 'trial-done' && n > 0) {
-      if (!lastDone[r.source] || r.day > lastDone[r.source]) lastDone[r.source] = r.day;
-      if (r.day === today) todayDone[r.source] = (todayDone[r.source] || 0) + n;
-    }
+    if (r.page === 'trial-done' && n > 0 && r.day === today) todayDone[r.source] = (todayDone[r.source] || 0) + n;
     if (!(r.source in site)) site[r.source] = 0;
   });
   var keys = Object.keys(site).sort(function (a, b) {
@@ -231,29 +228,22 @@ function renderFunnel(since) {
     body.innerHTML = '<tr><td colspan="' + (VS_FUNNEL_COLS.length + 3) + '" class="vs-empty">' + none + '</td></tr>';
     return;
   }
-  var tot = { site: 0 }, totTodayDone = 0, totLastDone = '';
-  var row = function (name, siteN, get, cls, isTodayDone, lastDt) {
+  var tot = { site: 0 }, totTodayDone = 0;
+  var row = function (name, siteN, get, cls, isTodayDone) {
     return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="vs-name"><b>' + vsEsc(name) + '</b></td>' +
       '<td class="vs-n vs-strong" data-label="사이트 방문">' + vsNum(siteN) + '</td>' +
       VS_FUNNEL_COLS.map(function (c) {
         var n = get(c[0]);
-        if (c[0] === 'trial-done' && n) {
-          var bold = isTodayDone ? ' vs-strong' : '';
-          var dt = VS_FUN_MODE === 'all' && lastDt
-            ? '<span class="vs-dt' + (lastDt === today ? ' is-today' : '') + '">' + (lastDt === today ? '오늘' : lastDt.slice(5).replace('-', '/')) + '</span>'
-            : '';
-          return '<td class="vs-n' + bold + '" data-label="' + vsEsc(c[1]) + '">' + vsNum(n) + dt + '</td>';
-        }
-        return '<td class="vs-n" data-label="' + vsEsc(c[1]) + '">' + (n ? vsNum(n) : '·') + '</td>';
+        var bold = c[0] === 'trial-done' && n && isTodayDone ? ' vs-strong' : '';
+        return '<td class="vs-n' + bold + '" data-label="' + vsEsc(c[1]) + '">' + (n ? vsNum(n) : '·') + '</td>';
       }).join('') +
       '<td class="vs-n" data-label="방문→발급">' + rate(get('trial-done'), siteN) + '</td></tr>';
   };
   var html = keys.map(function (k) {
     tot.site += site[k];
     if (todayDone[k]) totTodayDone += todayDone[k];
-    if (lastDone[k] && (!totLastDone || lastDone[k] > totLastDone)) totLastDone = lastDone[k];
     VS_FUNNEL_COLS.forEach(function (c) { tot[c[0]] = (tot[c[0]] || 0) + (cell[k + '|' + c[0]] || 0); });
-    return row(VS_SOURCES[k] || k, site[k], function (p) { return cell[k + '|' + p] || 0; }, '', !!todayDone[k], lastDone[k] || '');
+    return row(VS_SOURCES[k] || k, site[k], function (p) { return cell[k + '|' + p] || 0; }, '', !!todayDone[k]);
   }).join('');
-  body.innerHTML = html + row('합계', tot.site, function (p) { return tot[p] || 0; }, 'vs-total', totTodayDone > 0, totLastDone);
+  body.innerHTML = html + row('합계', tot.site, function (p) { return tot[p] || 0; }, 'vs-total', totTodayDone > 0);
 }
