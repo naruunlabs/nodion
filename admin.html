@@ -608,7 +608,10 @@ table.cg tfoot td.num{text-align:right}
     <div class="login-brand-meta">
       <div class="akm-powered">Powered by Google MediaPipe</div>
     </div>
-    <input id="adminPw" class="f-input" type="password" placeholder="관리자 비밀번호" autocomplete="current-password" />
+    <div class="nl-pw-wrap">
+      <input id="adminPw" class="f-input" type="password" placeholder="관리자 비밀번호" autocomplete="current-password" />
+      <button type="button" class="nl-pw-eye" onclick="var i=document.getElementById('adminPw');var s=i.type==='password';i.type=s?'text':'password';this.textContent=s?'숨김':'보기'" aria-label="비밀번호 보기">보기</button>
+    </div>
     <button class="btn-primary" onclick="adminLogin()">로그인</button>
     <div class="err-msg" id="adminErr"></div>
   </div>
@@ -621,10 +624,20 @@ table.cg tfoot td.num{text-align:right}
       <h1 id="pageTitle">할 일</h1>
       <span id="pageSub">챙길 일 · 숫자 · 최근 일</span>
     </div>
+    <div class="nl-qwrap" id="nlQuickWrap">
+      <input type="search" id="nlQuickSearch" class="nl-qin" placeholder="빠른 도장 검색 (Ctrl+K)" autocomplete="off" aria-label="빠른 도장 검색">
+      <div class="nl-qdrop" id="nlQuickDrop" hidden></div>
+    </div>
     <div class="top-actions">
       <button class="btn-sm-act btn-ghost" onclick="downloadBackup()" title="라이선스·고객 장부·상담 이력·아카데미웹을 한 파일로 받습니다 (읽기만 합니다)">백업 받기</button>
       <button class="btn-sm-act btn-ghost" onclick="window.open('/','_blank')">사이트 보기</button>
-      <button class="btn-sm-act btn-ghost" onclick="openPwModal()">비밀번호</button>
+      <details class="nl-gear" id="nlSettingsMenu">
+        <summary class="btn-sm-act btn-ghost" title="설정 (비밀번호 변경 등)" aria-label="설정">설정</summary>
+        <div class="nl-gear-menu">
+          <button type="button" class="nl-mi" onclick="document.getElementById('nlSettingsMenu').open=false;openPwModal()">비밀번호 변경</button>
+          <button type="button" class="nl-mi" onclick="document.getElementById('nlSettingsMenu').open=false;downloadBackup()">전체 데이터 백업</button>
+        </div>
+      </details>
       <button class="btn-sm-act btn-danger-soft" onclick="logoutAdmin()">로그아웃</button>
     </div>
   </div>
@@ -649,6 +662,7 @@ table.cg tfoot td.num{text-align:right}
 
   <div class="tab-content active" id="tab-todo">
     <div class="nl-stats" id="nlStats"></div>
+    <div class="nl-rev" id="nlRevStrip" hidden></div>
     <div class="nl-todo-grid">
       <div class="nl-card">
         <div class="nl-sec-h"><h2>챙길 일</h2><span class="c" id="nlTodoCnt"></span><span style="flex:1"></span><button type="button" class="nl-btn sm pri" onclick="nlOpenIssue(null,'','old')">+ 라이선스 발급</button></div>
@@ -875,7 +889,6 @@ table.cg tfoot td.num{text-align:right}
   </div>
 
   <div class="tab-content" id="tab-feedback">
-    <p>체험 후기 설문 안내: 2026년 11월 18일 공고 · 11월 25일 참여 시작. 고객에게는 11월 25일부터 안내해 주세요.</p>
     <div class="tf-head"><h2>체험 고객 관리</h2><button type="button" class="cg-btn" onclick="loadTrialFeedback()">새로고침</button></div>
     <p id="tfMessage" role="status"></p>
     <div class="tf-filters">
@@ -1263,7 +1276,7 @@ table.cg tfoot td.num{text-align:right}
     <div class="err-msg" id="modalErr"></div>
     <div class="modal-btns">
       
-      <label class="sms-opt" id="smsOpt" hidden><input type="checkbox" id="mSendSms" onchange="updateSmsOpt()"><span>저장하면서 관장님께 <b>정식 안내 문자</b> 보내기 <small id="smsOptTo"></small></span></label>
+      <label class="sms-opt" id="smsOpt" hidden><input type="checkbox" id="mSendSms" onchange="updateSmsOpt()"><span>저장하면서 <span id="smsOptHonor">관장님</span>께 <b>정식 안내 문자</b> 보내기 <small id="smsOptTo"></small></span></label>
       <button class="btn-cancel" onclick="closeModal()">닫기</button>
       <button class="btn-save btn-save-ghost" id="saveBtn" onclick="saveLicense(false)">발급</button>
       <button class="btn-save" id="saveCopyBtn" onclick="saveLicense(true)">발급하고 카톡 복사</button>
@@ -3988,7 +4001,9 @@ function convertToLifetime(){
   t.value = 'lifetime';
   onTypeChange(true);
   const pay = document.getElementById('mPayAmount'), date = document.getElementById('mPayDate');
-  const price = productOfKey(document.getElementById('mKey').value).price;
+  const prod = productOfKey(document.getElementById('mKey').value);
+  const price = prod.price;
+  const honor = prod.honor || '관장님';
   if (!pay.value && price != null) pay.value = price;
   if (!date.value) date.value = todayStr();
   setSmsOpt(true, true);   
@@ -3997,8 +4012,9 @@ function convertToLifetime(){
   if (note) note.textContent = '';
   const box = document.getElementById('convertBox');
   if (box) box.style.display = 'flex';          
-  if (note) note.innerHTML = '정식으로 채웠습니다 · 금액 <b>' + Number(pay.value||0).toLocaleString('ko-KR') + '원</b> · 결제일 <b>' + escapeHtml(date.value) + '</b><br>아직 저장 전입니다. 확인하고 아래 <b>저장</b>을 누르세요.'
-    + (document.getElementById('mSendSms').checked ? ' 저장하면 관장님께 정식 안내 문자가 자동으로 갑니다.' : ' <strong style="color:#D92D20">휴대폰 번호가 없어 문자는 안 갑니다</strong> — 카톡 복사를 쓰세요.');
+  const payDesc = (price == null && !Number(pay.value)) ? '<b>계약 금액 직접 입력</b>' : '금액 <b>' + Number(pay.value||0).toLocaleString('ko-KR') + '원</b>';
+  if (note) note.innerHTML = '정식으로 채웠습니다 · ' + payDesc + ' · 결제일 <b>' + escapeHtml(date.value) + '</b><br>아직 저장 전입니다. 확인하고 아래 <b>저장</b>을 누르세요.'
+    + (document.getElementById('mSendSms').checked ? ` 저장하면 ${escapeHtml(honor)}께 정식 안내 문자가 자동으로 갑니다.` : ' <strong style="color:#D92D20">휴대폰 번호가 없어 문자는 안 갑니다</strong> — 카톡 복사를 쓰세요.');
   
   if (box && box.scrollIntoView) box.scrollIntoView({ block:'start', behavior:'smooth' });
 }
@@ -4017,6 +4033,9 @@ function updateSmsOpt(){
   const box = document.getElementById('smsOpt'); if (!box) return;
   const life = document.getElementById('mLicenseType').value === 'lifetime';
   box.hidden = !life;
+  const prod = productOfKey(document.getElementById('mKey')?.value || '');
+  const honorEl = document.getElementById('smsOptHonor');
+  if (honorEl) honorEl.textContent = prod.honor || '관장님';
   const d = String(document.getElementById('mPhone').value || '').replace(/\D/g, '');
   const ok = /^01[016789]\d{7,8}$/.test(d);
   const to = document.getElementById('smsOptTo');
@@ -4027,15 +4046,18 @@ function updateSmsOpt(){
 }
 async function sendLifetimeSms(licenseId){
   try {
+    const lic = (LICENSES || []).find(x => String(x.id) === String(licenseId));
+    const honor = (lic ? productOfKey(lic.license_key).honor : productOfKey(document.getElementById('mKey')?.value || '').honor) || '관장님';
     let r = await edgeCall('SEND_LIFETIME_SMS', { license_ids: [licenseId], converted: convertFromTrial });
     if (r && r.already) {
       if (!confirm('이 라이선스로 정식 안내 문자를 이미 보냈습니다.\n한 번 더 보낼까요?')) return '문자는 이미 보낸 적이 있어 다시 안 보냈습니다';
       r = await edgeCall('SEND_LIFETIME_SMS', { license_ids: [licenseId], converted: convertFromTrial, force: true });
     }
-    return r && r.ok ? `관장님(${r.phone})께 정식 안내 문자를 보냈습니다` : '[문자 실패] ' + ((r && r.error) || '문자를 보내지 못했습니다');
+    return r && r.ok ? `${honor}(${r.phone})께 정식 안내 문자를 보냈습니다` : '[문자 실패] ' + ((r && r.error) || '문자를 보내지 못했습니다');
   } catch (e) { return '[문자 실패] ' + e.message + ' — 카톡 안내문으로 보내 주세요'; }
 }
 document.getElementById('mPhone').addEventListener('input', updateSmsOpt);
+document.getElementById('mKey').addEventListener('input', updateSmsOpt);
 
 const MSG_KINDS = [
   ['issue',        '발급 안내'],
@@ -5296,7 +5318,7 @@ table.cg tbody td{border-bottom-color:#edf1f6}
 <script src="admin-feedback.js"></script>
 <link rel="stylesheet" href="admin-visits.css?v=20261210b">
 <script src="admin-visits.js?v=20261210b"></script>
-<link rel="stylesheet" href="admin-clients.css">
+<link rel="stylesheet" href="admin-clients.css?v=20261220">
 <div class="nl-shade" id="nlShade"></div>
 <aside class="nl-drawer" id="nlDrawer" aria-hidden="true" aria-label="도장 자세히">
   <div class="nl-d-head">
@@ -5346,6 +5368,7 @@ table.cg tbody td{border-bottom-color:#edf1f6}
         <label class="chk"><input type="checkbox" id="nlITax">세금계산서 발행</label>
         <label style="grid-column:1/-1"><span>할인 이유</span><input class="nl-in" id="nlIReason" placeholder="예: 세트 할인 · 지도관 회원가"></label>
       </div>
+      <label class="nl-isms" id="nlISmsBox" hidden><input type="checkbox" id="nlISendSms"><span>발급하면서 <span id="nlISmsHonor">관장님</span>께 <b>정식 안내 문자</b> 보내기<small id="nlISmsTo"></small></span></label>
     </div>
     <div class="nl-merr" id="nlIErr"></div>
     <div class="nl-mfoot">
@@ -5355,6 +5378,6 @@ table.cg tbody td{border-bottom-color:#edf1f6}
     </div>
   </div>
 </div>
-<script src="admin-clients.js"></script>
+<script src="admin-clients.js?v=20261220"></script>
 </body>
 </html>

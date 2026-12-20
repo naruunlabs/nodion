@@ -34,6 +34,11 @@ function stageOf(c){
   if (ls.some(l => l.license_type === 'trial')) return 'trial';
   return 'lead';
 }
+function clientHonor(c, ls){
+  const list = ls || (c ? licensesOfCustomer(c) : []);
+  if (list.length && list.every(l => pkey(l) === 'play')) return '담당자님';
+  return '관장님';
+}
 function lastUse(ls){ return ls.map(l => l.last_verified_at).filter(Boolean).sort().pop() || null; }
 function agoOf(iso){
   if (!iso) return null;
@@ -81,9 +86,23 @@ function renderTodo(){
   /* 숫자 카드 */
   const L = LICENSES || [];
   const st = l => licenseState(l);
+  const nowD = new Date();
   const ym = todayStr().slice(0,7);
-  const month = L.reduce((a,l) => a + (String(l.pay_date||'').startsWith(ym) ? Number(l.pay_amount)||0 : 0)
-                                    + (String(l.extra_at||'').startsWith(ym) ? Number(l.extra_amount)||0 : 0), 0);
+  const prevYm = ymdLocal(new Date(nowD.getFullYear(), nowD.getMonth() - 1, 1)).slice(0,7);
+  let month = 0, lastM = 0, totalRev = 0;
+  const byP = {};
+  for (const l of L) {
+    const paid = Number(l.pay_amount) || 0, extra = Number(l.extra_amount) || 0;
+    const sm = String(l.pay_date || '').slice(0,7), em = String(l.extra_at || '').slice(0,7);
+    if (sm === ym) month += paid; if (sm === prevYm) lastM += paid;
+    if (em === ym) month += extra; if (em === prevYm) lastM += extra;
+    const sumL = paid + extra;
+    if (sumL > 0) {
+      totalRev += sumL;
+      const pk = pkey(l);
+      byP[pk] = (byP[pk] || 0) + sumL;
+    }
+  }
   const cards = [
     ['live',     '정식 사용중',    L.filter(l => st(l) === 'live').length, ST_COLOR('live')],
     ['trialing', '체험 진행중',    L.filter(l => l.license_type === 'trial' && l.is_active && ['trial','soon'].includes(st(l))).length, ST_COLOR('trial')],
@@ -94,6 +113,29 @@ function renderTodo(){
   $('nlStats').innerHTML = cards.map(([f,t,n,c]) => f
     ? `<button type="button" class="nl-stat" data-nl-act="statFilter" data-nl-args="${esc(JSON.stringify([f]))}"><div class="n" style="color:${c}">${esc(n)}</div><div class="l">${esc(t)}</div></button>`
     : `<div class="nl-stat"><div class="n" style="color:${c}">${esc(n)}</div><div class="l">${esc(t)}</div></div>`).join('');
+
+  /* 깔끔한 매출 요약 바 (엑셀 표 대신 모던 칩 + 비율 막대) */
+  const revEl = $('nlRevStrip');
+  if (revEl) {
+    if (!totalRev && !lastM && !month) {
+      revEl.hidden = true;
+    } else {
+      const man = v => v >= 10000 ? (Math.round(v / 1000) / 10).toLocaleString('ko-KR') + '만' : won(v);
+      let deltaHtml = '';
+      if (lastM > 0) {
+        const pct = Math.round(((month - lastM) / lastM) * 100);
+        const cls = pct > 0 ? 'up' : pct < 0 ? 'dn' : 'eq';
+        deltaHtml = `<span class="nl-rev-delta ${cls}">${pct > 0 ? '+' + pct + '%' : pct + '%'}</span>`;
+      }
+      const pOrder = SHOW_ORDER.filter(k => byP[k] > 0);
+      const pDots = pOrder.map(k => `<span class="nl-rev-p"><i style="background:${PCOLOR[k]||'#888'}"></i>${esc((PRODUCTS[k]||{}).short||k)} <b>${esc(man(byP[k]))}</b></span>`).join('');
+      const bar = totalRev > 0
+        ? `<div class="nl-rev-bar">${pOrder.map(k => `<span style="width:${(100 * byP[k] / totalRev).toFixed(1)}%;background:${PCOLOR[k]||'#888'}" title="${esc((PRODUCTS[k]||{}).short||k)} ${esc(won(byP[k]))}"></span>`).join('')}</div>`
+        : '';
+      revEl.hidden = false;
+      revEl.innerHTML = `<div class="nl-rev-top"><span class="nl-rev-k">매출 현황</span><span class="nl-rev-sub">지난달 <b>${esc(man(lastM))}</b></span>${deltaHtml}${pDots ? `<span class="nl-rev-prods">${pDots}</span>` : ''}<span class="nl-rev-tot">누적<b>${esc(man(totalRev))}</b></span></div>${bar}`;
+    }
+  }
 
   /* 챙길 일 */
   const tot = { urgent:T.urgent.length, watch:T.watch.length, saved:T.saved.length };
@@ -109,12 +151,13 @@ function renderTodo(){
       return `<div class="nl-todo-gt">${esc(label)} <span>${list.length}</span></div>` + list.map(x => {
         const ent = x.c || x.d, c = x.c || customerOfLicense(x.d);
         const prod = x.c ? '' : `<span class="nl-todo-prod">${ptag(x.P.key)}${esc(x.P.short)}</span>`;
-        const sub = [c && c.owner_name ? c.owner_name + ' 관장님' : '', (c && c.phone) || ent.phone || ''].filter(Boolean).join(' · ');
+        const hon = x.c ? clientHonor(x.c) : ((x.P && x.P.honor) || '관장님');
+        const sub = [c && c.owner_name ? c.owner_name + ' ' + hon : '', (c && c.phone) || ent.phone || ''].filter(Boolean).join(' · ');
         const state = ADMIN_TASK_STATES.get(x.task_key);
         const savedText = todoView === 'saved' ? ` · ${state && state.disposition === 'snoozed' ? state.snooze_until + ' 다시 알림' : '완료'}` : '';
         const openArgs = c ? ['openClient', [c.id, x.c ? 'info' : 'lic']] : ['openLicense', [ent.id]];
         const primary = x.c ? act('openClient', [c.id, 'info'], '자세히') :
-          x.convert ? act('openConvert', [ent.id], '정식 전환', 'nl-btn sm pri') :
+          x.convert ? (c ? act('openClientConv', [c.id, ent.id], '정식 전환', 'nl-btn sm pri') : act('openConvert', [ent.id], '정식 전환', 'nl-btn sm pri')) :
           act('msg', [ent.id, x.msg], '카톡 문구');
         const more = todoView === 'saved'
           ? act('task', [x.task_key, 'open'], '다시 표시')
@@ -166,17 +209,19 @@ function clientRows(){
   return rows;
 }
 
-function renderChips(){
+function renderChips(sCnt, pCnt, hasFilter){
   const F = view === 'dojang'
     ? [['all','전체'],['urgent','챙길 일 있음'],['cust','정식 고객'],['trial','체험'],['lead','잠재'],['churn','이탈·중지']]
     : [['all','전체'],['live','정식 사용중'],['trialing','체험중'],['soon','만료 임박'],['expired','만료'],['off','중지']];
   const mark = k => view === 'dojang'
     ? (k === 'urgent' ? '<i class="nl-udot"></i>' : STAGE[k] ? `<i class="nl-bar" style="background:${STAGE[k].c}"></i>` : '')
     : (k === 'trialing' ? `<i class="nl-cdot" style="background:${ST_COLOR('trial')}"></i>` : k !== 'all' ? `<i class="nl-cdot" style="background:${ST_COLOR(k)}"></i>` : '');
+  const cntTag = (m, k) => (m && m[k] != null) ? `<em>${m[k]}</em>` : '';
   const PR = [['all','모든 제품'], ...ISSUE_ORDER.map(k => [k, PRODUCTS[k].short])];
-  $('nlChips').innerHTML = F.map(([k,t]) => `<button type="button" class="nl-chip${filt===k?' on':''}" data-nl-act="filt" data-nl-args="${esc(JSON.stringify([k]))}">${mark(k)}${esc(t)}</button>`).join('')
+  $('nlChips').innerHTML = F.map(([k,t]) => `<button type="button" class="nl-chip${filt===k?' on':''}" data-nl-act="filt" data-nl-args="${esc(JSON.stringify([k]))}">${mark(k)}${esc(t)}${cntTag(sCnt, k)}</button>`).join('')
     + '<span class="nl-chip-gap"></span>'
-    + PR.map(([k,t]) => `<button type="button" class="nl-chip${prodF===k?' on':''}" data-nl-act="prod" data-nl-args="${esc(JSON.stringify([k]))}">${esc(t)}</button>`).join('');
+    + PR.map(([k,t]) => `<button type="button" class="nl-chip${prodF===k?' on':''}" data-nl-act="prod" data-nl-args="${esc(JSON.stringify([k]))}">${esc(t)}${cntTag(pCnt, k)}</button>`).join('')
+    + (hasFilter ? '<button type="button" class="nl-chip-reset" data-nl-act="resetFilt" data-nl-args="[]">초기화</button>' : '');
   document.querySelectorAll('#nlViewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   const sort = $('nlSort');
   if (sort && sort.dataset.view !== view) {
@@ -186,27 +231,48 @@ function renderChips(){
       : '<option value="expire">만료 임박순</option><option value="name">도장명순</option><option value="created">최근 등록순</option><option value="verified">최근 인증순</option>';
   }
 }
+function resetFilt(){
+  filt = 'all'; prodF = 'all';
+  const q = $('nlQ'); if (q) q.value = '';
+  const br = $('nlBranch'); if (br) br.value = '*';
+  renderClients();
+}
 
 function renderClients(){
   const tb = $('nlBody'); if (!tb) return;
-  renderChips();
   const q = String(($('nlQ') || {}).value || '').trim().toLowerCase(), qd = digits(q);
   const branch = ($('nlBranch') || {}).value || '*';
-  const how = ($('nlSort') || {}).value;
+  const hasFilter = !!(q || branch !== '*' || filt !== 'all' || prodF !== 'all');
   const head = $('nlHead'), line = $('nlCount');
   tb.dataset.v = view;
 
   if (view === 'dojang') {
     const urg = urgentCustomerIds();
-    let rows = clientRows().filter(r => {
+    const base = clientRows().filter(r => {
       if (!searchHit(q, qd, r.c, r.ls)) return false;
       if (branch !== '*' && (!r.c || String(r.c.branch_code || '') !== branch)) return false;
-      if (prodF !== 'all' && !r.ls.some(l => pkey(l) === prodF)) return false;
-      const s = r.c ? stageOf(r.c) : 'none';
-      if (filt === 'all') return true;
-      if (filt === 'urgent') return r.c && urg.has(r.c.id);
-      return s === filt;
+      return true;
     });
+    const matchStage = (r, f) => {
+      const s = r.c ? stageOf(r.c) : 'none';
+      if (f === 'all') return true;
+      if (f === 'urgent') return !!(r.c && urg.has(r.c.id));
+      return s === f;
+    };
+    const matchProd = (r, p) => p === 'all' || r.ls.some(l => pkey(l) === p);
+    const sBase = base.filter(r => matchProd(r, prodF));
+    const sCnt = { all: sBase.length, urgent: 0, cust: 0, trial: 0, lead: 0, churn: 0 };
+    for (const r of sBase) {
+      if (r.c && urg.has(r.c.id)) sCnt.urgent++;
+      const s = r.c ? stageOf(r.c) : 'none';
+      if (s in sCnt) sCnt[s]++;
+    }
+    const pBase = base.filter(r => matchStage(r, filt));
+    const pCnt = { all: pBase.length };
+    for (const k of ISSUE_ORDER) pCnt[k] = pBase.filter(r => r.ls.some(l => pkey(l) === k)).length;
+    renderChips(sCnt, pCnt, hasFilter);
+    const how = ($('nlSort') || {}).value;
+    let rows = base.filter(r => matchProd(r, prodF) && matchStage(r, filt));
     const paid = r => r.ls.reduce((a,l) => a + licenseRevenue(l), 0);
     const rank = r => { const s = r.c ? stageOf(r.c) : 'none'; return s === 'churn' ? 2 : s === 'none' ? 1 : 0; };
     rows.sort((a,b) => {
@@ -246,18 +312,31 @@ function renderClients(){
       </tr>`;
     }).join('') || '<tr><td colspan="7" class="nl-empty-row">조건에 맞는 도장이 없습니다.</td></tr>';
   } else {
-    let rows = (LICENSES || []).filter(l => {
+    const base = (LICENSES || []).filter(l => {
       const c = customerOfLicense(l);
       if (!searchHit(q, qd, c, [l])) return false;
       if (branch !== '*' && (!c || String(c.branch_code || '') !== branch)) return false;
-      if (prodF !== 'all' && pkey(l) !== prodF) return false;
+      return true;
+    });
+    const matchLicSt = (l, f) => {
       const st = licenseState(l);
       // 2026-11-29 완수님: '전체'에는 중지를 안 보인다('중지' 칩에서만). 이름·번호로 찾을 때는 중지도 나온다.
-      if (filt === 'all') return st !== 'off' || !!q;
-      if (filt === 'trialing') return l.license_type === 'trial' && l.is_active && ['trial','soon'].includes(st);
-      if (filt === 'soon') return st === 'soon' && l.license_type !== 'trial';
-      return st === filt;
-    });
+      if (f === 'all') return st !== 'off' || !!q;
+      if (f === 'trialing') return l.license_type === 'trial' && l.is_active && ['trial','soon'].includes(st);
+      if (f === 'soon') return st === 'soon' && l.license_type !== 'trial';
+      return st === f;
+    };
+    const sBase = base.filter(l => prodF === 'all' || pkey(l) === prodF);
+    const sCnt = { all: 0, live: 0, trialing: 0, soon: 0, expired: 0, off: 0 };
+    for (const l of sBase) {
+      for (const k of Object.keys(sCnt)) if (matchLicSt(l, k)) sCnt[k]++;
+    }
+    const pBase = base.filter(l => matchLicSt(l, filt));
+    const pCnt = { all: pBase.length };
+    for (const k of ISSUE_ORDER) pCnt[k] = pBase.filter(l => pkey(l) === k).length;
+    renderChips(sCnt, pCnt, hasFilter);
+    const how = ($('nlSort') || {}).value;
+    let rows = base.filter(l => (prodF === 'all' || pkey(l) === prodF) && matchLicSt(l, filt));
     rows = sortRows(rows, how || 'expire');
     head.innerHTML = '<tr><th>도장</th><th>제품</th><th class="nl-hide-m">키</th><th class="nl-hide-m">종류</th><th>만료</th><th class="nl-hide-m">최근 인증</th><th class="nl-hide-m">기기</th><th>상태</th></tr>';
     const offHid = filt === 'all' && !q ? (LICENSES || []).filter(l => licenseState(l) === 'off').length : 0;
@@ -298,11 +377,13 @@ async function linkOrphan(id){
 
 /* ── 도장 상세 창 ─────────────────────────────────── */
 let nlOpenId = null, dtab = 'lic', notesCache = {}, tfLoaded = false;
+let nlInl = { id: null, mode: '' };   // 라이선스 카드 안 인라인 관리 패널 (conv | dev | ext)
 const DTABS = [['lic','라이선스'],['info','기본 정보'],['sale','판매'],['log','상담 · 설문'],['aw','아카데미웹']];
 
 function awCount(c){ return ((typeof ACADEMY_PROJECTS !== 'undefined' ? ACADEMY_PROJECTS : []) || []).filter(p => p.customer_id === c.id).length; }
 function curClient(){ return nlOpenId ? (CUSTOMERS || []).find(c => c.id === nlOpenId) || null : null; }
 function openClient(id, tab){
+  if (nlOpenId !== id) nlInl = { id: null, mode: '' };
   if (tab !== 'aw') awFocus = null;
   nlOpenId = id; dtab = tab || 'lic';
   renderDrawer(true);
@@ -311,15 +392,24 @@ function openClient(id, tab){
   document.querySelectorAll('#nlBody tr, #awBody tr').forEach(tr => tr.classList.toggle('nl-sel', tr.dataset.id === id));
   if (dtab === 'log') loadNotesFor(id);
 }
+function openClientConv(cid, lid){
+  nlInl = { id: String(lid), mode: 'conv' };
+  openClient(cid, 'lic');
+}
 function closeDrawer(){
-  nlOpenId = null;
+  nlOpenId = null; nlInl = { id: null, mode: '' };
   $('nlDrawer').classList.remove('on'); $('nlShade').classList.remove('on');
   $('nlDrawer').setAttribute('aria-hidden', 'true');
   document.querySelectorAll('#nlBody tr.nl-sel, #awBody tr.nl-sel').forEach(tr => tr.classList.remove('nl-sel'));
   awFocus = null;
 }
-function setDtab(t){ dtab = t; renderDrawer(true); if (t === 'log' && nlOpenId) loadNotesFor(nlOpenId); }
+function setDtab(t){ dtab = t; nlInl = { id: null, mode: '' }; renderDrawer(true); if (t === 'log' && nlOpenId) loadNotesFor(nlOpenId); }
 function openLicense(id){ openOwnedLicense(id); }
+function toggleInline(id, mode){
+  const sid = String(id);
+  nlInl = (nlInl.id === sid && nlInl.mode === mode) ? { id: null, mode: '' } : { id: sid, mode };
+  renderDrawer(true);
+}
 
 function bestLicense(c){
   const order = ['soon','trial','expired','live','off'];
@@ -335,7 +425,7 @@ function renderDrawer(force){
   const s = stageOf(c), S = STAGE[s], ls = sortByProduct(licensesOfCustomer(c)), best = bestLicense(c);
   $('nlDName').textContent = c.dojang_name || '';
   $('nlDStage').innerHTML = `<span class="nl-badge" style="background:${S.bg};color:${s==='lead'?'#667085':S.c}">${S.t}</span>`;
-  $('nlDWho').textContent = [c.owner_name ? c.owner_name + ' 관장님' : '', c.phone, [c.sido, c.sigungu].filter(Boolean).join(' '), c.branch_code ? branchLabel(c.branch_code) : ''].filter(Boolean).join(' · ');
+  $('nlDWho').textContent = [c.owner_name ? c.owner_name + ' ' + clientHonor(c, ls) : '', c.phone, [c.sido, c.sigungu].filter(Boolean).join(' '), c.branch_code ? branchLabel(c.branch_code) : ''].filter(Boolean).join(' · ');
   $('nlDQuick').innerHTML =
     (c.phone ? `<a class="nl-btn sm" href="tel:${esc(digits(c.phone))}">전화</a>` : '')
     + (best ? act('msg', [best.id], '카톡 문구') : '')
@@ -356,24 +446,42 @@ function drawerLicenses(c, ls){
     const isTrial = l.license_type === 'trial', ends = trialEndsAt(l), lu = agoOf(l.last_verified_at);
     const endText = isTrial ? (ends ? ends.toLocaleString('ko-KR', { month:'numeric', day:'numeric', hour:'numeric' }) + ' 종료' : `첫 인증 전 · 연 날부터 ${Number(l.trial_days)||3}일`)
                             : (l.expire_date ? ymdText(l.expire_date) : '평생');
-    const slots = Array.isArray(l.device_slots) ? l.device_slots.length : 0;
+    const slots = Array.isArray(l.device_slots) ? l.device_slots : [];
+    const maxDev = Number(l.max_devices) || 2;
+    const ipRisk = typeof licenseIpRisk === 'function' && licenseIpRisk(l);
+    const playC = typeof playCollect === 'function' ? playCollect(l) : '';
+    const collecting = !!(l.data_consent_enabled && l.data_consent) || playC === 'auto';
+    const colTag = collecting
+      ? `<button type="button" class="nl-tag nl-tag-col-on" data-nl-act="inlConsent" data-nl-args="${esc(JSON.stringify([l.id]))}" title="누르면 데이터 수집을 끕니다"${l.is_beta ? ' disabled' : ''}>수집 켜짐</button>`
+      : playC === 'off'
+        ? `<button type="button" class="nl-tag nl-tag-col-off" data-nl-act="inlConsent" data-nl-args="${esc(JSON.stringify([l.id]))}" title="누르면 데이터 수집을 켭니다">수집 중지</button>`
+        : l.data_consent_enabled
+          ? `<button type="button" class="nl-tag nl-tag-col-off" data-nl-act="inlConsent" data-nl-args="${esc(JSON.stringify([l.id]))}" title="누르면 관리자 확인으로 수집을 켭니다">동의 대기</button>`
+          : '';
+    const ipTag = ipRisk ? `<button type="button" class="nl-tag nl-tag-ip" data-nl-act="inl" data-nl-args="${esc(JSON.stringify([l.id, 'dev']))}" title="기기별 접속 IP 앞자리가 다릅니다. 눌러서 바로 확인">접속망 확인</button>` : '';
+    const inlOpen = nlInl.id === String(l.id) ? nlInl.mode : '';
+    const inlHtml = inlOpen === 'conv' ? inlineConvertHtml(c, l, P)
+      : inlOpen === 'dev' ? inlineDevicesHtml(l, slots, maxDev, isTrial)
+      : inlOpen === 'ext' ? inlineExtendHtml(l) : '';
     return `<div class="nl-lic" style="--bar:${ST_COLOR(st)}">
       <div class="nl-lic-h">${ptag(k)}<b>${esc(P.name || P.short)}</b><span class="nl-mut">${esc(memberTypeLabel(l.license_type))}</span>
         <span class="nl-badge" style="background:${ST_BG(st)};color:${ST_COLOR(st)}">${esc(licenseStateText(l, st))}</span></div>
       <div class="nl-lic-g">
         <div><small>${isTrial ? '체험 종료' : '만료일'}</small><b>${esc(endText)}</b></div>
         <div><small>최근 인증</small><b>${lu ? esc(lu.t) + ' · ' + esc(ymdText(isoToYmd(l.last_verified_at)).slice(5)) : '아직 없음'}</b></div>
-        <div><small>기기</small><b>${slots} / ${Number(l.max_devices)||2}대</b></div>
+        <div><button type="button" class="nl-gbtn" data-nl-act="inl" data-nl-args="${esc(JSON.stringify([l.id, 'dev']))}" title="눌러서 등록 기기 확인·해제"><small>기기 ▾</small><b>${slots.length} / ${maxDev}대</b></button></div>
       </div>
       <div class="nl-lic-a">
         ${act('copyKey', [l.license_key], '키 복사')}
         ${act('msg', [l.id], '카톡')}
-        ${isTrial && l.is_active ? act('openConvert', [l.id], '정식 전환', 'nl-btn sm pri') : ''}
-        ${act('openLicense', [l.id], '자세히 · 수정')}
+        ${isTrial && l.is_active ? act('inl', [l.id, 'conv'], '정식 전환', 'nl-btn sm pri') : ''}
+        ${isTrial ? act('inl', [l.id, 'ext'], '연장') : ''}
+        ${act('inl', [l.id, 'dev'], '기기 관리')}
         ${act('toggle', [l.id, !!l.is_active], l.is_active ? '중지' : '다시 켜기', 'nl-btn sm' + (l.is_active ? ' warn' : ''))}
-        <details class="nl-more"><summary>더보기</summary><div>${act('move', [l.id], '다른 도장으로 옮기기', 'nl-mi')}${act('del', [l.id], '삭제', 'nl-mi warn')}</div></details>
+        <details class="nl-more"><summary>더보기</summary><div>${act('openLicense', [l.id], '전체 항목 수정', 'nl-mi')}${act('inlConsent', [l.id], collecting ? '데이터 수집 끄기' : '데이터 수집 켜기', 'nl-mi')}${act('move', [l.id], '다른 도장으로 옮기기', 'nl-mi')}${act('del', [l.id], '삭제', 'nl-mi warn')}</div></details>
       </div>
-      <div class="nl-lic-key"><code>${esc(l.license_key||'')}</code></div>
+      ${inlHtml}
+      <div class="nl-lic-key"><code>${esc(l.license_key||'')}</code>${ipTag}${colTag}</div>
     </div>`;
   }).join('');
   if (!ls.length) h = '<div class="nl-empty">아직 라이선스가 없습니다 (잠재 고객).</div>';
@@ -381,6 +489,174 @@ function drawerLicenses(c, ls){
   const miss = ISSUE_ORDER.filter(k => !have.has(k));
   if (miss.length) h += `<div class="nl-add-lic"><span>발급하기</span>${miss.map(k => act('issueFor', [c.id, k], '+ ' + esc(PRODUCTS[k].short))).join('')}</div>`;
   return h;
+}
+
+/* ── 상세 창 라이선스 인라인 관리 패널 (이중 모달 제거) ── */
+function inlineConvertHtml(c, l, P){
+  const honor = P.honor || '관장님';
+  const defAmt = l.pay_amount != null ? l.pay_amount : (P.price != null ? P.price : '');
+  const d = digits(l.phone || (c && c.phone) || '');
+  const okPhone = /^01[016789]\d{7,8}$/.test(d);
+  return `<div class="nl-inl" data-inl-conv="${esc(l.id)}">
+    <div class="nl-inl-h"><b>체험 → 정식 전환</b><button type="button" class="nl-inl-x" data-nl-act="inlClose" data-nl-args="[]">닫기</button></div>
+    <div class="nl-inl-grid">
+      <label><span>결제 금액</span><input type="number" min="0" class="nl-in" id="nlConvAmt" value="${esc(defAmt)}" placeholder="${P.price == null ? '계약 금액 입력' : '0'}"></label>
+      <label><span>결제일</span><input type="date" class="nl-in" id="nlConvDate" value="${esc(l.pay_date || todayStr())}"></label>
+      <label><span>결제수단</span><select class="nl-in" id="nlConvPay"><option value="">— 고르기 —</option><option${l.pay_method==='계좌이체'?' selected':''}>계좌이체</option><option${l.pay_method==='카드'?' selected':''}>카드</option><option${l.pay_method==='현금'?' selected':''}>현금</option></select></label>
+    </div>
+    <label class="nl-isms"><input type="checkbox" id="nlConvSms"${okPhone ? ' checked' : ' disabled'}><span>${esc(honor)}께 <b>정식 안내 문자</b> 보내기<small class="${okPhone ? '' : 'bad'}">${okPhone ? '→ ' + esc(formatPhone(d)) : '(휴대폰 번호 없음)'}</small></span></label>
+    <div class="nl-inl-foot">
+      <button type="button" class="nl-btn sm" data-nl-act="inlClose" data-nl-args="[]">취소</button>
+      <button type="button" class="nl-btn sm pri" id="nlConvGo" data-nl-act="inlConvSave" data-nl-args="${esc(JSON.stringify([l.id]))}">정식 전환 저장</button>
+    </div>
+  </div>`;
+}
+function inlineDevicesHtml(l, slots, maxDev, isTrial){
+  const slotCount = Math.max(maxDev, slots.length);
+  const ipWarn = typeof describeSlotIpRisk === 'function' ? describeSlotIpRisk(slots) : '';
+  const reviewed = typeof ipRiskReviewed === 'function' && ipRiskReviewed(l);
+  const ipHtml = !ipWarn ? '' : reviewed
+    ? `<div class="nl-ip-box ok">이 접속망 조합은 확인 완료했습니다. 달라지면 다시 알립니다.<br>${act('inlIpReview', [l.id, false], '다시 알림')}</div>`
+    : `<div class="nl-ip-box">${ipWarn}<br>${act('inlIpReview', [l.id, true], '확인 완료 · 알림 지우기')}</div>`;
+  let rows = '';
+  for (let i = 0; i < slotCount; i++) {
+    const s = slots[i], over = i >= maxDev;
+    if (s) {
+      const dt = s.registered_at ? String(s.registered_at).slice(0, 10) : '-';
+      const ip = s.last_ip || s.first_ip || '';
+      const moved = s.first_ip && s.last_ip && ipPrefix(s.first_ip) && ipPrefix(s.last_ip) && ipPrefix(s.first_ip) !== ipPrefix(s.last_ip);
+      rows += `<div class="nl-slot-row${over ? ' over' : ''}"><div class="nl-slot-info"><b>#${i + 1} ${over ? '(한도 초과) ' : ''}${esc(s.device_id || '기기 기록 없음')}</b><span>등록 ${esc(dt)}${ip ? ' · IP ' + esc(ip) : ''}${moved ? ' (최초 ' + esc(s.first_ip) + ')' : ''}</span></div>${act('inlRmSlot', [l.id, i], '해제', 'nl-btn sm warn')}</div>`;
+    } else {
+      rows += `<div class="nl-slot-row empty"><div class="nl-slot-info"><span>#${i + 1} 비어 있음 (${i < 2 ? '기본 슬롯' : '추가 슬롯'})</span></div></div>`;
+    }
+  }
+  const limBtns = isTrial ? '<span class="nl-mut" style="font-size:11.5px">체험판은 1대 고정</span>'
+    : `${act('inlLimit', [l.id, -1], '− 슬롯', 'nl-btn sm')}${act('inlLimit', [l.id, 1], '+ 슬롯', 'nl-btn sm')}`;
+  return `<div class="nl-inl" data-inl-dev="${esc(l.id)}">
+    <div class="nl-inl-h"><b>기기 슬롯 (${slots.length} / ${maxDev}대)</b><button type="button" class="nl-inl-x" data-nl-act="inlClose" data-nl-args="[]">닫기</button></div>
+    ${ipHtml}
+    <div class="nl-inl-slots">${rows}</div>
+    <div class="nl-inl-foot" style="justify-content:space-between">
+      <div style="display:flex;gap:6px;align-items:center">${limBtns}</div>
+      ${slots.length ? act('inlResetSlots', [l.id], '기기 전체 초기화', 'nl-btn sm warn') : ''}
+    </div>
+  </div>`;
+}
+function inlineExtendHtml(l){
+  const cur = Math.max(1, Number(l.trial_days) || 3);
+  return `<div class="nl-inl" data-inl-ext="${esc(l.id)}">
+    <div class="nl-inl-h"><b>체험 기간 연장 (현재 ${cur}일)</b><button type="button" class="nl-inl-x" data-nl-act="inlClose" data-nl-args="[]">닫기</button></div>
+    <div class="nl-ext-row">
+      ${act('inlExt', [l.id, 3], '+3일')}
+      ${act('inlExt', [l.id, 7], '+7일')}
+      ${act('inlExt', [l.id, 14], '+14일')}
+      <span class="nl-mut" style="font-size:11.5px;margin-left:4px">총 일수</span>
+      <input type="number" min="1" max="90" class="nl-in" id="nlExtDays" value="${cur}" aria-label="체험 총 일수">
+      ${act('inlExtSet', [l.id], '적용', 'nl-btn sm pri')}
+    </div>
+  </div>`;
+}
+async function doInlineConvert(id){
+  const l = (LICENSES || []).find(x => String(x.id) === String(id)); if (!l) return;
+  const c = customerOfLicense(l), P = productOfKey(l.license_key);
+  const amtRaw = ($('nlConvAmt') || {}).value;
+  const pay_amount = amtRaw !== '' && amtRaw != null ? Number(amtRaw) : null;
+  const pay_date = ($('nlConvDate') || {}).value || todayStr();
+  const pay_method = ($('nlConvPay') || {}).value || null;
+  const wantSms = !!($('nlConvSms') && $('nlConvSms').checked && !$('nlConvSms').disabled);
+  const btn = $('nlConvGo'); if (btn) btn.disabled = true;
+  try {
+    const patch = {
+      id: l.id, license_type: 'lifetime', expire_date: null, trial_days: null,
+      max_devices: Math.max(2, Number(l.max_devices) || 2),
+      pay_amount, pay_date, pay_method,
+      list_price: P.price != null ? P.price : pay_amount,
+      discount: (P.price != null && pay_amount != null && P.price >= pay_amount) ? P.price - pay_amount : 0
+    };
+    await edgeCall('UPDATE_LICENSE', patch);
+    await loadLicenses();
+    if (c) await syncCustomerStatus(c);
+    let smsNote = '';
+    if (wantSms) {
+      const honor = P.honor || '관장님';
+      try {
+        let r = await edgeCall('SEND_LIFETIME_SMS', { license_ids: [l.id], converted: true });
+        if (r && r.already && confirm('이 라이선스로 정식 안내 문자를 이미 보냈습니다.\n한 번 더 보낼까요?')) {
+          r = await edgeCall('SEND_LIFETIME_SMS', { license_ids: [l.id], converted: true, force: true });
+        }
+        smsNote = r && r.ok ? ` · ${honor}(${r.phone})께 정식 문자 발송` : ' · [문자 실패] ' + ((r && r.error) || '발송 실패');
+      } catch (e) { smsNote = ' · [문자 실패] ' + e.message; }
+    }
+    nlInl = { id: null, mode: '' };
+    showToast(`${l.dojang_name} ${P.short} 정식 전환했습니다${smsNote}`);
+    refresh();
+  } catch (e) { alert('전환 실패: ' + e.message); if (btn) btn.disabled = false; }
+}
+async function inlRmSlot(id, idx){
+  const l = (LICENSES || []).find(x => String(x.id) === String(id)); if (!l) return;
+  if (!confirm('이 기기 등록을 해제할까요? 해당 기기는 다시 로그인해야 합니다.')) return;
+  const slots = (Array.isArray(l.device_slots) ? l.device_slots : []).filter((_, i) => i !== idx);
+  try { await edgeCall('UPDATE_LICENSE', { id: l.id, device_slots: slots }); await loadLicenses(); showToast('기기를 해제했습니다'); }
+  catch (e) { alert('해제 실패: ' + e.message); }
+}
+async function inlResetSlots(id){
+  const l = (LICENSES || []).find(x => String(x.id) === String(id)); if (!l) return;
+  if (!confirm('등록된 기기를 전부 초기화할까요? 모든 기기에서 다시 로그인해야 합니다.')) return;
+  try { await edgeCall('UPDATE_LICENSE', { id: l.id, device_slots: [] }); await loadLicenses(); showToast('기기를 전부 초기화했습니다'); }
+  catch (e) { alert('초기화 실패: ' + e.message); }
+}
+async function inlLimit(id, delta){
+  const l = (LICENSES || []).find(x => String(x.id) === String(id)); if (!l) return;
+  if (l.license_type === 'trial') { alert('체험판은 기기 1대로 고정입니다.'); return; }
+  const cur = Number(l.max_devices) || 2, next = Math.max(2, Math.min(10, cur + delta));
+  if (next === cur) { alert(cur >= 10 ? '최대 10대까지 추가할 수 있습니다.' : '기본 슬롯 2대는 줄일 수 없습니다.'); return; }
+  const slots = Array.isArray(l.device_slots) ? l.device_slots : [];
+  const patch = { id: l.id, max_devices: next };
+  if (delta < 0) {
+    const msg = slots[next] ? `${cur}번째 슬롯의 등록 기기도 함께 해제됩니다.\n슬롯을 줄일까요?` : `사용 가능 대수를 ${cur}대에서 ${next}대로 줄일까요?`;
+    if (!confirm(msg)) return;
+    patch.device_slots = slots.slice(0, next);
+  }
+  try { await edgeCall('UPDATE_LICENSE', patch); await loadLicenses(); showToast(`사용 가능 기기를 ${next}대로 바꿨습니다`); }
+  catch (e) { alert('변경 실패: ' + e.message); }
+}
+async function inlIpReview(id, reviewed){
+  const l = (LICENSES || []).find(x => String(x.id) === String(id));
+  const key = l && typeof ipRiskTaskKey === 'function' ? ipRiskTaskKey(l) : '';
+  if (!key) return;
+  await saveAdminTask(key, reviewed ? 'done' : 'open');
+  renderDrawer(true);
+}
+async function inlExtendDays(id, nextDays){
+  const l = (LICENSES || []).find(x => String(x.id) === String(id)); if (!l) return;
+  const days = Math.max(1, Math.min(90, Number(nextDays) || 3));
+  const patch = { id: l.id, trial_days: days };
+  if (l.trial_started_at) {
+    const ends = new Date(new Date(l.trial_started_at).getTime() + days * 86400000);
+    if (Number.isFinite(ends.getTime())) patch.expire_date = new Date(ends.getTime() + 9 * 3600000).toISOString().slice(0, 10);
+  }
+  try {
+    await edgeCall('UPDATE_LICENSE', patch);
+    await loadLicenses();
+    nlInl = { id: null, mode: '' };
+    showToast(`체험 기간을 총 ${days}일로 바꿨습니다`);
+  } catch (e) { alert('연장 실패: ' + e.message); }
+}
+async function inlToggleConsent(id){
+  const l = (LICENSES || []).find(x => String(x.id) === String(id));
+  if (!l || l.is_beta) return;
+  const play = typeof playCollect === 'function' ? playCollect(l) : '';
+  const on = !((l.data_consent_enabled && l.data_consent) || play === 'auto');
+  if (!confirm(on ? '이 라이선스의 데이터 수집을 켤까요?' : '이 라이선스의 데이터 수집을 끌까요?\n이후 업로드는 차단되며, 이미 보관된 자료는 유지됩니다.')) return;
+  const fields = on
+    ? { data_consent_enabled: true, data_consent: true, data_consent_at: new Date().toISOString(), data_consent_device: 'admin:별도 동의 확인' }
+    : { data_consent_enabled: false, data_consent: false, data_consent_at: null, data_consent_device: play ? 'admin:중지' : null };
+  try {
+    await edgeCall('UPDATE_LICENSE', Object.assign({ id: l.id }, fields));
+    Object.assign(l, fields);
+    await loadLicenses();
+    showToast(on ? '데이터 수집을 켰습니다' : '데이터 수집을 중지했습니다');
+  } catch (e) { alert('변경 실패: ' + e.message); }
 }
 
 function fieldInput(c, f, label, opt){
@@ -400,9 +676,10 @@ function drawerInfo(c){
   const status = `<label><span>고객 단계</span><select class="nl-in" data-id="${esc(c.id)}" data-f="status" onchange="onCustCell(this)">
       <option value="auto"${c.status === 'churned' ? '' : ' selected'}>자동 (라이선스로 계산)</option>
       <option value="churned"${c.status === 'churned' ? ' selected' : ''}>이탈로 보관</option></select></label>`;
+  const isPlayOnly = clientHonor(c) === '담당자님';
   return `<div class="nl-form">
-    ${fieldInput(c, 'dojang_name', '도장명', { full:true })}
-    ${fieldInput(c, 'owner_name', '관장님')}
+    ${fieldInput(c, 'dojang_name', isPlayOnly ? '매장 · 도장명' : '도장명', { full:true })}
+    ${fieldInput(c, 'owner_name', isPlayOnly ? '담당자님' : '관장님')}
     ${fieldInput(c, 'phone', '전화', { type:'tel' })}
     ${fieldInput(c, 'sido', '시 / 도', { sel: CUST_SIDO })}
     ${fieldInput(c, 'sigungu', '시군구 · 읍면동')}
@@ -664,7 +941,9 @@ function openIssue(customerId, product, mode){
   fillSelect($('nlNSido'), CUST_SIDO, ''); fillSelect($('nlNSource'), CUST_SOURCE, '');
   fillBranchSelect($('nlNBranch'), 'hq');
   document.querySelector('#nlIType input[value="trial"]').checked = true;
+  document.querySelectorAll('#nlIProd input:checked').forEach(i => { i.checked = false; });
   $('nlIPayDate').value = todayStr(); $('nlIPayMethod').value = ''; $('nlITax').checked = false; $('nlIReason').value = '';
+  const smsCb = $('nlISendSms'); if (smsCb) smsCb.checked = false;
   setMode(imode);
   $('nlIssue').classList.add('show');
   setTimeout(() => { const f = imode === 'new' ? $('nlNName') : pick ? null : $('nlIq'); if (f) f.focus(); }, 40);
@@ -684,7 +963,7 @@ function renderHits(){
     $('nlIq').hidden = true; box.hidden = true;
     const s = stageOf(pick);
     card.innerHTML = `<div class="nl-picked"><div><b>${esc(pick.dojang_name||'')}</b> <span class="nl-badge" style="background:${STAGE[s].bg};color:${s==='lead'?'#667085':STAGE[s].c}">${STAGE[s].t}</span>
-      <div class="nl-mut">${esc([pick.owner_name ? pick.owner_name + ' 관장님' : '', pick.phone, [pick.sido, pick.sigungu].filter(Boolean).join(' '), pick.source].filter(Boolean).join(' · ') || '정보 없음')}</div></div>
+      <div class="nl-mut">${esc([pick.owner_name ? pick.owner_name + ' ' + clientHonor(pick) : '', pick.phone, [pick.sido, pick.sigungu].filter(Boolean).join(' '), pick.source].filter(Boolean).join(' · ') || '정보 없음')}</div></div>
       ${act('unpick', [], '바꾸기')}</div>`;
     return;
   }
@@ -724,10 +1003,35 @@ function renderPay(){
       <label><span>실수령 (=)</span><input class="nl-in" data-net="${k}" disabled></label></div>`;
   }).join('');
   calcNet();
+  renderIssueSms(life, prods);
   const has = !!(pick || imode === 'new');
   $('nlIGo').textContent = !prods.length && imode === 'new' ? '고객만 등록' : '발급';
   $('nlIGoCopy').hidden = !prods.length;
   $('nlIGo').disabled = !has && !prods.length;
+}
+function renderIssueSms(life, prods){
+  const box = $('nlISmsBox'), cb = $('nlISendSms'), to = $('nlISmsTo'), hon = $('nlISmsHonor');
+  if (!box || !cb || !to) return;
+  if (life === undefined) {
+    life = issueType() === 'lifetime';
+    prods = [...document.querySelectorAll('#nlIProd input:checked')].map(i => i.value);
+  }
+  box.hidden = !life || !prods.length;
+  if (box.hidden) { cb.checked = false; return; }
+  const hasPlay = prods.includes('play'), hasDojang = prods.some(k => k !== 'play');
+  if (hon) hon.textContent = (hasPlay && !hasDojang) ? '담당자님' : '관장님';
+  if (hasPlay && hasDojang) {
+    cb.checked = false; cb.disabled = true;
+    to.className = 'bad'; to.textContent = '(도장·나른플레이 혼합 시 따로 발송)';
+    return;
+  }
+  const raw = imode === 'new' ? ($('nlNPhone') || {}).value : (pick && pick.phone);
+  const d = digits(raw);
+  const ok = /^01[016789]\d{7,8}$/.test(d);
+  to.className = ok ? '' : 'bad';
+  to.textContent = ok ? '→ ' + formatPhone(d) : '(휴대폰 번호를 먼저 적어 주세요)';
+  if (!ok) cb.checked = false;
+  cb.disabled = !ok;
 }
 function calcNet(){
   document.querySelectorAll('#nlIPayRows [data-net]').forEach(o => {
@@ -746,6 +1050,7 @@ async function doIssue(alsoCopy){
   if (imode === 'new' && !nn) { err.textContent = '도장명을 적어 주세요.'; $('nlNName').focus(); return; }
   if (imode === 'old' && !prods.length) { err.textContent = '발급할 제품을 하나 이상 골라 주세요.'; return; }
   const sale = {};
+  const wantSms = !!(life && $('nlISendSms') && $('nlISendSms').checked && !$('nlISendSms').disabled);
   if (life) {
     for (const k of prods) {
       const lp = document.querySelector(`#nlIPayRows [data-p="${k}"][data-k="list"]`).value, dc = document.querySelector(`#nlIPayRows [data-p="${k}"][data-k="disc"]`).value;
@@ -792,11 +1097,18 @@ async function doIssue(alsoCopy){
       done.push({ ...payload, id: lic.id });
     }
     if (done.length) { await loadLicenses(); await syncCustomerStatus(c); }   // 새 라이선스가 목록에 들어온 뒤에 단계를 계산한다
+    let smsNote = '';
+    if (wantSms && done.length) {
+      try {
+        const sr = await edgeCall('SEND_LIFETIME_SMS', { license_ids: done.map(x => x.id), converted: false });
+        smsNote = sr && sr.ok ? ` · 정식 문자 발송(${sr.phone})` : ' · [문자 실패] ' + ((sr && sr.error) || '발송 실패');
+      } catch (e) { smsNote = ' · [문자 실패] ' + e.message; }
+    }
     if (alsoCopy && done.length) {
       const msg = done.map(d => licenseIssueMsg(d)).join('\n\n──────────\n\n');
-      try { await navigator.clipboard.writeText(msg); showToast('발급했습니다 · 카톡 안내문을 복사했습니다'); }
+      try { await navigator.clipboard.writeText(msg); showToast('발급했습니다 · 카톡 안내문을 복사했습니다' + smsNote); }
       catch (e) { prompt('자동 복사가 막혔습니다. 아래 내용을 직접 복사하세요.', msg); }
-    } else showToast(done.length ? `${c.dojang_name} · ${done.map(d => productOfKey(d.license_key).short).join('·')} 발급했습니다` : `${c.dojang_name} 을(를) 고객 장부에 등록했습니다`);
+    } else showToast(done.length ? `${c.dojang_name} · ${done.map(d => productOfKey(d.license_key).short).join('·')} 발급했습니다${smsNote}` : `${c.dojang_name} 을(를) 고객 장부에 등록했습니다`);
     closeIssue();
     await loadCustomers();
     if (!$('tab-clients').classList.contains('active') && !$('tab-todo').classList.contains('active')) switchTab('clients');
@@ -812,9 +1124,16 @@ async function doIssue(alsoCopy){
 const ACTIONS = {
   todoView: v => { todoView = v; renderTodo(); },
   task: (k, d) => saveAdminTask(k, d),
-  statFilter, setView, filt: f => { filt = f; renderClients(); }, prod: p => { prodF = p; renderClients(); },
+  statFilter, setView, filt: f => { filt = f; renderClients(); }, prod: p => { prodF = p; renderClients(); }, resetFilt,
   awFilt: f => { awFilt = f; renderAcademy(); }, awOpen, awDel: id => deleteAcademyProject(id),
-  openClient, openLicense, setDtab, linkOrphan, addNote, delNote, addAcademy, gotoAcademy, delClient,
+  openClient, openClientConv, openLicense, setDtab, linkOrphan, addNote, delNote, addAcademy, gotoAcademy, delClient,
+  inl: (id, m) => toggleInline(id, m),
+  inlClose: () => { nlInl = { id: null, mode: '' }; renderDrawer(true); },
+  inlConvSave: id => doInlineConvert(id),
+  inlRmSlot, inlResetSlots, inlLimit, inlIpReview,
+  inlExt: (id, add) => { const l = (LICENSES || []).find(x => String(x.id) === String(id)); if (l) inlExtendDays(id, (Number(l.trial_days) || 3) + add); },
+  inlExtSet: id => inlExtendDays(id, ($('nlExtDays') || {}).value),
+  inlConsent: id => inlToggleConsent(id),
   openConvert: id => openConvert(id),
   msg: (id, kind) => { const l = (LICENSES || []).find(x => String(x.id) === String(id)); if (l) openMsgPicker(enc(l), kind); },
   copyKey: k => copyKeyOnly(k),
@@ -826,6 +1145,10 @@ const ACTIONS = {
   pickC, unpick, toNew
 };
 document.addEventListener('click', e => {
+  const gear = $('nlSettingsMenu');
+  if (gear && gear.open && !gear.contains(e.target)) gear.open = false;
+  const qw = $('nlQuickWrap');
+  if (qw && !qw.contains(e.target)) closeQuickSearch();
   const b = e.target.closest('[data-nl-act]');
   if (b) {
     if (b.disabled) return;
@@ -842,11 +1165,55 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    const q = $('nlQuickSearch');
+    if (q && $('dashboard') && $('dashboard').classList.contains('show')) {
+      e.preventDefault(); q.focus(); q.select(); renderQuickSearch();
+    }
+    return;
+  }
   if (e.key !== 'Escape') return;
+  if ($('nlQuickDrop') && !$('nlQuickDrop').hidden) { closeQuickSearch(); return; }
   if ($('nlIssue') && $('nlIssue').classList.contains('show')) { closeIssue(); return; }
   if (document.querySelector('.modal-bg.show')) return;
   if (nlOpenId) closeDrawer();
 });
+
+/* ── 전역 빠른 검색 (어느 탭에서든 Ctrl+K / 입력 → 바로 상세 창) ── */
+let qIdx = 0, qHits = [];
+function closeQuickSearch(){
+  const d = $('nlQuickDrop'); if (d) d.hidden = true;
+  qIdx = 0; qHits = [];
+}
+function renderQuickSearch(){
+  const inp = $('nlQuickSearch'), drop = $('nlQuickDrop');
+  if (!inp || !drop) return;
+  const raw = inp.value.trim(), q = raw.toLowerCase(), qd = digits(q);
+  if (!q) { closeQuickSearch(); return; }
+  qHits = clientRows().filter(r => searchHit(q, qd, r.c, r.ls)).slice(0, 7);
+  qIdx = 0;
+  if (!qHits.length) {
+    drop.innerHTML = `<div class="nl-qempty">'${esc(raw)}' 검색 결과가 없습니다</div>`;
+    drop.hidden = false; return;
+  }
+  drop.innerHTML = qHits.map((r, i) => {
+    const c = r.c, l0 = r.orphan;
+    const s = c ? stageOf(c) : 'none', bar = STAGE[s].c;
+    const name = c ? c.dojang_name : l0.dojang_name;
+    const sub = c ? [c.owner_name ? c.owner_name + ' ' + clientHonor(c, r.ls) : '', c.phone, [c.sido, c.sigungu].filter(Boolean).join(' ')].filter(Boolean).join(' · ')
+                  : (l0.phone || '장부 미연결');
+    const tags = sortByProduct(r.ls).map(l => ptag(pkey(l))).join('');
+    return `<button type="button" class="nl-qhit${i === 0 ? ' on' : ''}" data-qidx="${i}" style="--bar:${bar}"><div class="nl-qhit-m"><b>${esc(name || '')}</b><small>${esc(sub || '정보 없음')}</small></div><span class="nl-qhit-p">${tags}</span></button>`;
+  }).join('');
+  drop.hidden = false;
+}
+function pickQuickHit(i){
+  const r = qHits[i]; if (!r) return;
+  const inp = $('nlQuickSearch'); if (inp) inp.value = '';
+  closeQuickSearch();
+  if (r.c) openClient(r.c.id, 'lic');
+  else if (r.orphan) openLicense(r.orphan.id);
+}
 
 /* ── 다른 화면이 자료를 다시 그릴 때 같이 다시 그린다 ── */
 let pending = false;
@@ -902,11 +1269,27 @@ function bind(){
   const q = $('nlQ'); if (q) q.addEventListener('input', renderClients);
   const s = $('nlSort'); if (s) s.addEventListener('change', renderClients);
   const br = $('nlBranch'); if (br) { fillBranchSelect(br, '*', true); br.addEventListener('change', renderClients); }
+  const qs = $('nlQuickSearch'), qd = $('nlQuickDrop');
+  if (qs && qd) {
+    qs.addEventListener('input', renderQuickSearch);
+    qs.addEventListener('focus', () => { if (qs.value.trim()) renderQuickSearch(); });
+    qs.addEventListener('keydown', e => {
+      if (!qHits.length) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); qIdx = (qIdx + 1) % qHits.length; qd.querySelectorAll('.nl-qhit').forEach((el, i) => el.classList.toggle('on', i === qIdx)); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); qIdx = (qIdx - 1 + qHits.length) % qHits.length; qd.querySelectorAll('.nl-qhit').forEach((el, i) => el.classList.toggle('on', i === qIdx)); }
+      else if (e.key === 'Enter') { e.preventDefault(); pickQuickHit(qIdx); }
+    });
+    qd.addEventListener('click', e => {
+      const h = e.target.closest('[data-qidx]');
+      if (h) pickQuickHit(Number(h.dataset.qidx));
+    });
+  }
   document.querySelectorAll('#nlViewSeg button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
   document.querySelectorAll('#nlIMode button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
   $('nlIq').addEventListener('input', renderHits);
   $('nlIProd').addEventListener('change', renderPay);
   $('nlIType').addEventListener('change', renderPay);
+  $('nlNPhone').addEventListener('input', () => renderIssueSms());
   $('nlIPayRows').addEventListener('input', calcNet);
   $('nlIssue').addEventListener('click', e => { if (e.target === $('nlIssue')) closeIssue(); });
   $('nlShade').addEventListener('click', closeDrawer);
