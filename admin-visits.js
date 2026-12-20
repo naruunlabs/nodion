@@ -185,41 +185,75 @@ function renderSourceHours(since) {
 }
 
 /* 2026-12-10 · 어디서 와서 체험까지 (site_visit_page_source · supabase/36 · 12-10 부터 쌓임)
-   줄 = 그날 처음 들어온 경로, 칸 = 그 경로로 들어온 사람 중 각 페이지를 본 사람 수.
-   '사이트 방문'은 같은 날짜 범위의 site_visit_source 라서 칸끼리 비교할 수 있다.
-   기간이 12-10 이전으로 걸치면 12-10 부터만 센다(그 전엔 짝지은 기록이 없다). */
+   2026-12-20 · 오늘 / 어제 / 기간 전체 전환 추가(기본 = 오늘) · 키 발급은 오늘 건만 진하게, 이전 건은 마지막 날짜를 작게 표시. */
 var VS_FUNNEL_START = '2026-12-10';
 var VS_FUNNEL_COLS = [['kickmaster', '킥'], ['jumpmaster', '점프'], ['poomsaemaster', '품새'], ['trial', '체험 신청'], ['trial-done', '키 발급']];
+var VS_FUN_MODE = 'today', VS_FUN_SINCE = '';
+function setFunMode(m) {
+  VS_FUN_MODE = m;
+  document.querySelectorAll('#vsFunSeg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-f') === m); });
+  renderFunnel(VS_FUN_SINCE);
+}
 function renderFunnel(since) {
   var head = document.getElementById('vsFunHead'), body = document.getElementById('vsFunBody');
   if (!head || !body) return;
+  VS_FUN_SINCE = since;
+  var today = vsDay(0), yday = vsDay(1);
   var from = since > VS_FUNNEL_START ? since : VS_FUNNEL_START;
-  var site = {}, cell = {};
-  VS_DATA.sources.forEach(function (r) { if (r.day >= from) site[r.source] = (site[r.source] || 0) + (Number(r.visitors) || 0); });
+  var pick = VS_FUN_MODE === 'today' ? function (r) { return r.day === today; }
+    : VS_FUN_MODE === 'yday' ? function (r) { return r.day === yday; }
+    : function (r) { return r.day >= from; };
+  var site = {}, cell = {}, lastDone = {}, todayDone = {};
+  VS_DATA.sources.forEach(function (r) { if (pick(r)) site[r.source] = (site[r.source] || 0) + (Number(r.visitors) || 0); });
   (VS_DATA.pageSources || []).forEach(function (r) {
-    if (r.day < from) return;
+    if (!pick(r)) return;
+    var n = Number(r.visitors) || 0;
     var k = r.source + '|' + r.page;
-    cell[k] = (cell[k] || 0) + (Number(r.visitors) || 0);
+    cell[k] = (cell[k] || 0) + n;
+    if (r.page === 'trial-done' && n > 0) {
+      if (!lastDone[r.source] || r.day > lastDone[r.source]) lastDone[r.source] = r.day;
+      if (r.day === today) todayDone[r.source] = (todayDone[r.source] || 0) + n;
+    }
     if (!(r.source in site)) site[r.source] = 0;
   });
-  var keys = Object.keys(site).sort(function (a, b) { return (cell[b + '|trial-done'] || 0) - (cell[a + '|trial-done'] || 0) || site[b] - site[a]; });
+  var keys = Object.keys(site).sort(function (a, b) {
+    return (todayDone[b] || 0) - (todayDone[a] || 0)
+      || (cell[b + '|trial-done'] || 0) - (cell[a + '|trial-done'] || 0)
+      || site[b] - site[a];
+  });
   var rate = function (done, all) { return all ? (100 * done / all).toFixed(done && done / all < 0.1 ? 1 : 0) + '%' : '-'; };
   head.innerHTML = '<tr><th>처음 들어온 경로</th><th class="vs-n">사이트 방문</th>' +
     VS_FUNNEL_COLS.map(function (c) { return '<th class="vs-n">' + vsEsc(c[1]) + '</th>'; }).join('') + '<th class="vs-n">방문→발급</th></tr>';
-  if (!keys.length) { body.innerHTML = '<tr><td colspan="' + (VS_FUNNEL_COLS.length + 3) + '" class="vs-empty">아직 기록이 없습니다 · 2026-12-10 부터 쌓입니다</td></tr>'; return; }
-  var tot = { site: 0 };
-  var row = function (name, siteN, get, cls) {
+  var note = document.getElementById('vsFunFrom');
+  if (note) note.textContent = VS_FUN_MODE === 'today' ? '오늘' : VS_FUN_MODE === 'yday' ? '어제' : (from.slice(5).replace('-', '/') + ' 부터');
+  if (!keys.length) {
+    var none = VS_FUN_MODE === 'today' ? '오늘은 아직 기록이 없습니다' : VS_FUN_MODE === 'yday' ? '어제는 기록이 없습니다' : '아직 기록이 없습니다 · 2026-12-10 부터 쌓입니다';
+    body.innerHTML = '<tr><td colspan="' + (VS_FUNNEL_COLS.length + 3) + '" class="vs-empty">' + none + '</td></tr>';
+    return;
+  }
+  var tot = { site: 0 }, totTodayDone = 0, totLastDone = '';
+  var row = function (name, siteN, get, cls, isTodayDone, lastDt) {
     return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="vs-name"><b>' + vsEsc(name) + '</b></td>' +
       '<td class="vs-n vs-strong" data-label="사이트 방문">' + vsNum(siteN) + '</td>' +
-      VS_FUNNEL_COLS.map(function (c) { var n = get(c[0]); return '<td class="vs-n' + (c[0] === 'trial-done' && n ? ' vs-strong' : '') + '" data-label="' + vsEsc(c[1]) + '">' + (n ? vsNum(n) : '·') + '</td>'; }).join('') +
+      VS_FUNNEL_COLS.map(function (c) {
+        var n = get(c[0]);
+        if (c[0] === 'trial-done' && n) {
+          var bold = isTodayDone ? ' vs-strong' : '';
+          var dt = VS_FUN_MODE === 'all' && lastDt
+            ? '<span class="vs-dt' + (lastDt === today ? ' is-today' : '') + '">' + (lastDt === today ? '오늘' : lastDt.slice(5).replace('-', '/')) + '</span>'
+            : '';
+          return '<td class="vs-n' + bold + '" data-label="' + vsEsc(c[1]) + '">' + vsNum(n) + dt + '</td>';
+        }
+        return '<td class="vs-n" data-label="' + vsEsc(c[1]) + '">' + (n ? vsNum(n) : '·') + '</td>';
+      }).join('') +
       '<td class="vs-n" data-label="방문→발급">' + rate(get('trial-done'), siteN) + '</td></tr>';
   };
   var html = keys.map(function (k) {
     tot.site += site[k];
+    if (todayDone[k]) totTodayDone += todayDone[k];
+    if (lastDone[k] && (!totLastDone || lastDone[k] > totLastDone)) totLastDone = lastDone[k];
     VS_FUNNEL_COLS.forEach(function (c) { tot[c[0]] = (tot[c[0]] || 0) + (cell[k + '|' + c[0]] || 0); });
-    return row(VS_SOURCES[k] || k, site[k], function (p) { return cell[k + '|' + p] || 0; });
+    return row(VS_SOURCES[k] || k, site[k], function (p) { return cell[k + '|' + p] || 0; }, '', !!todayDone[k], lastDone[k] || '');
   }).join('');
-  body.innerHTML = html + row('합계', tot.site, function (p) { return tot[p] || 0; }, 'vs-total');
-  var note = document.getElementById('vsFunFrom');
-  if (note) note.textContent = from.slice(5).replace('-', '/') + ' 부터';
+  body.innerHTML = html + row('합계', tot.site, function (p) { return tot[p] || 0; }, 'vs-total', totTodayDone > 0, totLastDone);
 }
