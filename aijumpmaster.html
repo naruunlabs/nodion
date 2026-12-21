@@ -1240,7 +1240,7 @@ body.jmp-group-list #optGroup,body.jmp-group-list #optBeat,body.jmp-group-list #
 
 <script type="module">
 
-const APP_VERSION = '4.1.3';   
+const APP_VERSION = '4.1.4';   
 try{ window.__NL_VER = APP_VERSION; }catch(e){}   
 
 const MP_VERSION  = '1.0.1';
@@ -2696,21 +2696,21 @@ function hfJump(p,J){
 
 function hsReset(){ hsT0=0; hsLastUp=0; hsShow(0); }
 
-const AUTO_PEOPLE={ UP_MS:800, DOWN_MS:1500, REL:.6, MIN_TORSO:.06, EDGE:.04 };
-let autoCand=0, autoT0=0;
+var AUTO_PEOPLE={ UP_MS:800, DOWN_MS:1500, REL:.6, MIN_TORSO:.06, EDGE:.04 };
 function autoPeopleCount(lms){
-  const C=AUTO_PEOPLE, a=[];
+  var C=AUTO_PEOPLE, a=[];
   function vis(p){ return p && (p.visibility==null || p.visibility>=.4); }
   (lms||[]).forEach(function(lm){
     if(!lm || !vis(lm[11]) || !vis(lm[12]) || !vis(lm[23]) || !vis(lm[24])) return;
-    const x=(lm[23].x+lm[24].x)/2, t=Math.abs((lm[23].y+lm[24].y)/2-(lm[11].y+lm[12].y)/2);
+    var x=(lm[23].x+lm[24].x)/2, t=Math.abs((lm[23].y+lm[24].y)/2-(lm[11].y+lm[12].y)/2);
     if(t<C.MIN_TORSO || x<C.EDGE || x>1-C.EDGE) return;
     if(a.some(function(o){ return Math.abs(o.x-x)<.05; })) return;   
     a.push({x:x,t:t});
   });
-  const big=a.reduce(function(m,o){ return Math.max(m,o.t); },0);
+  var big=a.reduce(function(m,o){ return Math.max(m,o.t); },0);
   return Math.min(2,a.filter(function(o){ return o.t>=big*C.REL; }).length);
 }
+let autoCand=0, autoT0=0;
 
 function autoPeopleStable(lms,now){
   const n=autoPeopleCount(lms);
