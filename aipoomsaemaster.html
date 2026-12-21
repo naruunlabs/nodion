@@ -593,7 +593,7 @@ body.group-running #groupLesson{display:block}
 <script id="psm-core">
 
 var PSM = (function(){
-  var VERSION = '2.1.1';   
+  var VERSION = '2.1.2';   
 
   var DEFAULT_CFG = {
     SMOOTH: 0.5,        
@@ -2945,21 +2945,21 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     return !$('btnStart').disabled;
   }
 
-  var AUTO_PEOPLE={ UP_MS:800, DOWN_MS:1500, REL:.6, MIN_TORSO:.06, EDGE:.04 };
+var AUTO_PEOPLE={ UP_MS:800, DOWN_MS:1500, REL:.6, MIN_TORSO:.06, EDGE:.04 };
+function autoPeopleCount(lms){
+  var C=AUTO_PEOPLE, a=[];
+  function vis(p){ return p && (p.visibility==null || p.visibility>=.4); }
+  (lms||[]).forEach(function(lm){
+    if(!lm || !vis(lm[11]) || !vis(lm[12]) || !vis(lm[23]) || !vis(lm[24])) return;
+    var x=(lm[23].x+lm[24].x)/2, t=Math.abs((lm[23].y+lm[24].y)/2-(lm[11].y+lm[12].y)/2);
+    if(t<C.MIN_TORSO || x<C.EDGE || x>1-C.EDGE) return;
+    if(a.some(function(o){ return Math.abs(o.x-x)<.05; })) return;   
+    a.push({x:x,t:t});
+  });
+  var big=a.reduce(function(m,o){ return Math.max(m,o.t); },0);
+  return Math.min(2,a.filter(function(o){ return o.t>=big*C.REL; }).length);
+}
   var autoCand=0, autoT0=0;
-  function autoPeopleCount(lms){
-    var C=AUTO_PEOPLE, a=[];
-    function vis(p){ return p && (p.visibility==null || p.visibility>=.4); }
-    (lms||[]).forEach(function(lm){
-      if(!lm || !vis(lm[11]) || !vis(lm[12]) || !vis(lm[23]) || !vis(lm[24])) return;
-      var x=(lm[23].x+lm[24].x)/2, t=Math.abs((lm[23].y+lm[24].y)/2-(lm[11].y+lm[12].y)/2);
-      if(t<C.MIN_TORSO || x<C.EDGE || x>1-C.EDGE) return;
-      if(a.some(function(o){ return Math.abs(o.x-x)<.05; })) return;   
-      a.push({x:x,t:t});
-    });
-    var big=a.reduce(function(m,o){ return Math.max(m,o.t); },0);
-    return Math.min(2,a.filter(function(o){ return o.t>=big*C.REL; }).length);
-  }
   
   function autoPeopleStable(lms,now){
     var n=autoPeopleCount(lms);
