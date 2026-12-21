@@ -17,7 +17,7 @@
 //    그러면 예전 캐시가 통째로 비워집니다.
 // =========================================================
 
-const CACHE_NAME = 'naruunlabs-2026-12-21-jump-4.1.4';
+const CACHE_NAME = 'naruunlabs-2026-12-21-kick-4.1.3';
 
 const APP_SHELL = [
   './',

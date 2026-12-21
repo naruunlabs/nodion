@@ -8347,20 +8347,21 @@ function showP2Notice(text){
   p2NoticeTimer=setTimeout(()=>el.classList.remove('show'),2200);
 }
 
-const AUTO_PEOPLE={ UP_MS:800, DOWN_MS:1500, REL:.6, MIN_TORSO:.06, EDGE:.04 };
-let apCand=0, apT0=0;
+var AUTO_PEOPLE={ UP_MS:800, DOWN_MS:1500, REL:.6, MIN_TORSO:.06, EDGE:.04 };
 function autoPeopleCount(lms){
-  const C=AUTO_PEOPLE, vis=(p)=>p && (p.visibility==null || p.visibility>=.4), a=[];
-  (lms||[]).forEach(lm=>{
+  var C=AUTO_PEOPLE, a=[];
+  function vis(p){ return p && (p.visibility==null || p.visibility>=.4); }
+  (lms||[]).forEach(function(lm){
     if(!lm || !vis(lm[11]) || !vis(lm[12]) || !vis(lm[23]) || !vis(lm[24])) return;
-    const x=(lm[23].x+lm[24].x)/2, t=Math.abs((lm[23].y+lm[24].y)/2-(lm[11].y+lm[12].y)/2);
+    var x=(lm[23].x+lm[24].x)/2, t=Math.abs((lm[23].y+lm[24].y)/2-(lm[11].y+lm[12].y)/2);
     if(t<C.MIN_TORSO || x<C.EDGE || x>1-C.EDGE) return;
-    if(a.some(o=>Math.abs(o.x-x)<.05)) return;   
-    a.push({x,t});
+    if(a.some(function(o){ return Math.abs(o.x-x)<.05; })) return;   
+    a.push({x:x,t:t});
   });
-  const big=a.reduce((m,o)=>Math.max(m,o.t),0);
-  return Math.min(2,a.filter(o=>o.t>=big*C.REL).length);
+  var big=a.reduce(function(m,o){ return Math.max(m,o.t); },0);
+  return Math.min(2,a.filter(function(o){ return o.t>=big*C.REL; }).length);
 }
+let apCand=0, apT0=0;
 function playPoses(){ return twoPlayerMode && !crop2pEnabled ? 2 : 1; }
 async function setMainPoses(n){
   posesWant=n;
@@ -10645,7 +10646,7 @@ const _AKM_CACHE_DAYS  = 7;
 const _AKM_TRIAL_CACHE_DAYS = 1;   
 const _AKM_FETCH_TIMEOUT_MS = 8 * 1000;   
 
-const _AKM_VERSION     = '4.1.2';   
+const _AKM_VERSION     = '4.1.3';   
 try{ window.__NL_VER = _AKM_VERSION; }catch(e){}   
 
 let _akmFailCount = 0;
