@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0A1628">
-<title>AI 품새마스터 · 나른랩스</title>
+<title>나른스포츠 품새 · 나른랩스</title>
 <link rel="canonical" href="https://naruunlabs.kr/aipoomsaemaster">
 
 <link rel="manifest" href="manifest-poomsaemaster.json">
@@ -390,8 +390,8 @@ body.group-running #groupLesson{display:block}
 
 <div id="gate">
   <div class="gate-box">
-    <img class="gate-logo" src="poomsae1w.svg" alt="AI POOMSAE MASTER">
-    <p class="gate-sub">품새마스터 라이선스 키를 입력해 주세요.</p>
+    <img class="gate-logo" src="naruunsports-poomsae-stack-w.svg" alt="나른스포츠 품새">
+    <p class="gate-sub">나른스포츠 품새 라이선스 키를 입력해 주세요.</p>
     <input id="gateKey" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NSP-0000-XXXX-0000" aria-label="라이선스 키">
     <button class="gate-btn" id="gateBtn" type="button">인증하기</button>
     <div class="gate-err" id="gateErr" role="alert"></div>
@@ -405,9 +405,9 @@ body.group-running #groupLesson{display:block}
 </div>
 
 <div class="title-block">
-  <div class="tb-dojang" id="tbDojang">AI POOMSAE MASTER</div>
+  <div class="tb-dojang" id="tbDojang">나른스포츠 품새</div>
   <div class="tb-auth" id="tbAuth">● 정품 인증됨</div>
-  <div class="tb-meta" id="tbVer">품새마스터</div>
+  <div class="tb-meta" id="tbVer">나른스포츠 품새</div>
   <div class="tb-meta">Powered by Google MediaPipe</div>
   <div class="tb-btns">
     <button class="tb-btn" type="button" id="btnSet">설정</button>
@@ -587,7 +587,7 @@ body.group-running #groupLesson{display:block}
 <script id="psm-core">
 
 var PSM = (function(){
-  var VERSION = '2.1.5';   
+  var VERSION = '2.1.6';   
 
   var DEFAULT_CFG = {
     SMOOTH: 0.5,        
@@ -1570,7 +1570,7 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     if(!isMaster && !TEST){ cfg=Object.assign({}, PSM.DEFAULT_CFG); ['btnKey','btnCfg'].forEach(function(id){ var b=$(id); if(b) b.hidden=true; }); }
     refreshCollection();
     $('gate').hidden=true;
-    $('tbDojang').textContent=auth.dojang||'AI POOMSAE MASTER';
+    $('tbDojang').textContent=auth.dojang||'나른스포츠 품새';
     $('tbAuth').textContent='● 정품 인증됨';
     boot();
   }
@@ -1899,7 +1899,7 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     function syncVolUi(){ $('volRange').value=String(Math.round(pref.vol*100)); $('volOut').textContent=Math.round(pref.vol*100)+'%'; }
     $('btnSet').addEventListener('click', function(){
       syncVolUi();
-      $('setInfo').innerHTML='<b>'+esc($('tbDojang').textContent)+'</b><br>'+esc($('tbAuth').textContent.replace(/^●\s*/,''))+' · 품새마스터 v'+esc(PSM.VERSION);
+      $('setInfo').innerHTML='<b>'+esc($('tbDojang').textContent)+'</b><br>'+esc($('tbAuth').textContent.replace(/^●\s*/,''))+' · 나른스포츠 품새 v'+esc(PSM.VERSION);
       $('mSet').hidden=false;
     });
     $('volRange').addEventListener('input', function(){ pref.vol=Math.max(0,Math.min(1,this.value/100)); lsSet(LS_PREF,pref); applyVol(); syncVolUi(); });
