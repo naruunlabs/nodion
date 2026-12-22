@@ -13,7 +13,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 
 export function authInfo() {
   const a = lsGet(LS_AUTH, null);
-  return !LOCAL && a && a.tok && /^NPL-/.test(a.key || '') ? { key: a.key, device: deviceId() } : null;
+  return !LOCAL && a && a.tok && /^(NPL|NPF)-/.test(a.key || '') ? { key: a.key, device: deviceId() } : null;
 }
 
 function b64u(s) {
@@ -30,7 +30,7 @@ async function checkTok(key, tok) {
     const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, b64u(parts[1]), new TextEncoder().encode(parts[0]));
     if (!ok) return null;
     const c = JSON.parse(new TextDecoder().decode(b64u(parts[0])));
-    if (c.k !== key || !/^NPL-/.test(c.k)) return null;
+    if (c.k !== key || !/^(NPL|NPF)-/.test(c.k)) return null;
     if (!c.sxp || Date.now() > c.sxp) return null;
     if (c.exp && Date.now() > c.exp) return null;
     return c;
@@ -63,7 +63,7 @@ export function startLicense(o) {
   }
   async function login() {
     const key = o.gate.input.value.trim().toUpperCase(), btn = o.gate.button, err = o.gate.err;
-    if (!/^NPL-/.test(key)) { err.textContent = '나른플레이 라이선스 키(NPL-)를 입력해 주세요.'; return; }
+    if (!/^(NPL|NPF)-/.test(key)) { err.textContent = '나른플레이 라이선스 키(NPF- 또는 NPL-)를 입력해 주세요.'; return; }
     btn.disabled = true; btn.textContent = '인증 중…'; err.textContent = '';
     try {
       const res = await verifyOnline(key);
@@ -106,7 +106,7 @@ export function startLicense(o) {
   (async () => {
     if (LOCAL) { o.onGrant({ store: null, lic: 'beta', local: true }); return; }
     const a = lsGet(LS_AUTH, null);
-    if (!a || !/^NPL-/.test(a.key || '')) { showGate(''); return; }
+    if (!a || !/^(NPL|NPF)-/.test(a.key || '')) { showGate(''); return; }
     const c = await checkTok(a.key, a.tok);
     if (!c) { recheck(true); return; }
     claims = c; o.onGrant(info(c)); recheck(true);

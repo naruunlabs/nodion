@@ -1313,17 +1313,17 @@ const POOMSAE_LOGIN_URL = 'https://naruunlabs.kr/poomsaemaster';
 const PLAY_LOGIN_URL = 'https://naruunlabs.kr/play';
 
 const PRODUCTS = {
-  kick:   { key:'kick',   prefix:'AKM-', gen:'AKM', name:'AI KICK MASTER',
+  kick:   { key:'kick',   prefix:'NSK-', prefixes:['NSK-','AKM-'], gen:'NSK', name:'AI KICK MASTER',
             short:'킥마스터',        price:369000, url:KICK_LOGIN_URL },
-  jump:   { key:'jump',   prefix:'JMP-', gen:'JMP', name:'AI JUMP MASTER',
+  jump:   { key:'jump',   prefix:'NSJ-', prefixes:['NSJ-','JMP-'], gen:'NSJ', name:'AI JUMP MASTER',
             short:'점프마스터',      price:299000, url:JUMP_LOGIN_URL },
-  poomsae:{ key:'poomsae', prefix:'PMS-', gen:'PMS', name:'AI POOMSAE MASTER',
+  poomsae:{ key:'poomsae', prefix:'NSP-', prefixes:['NSP-','PMS-'], gen:'NSP', name:'AI POOMSAE MASTER',
             short:'품새마스터', price:299000, url:POOMSAE_LOGIN_URL },  
 
-  play:   { key:'play', prefix:'NPL-', gen:'NPL', name:'NARUUN PLAY',
+  play:   { key:'play', prefix:'NPF-', prefixes:['NPF-','NPL-'], gen:'NPF', name:'NARUUN PLAY',
             short:'나른플레이', price:null, url:PLAY_LOGIN_URL, honor:'담당자님' },
 
-  ended:  { key:'ended', prefix:null, gen:null, name:'종료된 제품', short:'종료된 제품', price:null, url:'' }
+  ended:  { key:'ended', prefix:null, prefixes:[], gen:null, name:'종료된 제품', short:'종료된 제품', price:null, url:'' }
 };
 
 const PRODUCT_ORDER = ['kick','jump','poomsae','play'];
@@ -1331,7 +1331,10 @@ const PRODUCT_ORDER = ['kick','jump','poomsae','play'];
 function productOfKey(licenseKey){
   const k = String(licenseKey||'');
   if (!k) return PRODUCTS.kick;
-  for (const id of Object.keys(PRODUCTS)) if (PRODUCTS[id].prefix && k.startsWith(PRODUCTS[id].prefix)) return PRODUCTS[id];
+  for (const id of Object.keys(PRODUCTS)) {
+    const ps = PRODUCTS[id].prefixes || (PRODUCTS[id].prefix ? [PRODUCTS[id].prefix] : []);
+    if (ps.some(p => k.startsWith(p))) return PRODUCTS[id];
+  }
   return PRODUCTS.ended;
 }
 function curProduct(){ return PRODUCTS[currentLicenseProduct] || PRODUCTS.kick; }
@@ -1367,7 +1370,7 @@ function todayStr() {
 function generateKey(prefix) {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const seg = () => Array.from({length:4}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
-  return `${prefix||'AKM'}-${seg()}-${seg()}-${seg()}`;
+  return `${prefix||'NSK'}-${seg()}-${seg()}-${seg()}`;
 }
 function daysUntil(dateStr) {
   if (!dateStr) return null;
@@ -1593,7 +1596,7 @@ async function repairLifetimeExpiry() {
 }
 
 function currentProductPrefix(){ return curProduct().prefix; }
-function licensesForCurrentProduct(){ return LICENSES.filter(d => (d.license_key||'').startsWith(currentProductPrefix())); }
+function licensesForCurrentProduct(){ return LICENSES.filter(d => productOfKey(d.license_key).key === currentLicenseProduct); }
 
 function switchLicenseSubtab(p){
   currentLicenseProduct = PRODUCTS[p] ? p : 'kick';
@@ -2634,7 +2637,8 @@ async function removeDeviceSlot(idx) {
 
 const PLAY_AUTO_FROM=Date.parse('2026-12-19T00:00:00+09:00');
 function playCollect(d){
-  if(!String(d.license_key||'').startsWith('NPL-')) return '';
+  const k = String(d.license_key||'');
+  if(!k.startsWith('NPL-') && !k.startsWith('NPF-')) return '';
   if(String(d.data_consent_device||'').startsWith('admin:중지') && !d.data_consent) return 'off';
   return Date.now()>=PLAY_AUTO_FROM?'auto':'soon';
 }
@@ -2810,8 +2814,8 @@ async function syncLedgerFromLicense(p, lic) {
 function regenerateKey(){
   const cur = document.getElementById('mKey').value || '';
 
-  const known = PRODUCT_ORDER.find(id => cur.startsWith(PRODUCTS[id].prefix));
-  const prefix = known ? PRODUCTS[known].gen : curProduct().gen;
+  const known = cur ? productOfKey(cur) : null;
+  const prefix = (known && known.gen) ? known.gen : curProduct().gen;
   document.getElementById('mKey').value = generateKey(prefix);
 }
 

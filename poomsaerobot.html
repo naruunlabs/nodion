@@ -511,7 +511,7 @@ html.embed #call{top:240px;bottom:auto;right:28px;font-size:clamp(28px,4vw,60px)
 <div id="gate" hidden><div class="gb">
   <img class="gate-logo" src="poomsae1w.svg" alt="AI POOMSAE MASTER">
   <p class="gs">품새마스터 라이선스 키를 입력해 주세요.</p>
-  <input id="gateKey" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PMS-0000-XXXX-0000" aria-label="라이선스 키">
+  <input id="gateKey" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NSP-0000-XXXX-0000" aria-label="라이선스 키">
   <button id="gateBtn" type="button">인증하기</button>
   <div class="ge" id="gateErr" role="alert"></div>
 </div></div>
@@ -542,7 +542,7 @@ html.embed #call{top:240px;bottom:auto;right:28px;font-size:clamp(28px,4vw,60px)
   function lock(msg){ $('gate').hidden=false; $('gateErr').textContent=msg||''; }
   function login(){
     var key=$('gateKey').value.trim().toUpperCase(), btn=$('gateBtn');
-    if(!/^PMS-/.test(key)){ $('gateErr').textContent='품새 라이선스 키(PMS-)를 입력해 주세요.'; return; }
+    if(!/^(PMS|NSP)-/.test(key)){ $('gateErr').textContent='품새 라이선스 키(NSP- 또는 PMS-)를 입력해 주세요.'; return; }
     btn.disabled=true; btn.textContent='인증 중…'; $('gateErr').textContent='';
     var ac=new AbortController(), tm=setTimeout(function(){ ac.abort(); },9000);
     fetch(VERIFY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({license_key:key,device_id:deviceId()}),signal:ac.signal})
@@ -560,7 +560,7 @@ html.embed #call{top:240px;bottom:auto;right:28px;font-size:clamp(28px,4vw,60px)
   $('gateKey').addEventListener('keydown',function(e){ if(e.key==='Enter') login(); });
   if(LOCAL && /[?&]fake=1/.test(location.search)){ grant(); return; }
   var a=lsGet(LS_AUTH,null);
-  if(!a || !/^PMS-/.test(a.key||'') || !a.tok || Date.now()-a.at>7*86400000){ lock(''); return; }
+  if(!a || !/^(PMS|NSP)-/.test(a.key||'') || !a.tok || Date.now()-a.at>7*86400000){ lock(''); return; }
   checkTok(a.key,a.tok).then(function(c){ if(c) grant(); else lock('다시 인증해 주세요.'); });
 })();
 </script>
