@@ -160,6 +160,8 @@
 #routineModal .rm-body{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}   
 @media (max-width:980px){#routineModal .rm-mine{flex-direction:column;align-items:stretch;gap:6px}#routineModal .rm-mine-label{flex-direction:row;gap:8px;align-items:baseline}#rmOrder .rm-beats button{padding:4px 6px}#rmOrder .rm-beats .rm-fast{margin-left:3px}#rmOrder .rm-row{gap:6px}}
 @media (max-width:760px){#routineModal .rm-body{grid-template-columns:1fr}#routineModal .rm-actions{flex-wrap:wrap}}
+
+@media (max-height:430px){#resultBody .coach .cbars{display:none}}
 </style>
 <script>
 
@@ -1245,7 +1247,7 @@ body.jmp-group-list #optGroup,body.jmp-group-list #optBeat,body.jmp-group-list #
 
 <script type="module">
 
-const APP_VERSION = '4.1.6';   
+const APP_VERSION = '4.1.7';   
 try{ window.__NL_VER = APP_VERSION; }catch(e){}   
 
 const MP_VERSION  = '1.0.1';
@@ -2715,6 +2717,32 @@ function autoPeopleCount(lms){
   var big=a.reduce(function(m,o){ return Math.max(m,o.t); },0);
   return Math.min(2,a.filter(function(o){ return o.t>=big*C.REL; }).length);
 }
+
+var AWAY_STOP={ STOP_MS:6000, WARN_MS:3000, GAP_MS:500 };
+var awaySt={ seen:false, ms:0, last:0, el:null, txt:'' };
+function awayShow(t){
+  if(t===awaySt.txt) return;
+  awaySt.txt=t;
+  if(!awaySt.el){
+    if(!t) return;
+    awaySt.el=document.createElement('div'); awaySt.el.id='awayStop'; awaySt.el.setAttribute('role','status');
+    awaySt.el.style.cssText='position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:9000;max-width:92vw;padding:14px 26px;border-radius:16px;background:rgba(4,12,24,.88);border:1px solid rgba(255,209,102,.6);color:#fff;font-size:clamp(20px,3vw,34px);font-weight:900;text-align:center;word-break:keep-all;pointer-events:none';
+    document.body.appendChild(awaySt.el);
+  }
+  awaySt.el.textContent=t; awaySt.el.hidden=!t;
+}
+function awayReset(){ awaySt.seen=false; awaySt.ms=0; awaySt.last=0; awayShow(''); }
+function awayTick(playing,here,now){
+  if(!playing){ awayReset(); return false; }
+  var dt=awaySt.last ? Math.max(0,Math.min(AWAY_STOP.GAP_MS,now-awaySt.last)) : 0;
+  awaySt.last=now;
+  if(here){ awaySt.seen=true; awaySt.ms=0; awayShow(''); return false; }
+  if(!awaySt.seen) return false;
+  awaySt.ms+=dt;
+  if(awaySt.ms>=AWAY_STOP.STOP_MS){ awayReset(); return true; }
+  awayShow(awaySt.ms>=AWAY_STOP.WARN_MS ? '선수가 안 보여요 · '+Math.ceil((AWAY_STOP.STOP_MS-awaySt.ms)/1000)+'초 뒤 멈춰요' : '');
+  return false;
+}
 let autoCand=0, autoT0=0;
 
 function autoPeopleStable(lms,now){
@@ -2994,6 +3022,8 @@ function handlePose(lms,t){
     }
   }
   players.forEach((p,i)=>updatePlayer(p,slots[i],t));
+
+  if(awayTick(running && lastRoundMode!=='group' && !(lastRoundMode==='relay'&&relay.changing), players.some(p=>p.seen), performance.now())) quit();
 }
 function updatePlayer(p,f,t){
   if(f){
@@ -3001,6 +3031,9 @@ function updatePlayer(p,f,t){
 
     if(jmpCanRecord()){
       p.poseHist.push({t, pose:labPoseMetrics(f.lm)});
+      while(p.poseHist.length && t-p.poseHist[0].t>4000) p.poseHist.shift();
+    }else if(running && coachOn()){   
+      p.poseHist.push({t, pose:{elbow_angle_deg:coachElbow(f.lm)}});
       while(p.poseHist.length && t-p.poseHist[0].t>4000) p.poseHist.shift();
     }else if(p.poseHist.length) p.poseHist.length=0;
     p.trackX=p.trackX==null?f.sx:p.trackX*.72+f.sx*.28;
@@ -3097,7 +3130,17 @@ const COACH={
 };
 const COACH_HINT={'낮게 뛰기':'줄이 지나갈 만큼만 낮게!','팔꿈치':'팔꿈치 붙이고 손목으로 돌려요!',
   '리듬':'하나, 하나, 일정한 박자로!','속도 유지':'끝까지 같은 속도로!','안 걸림':'걸려도 바로 다시 리듬!'};
-function coachOn(){ return jmpIsLab() && mode==='solo' && soloJumpType==='together' && !stepRound; }
+
+function coachOn(){ return mode==='solo' && soloJumpType==='together' && !stepRound; }
+
+function coachElbow(lm){
+  const ok=i=>(lm[i]?.visibility??0)>.30;
+  if(![11,12,13,14,15,16,23,24].every(ok)) return null;
+  const ang=(a,b,c)=>{ const ux=a.x-b.x,uy=a.y-b.y,vx=c.x-b.x,vy=c.y-b.y,d=Math.hypot(ux,uy)*Math.hypot(vx,vy);
+    return d>1e-6?Math.acos(clamp((ux*vx+uy*vy)/d,-1,1))*180/Math.PI:null; };
+  const l=ang(lm[11],lm[13],lm[15]), r=ang(lm[12],lm[14],lm[16]);
+  return l==null||r==null?null:(l+r)/2;
+}
 function coachReset(p){ if(p) p.coach={h:[],e:[],t:[],drawn:0,tip:null}; }
 function coachMed(a){ const s=a.filter(v=>v!=null&&isFinite(v)).sort((x,y)=>x-y); return s.length?s[s.length>>1]:null; }
 function coachLin(v,good,bad){ return v==null?null:clamp((bad-v)/(bad-good),0,1); }
@@ -3130,7 +3173,7 @@ function coachAxes(p,last){
 }
 
 function coachRadar(p){
-  if(!coachOn() || !window.HoloFX || !HoloFX.enabled || !HoloFX.playing) return false;
+  if(!jmpIsLab() || !coachOn() || !window.HoloFX || !HoloFX.enabled || !HoloFX.playing) return false;
   const C=p.coach, now=performance.now(); if(!C) return false;
   const ax=coachAxes(p,false); if(!ax) return true;   
   if(now-C.drawn<COACH.RADAR_MS) return true;
