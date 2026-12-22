@@ -10646,7 +10646,7 @@ const _AKM_CACHE_DAYS  = 7;
 const _AKM_TRIAL_CACHE_DAYS = 1;   
 const _AKM_FETCH_TIMEOUT_MS = 8 * 1000;   
 
-const _AKM_VERSION     = '4.1.4';   
+const _AKM_VERSION     = '4.1.5';   
 try{ window.__NL_VER = _AKM_VERSION; }catch(e){}   
 
 let _akmFailCount = 0;
@@ -11960,6 +11960,15 @@ html body.hud-v21.akm-ui.playing-ui #startBtn,html body.hud-v21.akm-ui.playing-u
 
 #drillResultText .dr-name{display:inline-block;word-break:keep-all;overflow-wrap:normal}
 #drillResultText .dr-done{display:inline-block;white-space:nowrap}
+
+html body.hud-v21.akm-ui #leftSettings .diff-btn,
+html body.hud-v21.akm-ui #leftSettings.ls-side .diff-btn{height:36px !important;min-height:36px !important}
+html body.hud-v21.akm-ui #leftSettings #drillPickPanel .dpp-row,
+html body.hud-v21.akm-ui #leftSettings.ls-side #drillPickPanel .dpp-row{box-sizing:border-box;height:36px;min-height:36px}
+html body.hud-v21.akm-ui #leftSettings #drillPickPanel #drillPickBtn,
+html body.hud-v21.akm-ui #leftSettings.ls-side #drillPickPanel #drillPickBtn{height:33px;min-height:33px}
+html body.hud-v21.akm-ui #leftSettings.ls-side{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+html body.hud-v21.akm-ui #leftSettings > *{flex-shrink:0}
 </style>
 <script id="akm-left-settings">
 
@@ -11980,7 +11989,7 @@ html body.hud-v21.akm-ui.playing-ui #startBtn,html body.hud-v21.akm-ui.playing-u
     var mr=rows[0].getBoundingClientRect(), r=rows[4].getBoundingClientRect();
     if(!r.height || !shown(box)) return;
     var p=box.offsetParent?box.offsetParent.getBoundingClientRect():{top:0,left:0};
-    box.classList.remove('ls-side');
+    box.classList.remove('ls-side'); box.style.maxHeight='';
     box.style.top=(r.bottom-p.top+24)+'px';
     box.style.left=(r.left-p.left)+'px';
     var area=['drillCountArea','gameArea'].map(function(id){return document.getElementById(id);}).filter(shown)[0];
@@ -11997,6 +12006,7 @@ html body.hud-v21.akm-ui.playing-ui #startBtn,html body.hud-v21.akm-ui.playing-u
       box.classList.add('ls-side');
       box.style.top=(sideTop-p.top)+'px';
       box.style.left=(sideLeft-p.left)+'px';
+      box.style.maxHeight=Math.max(72,Math.floor(area.getBoundingClientRect().top-8-sideTop))+'px';
     }
   }
   addEventListener('resize',function(){ place(); setTimeout(place,350); });   
@@ -12499,6 +12509,48 @@ html body.hud-v21.akm-ui.playing-ui #startBtn,html body.hud-v21.akm-ui.playing-u
   };
 })();
 
+</script>
+<script>
+
+(function(){
+  var css=document.createElement('style');
+  css.textContent='.nl-more-on{-webkit-mask-image:linear-gradient(#000 calc(100% - 52px),transparent calc(100% - 18px));mask-image:linear-gradient(#000 calc(100% - 52px),transparent calc(100% - 18px))}'
+    +'button.nl-more{position:fixed;display:flex;align-items:center;justify-content:center;width:64px;height:30px;margin:0;padding:0;border:0;background:none;color:#fff;cursor:pointer;filter:drop-shadow(0 1px 3px rgba(0,0,0,.95))}'
+    +'button.nl-more[hidden]{display:none}'
+    +'button.nl-more svg{display:block;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}';
+  document.head.appendChild(css);
+  function watch(box){
+    var b=document.createElement('button'), asked=0;
+    b.type='button'; b.className='nl-more'; b.hidden=true; b.setAttribute('aria-label','아래에 버튼이 더 있습니다');
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    box.parentNode.insertBefore(b,box.nextSibling);
+    function paint(){
+      asked=0;
+      var cs=getComputedStyle(box), shown=box.getClientRects().length>0 && cs.visibility!=='hidden';
+      var more=shown && /auto|scroll/.test(cs.overflowY) && box.scrollHeight-box.clientHeight-box.scrollTop>8;
+      if(box.classList.contains('nl-more-on')!==more) box.classList.toggle('nl-more-on',more);
+      if(b.hidden===more) b.hidden=!more;
+      if(!more) return;
+      if(cs.zIndex!=='auto') b.style.zIndex=cs.zIndex;
+      
+      var r=box.getBoundingClientRect(), q=b.getBoundingClientRect();
+      var dx=r.left+(r.width-q.width)/2-q.left, dy=r.bottom-q.height-q.top;
+      if(Math.abs(dx)>.5||Math.abs(dy)>.5){
+        b.style.left=((parseFloat(b.style.left)||0)+dx)+'px'; b.style.top=((parseFloat(b.style.top)||0)+dy)+'px';
+      }
+    }
+    function ask(){ if(!asked) asked=requestAnimationFrame(paint); }
+    b.style.left=b.style.top='0px';
+    b.addEventListener('click',function(){ box.scrollBy({top:Math.max(80,box.clientHeight-70),behavior:'smooth'}); });
+    box.addEventListener('scroll',ask,{passive:true});
+    addEventListener('resize',ask);
+    if(window.MutationObserver) new MutationObserver(ask).observe(box,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style']});
+    if(window.ResizeObserver){ var ro=new ResizeObserver(ask); ro.observe(box); Array.prototype.forEach.call(box.children,function(c){ ro.observe(c); }); }
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(ask);
+    ask();
+  }
+  ['#lobby','#lobby .lb-opts','#leftSettings'].forEach(function(q){ var e=document.querySelector(q); if(e) watch(e); });
+})();
 </script>
 <script id="nl-lab-sync">
 
