@@ -373,6 +373,13 @@ body.group-running #groupLesson{display:block}
 }
 #groupLesson #gKiaiPlay{padding:9px;color:#ffe3a0;white-space:nowrap;border:1px solid rgba(245,184,41,.3);border-radius:8px}
 @media(max-width:700px){#groupLesson{left:8px;top:calc(var(--sat) + 115px);width:190px;padding:10px;bottom:calc(var(--sab) + 170px)}#groupLesson .gl-title{font-size:18px}#groupLesson .lb-select{font-size:13px}}
+
+#lobby .choice{height:32px;padding:0 11px;display:flex;align-items:center}
+#lobby .seg button,#groupLesson .seg button{height:36px;padding:0 2px;line-height:1.12}
+#lobby .seg button small{margin-top:0;font-size:10px;letter-spacing:-.04em;white-space:nowrap}
+#lobby .lb-select,#lobby .lb-input,#lobby .pk-row,#groupLesson .lb-select{height:36px;padding-top:0;padding-bottom:0}
+#lobby .pk-row{align-items:center}
+#lobby .lb-label{margin:8px 0 3px}
 </style>
 </head>
 <body>
@@ -405,16 +412,16 @@ body.group-running #groupLesson{display:block}
     <button class="tb-btn" type="button" id="btnCfg">판정 기준값</button>
   </div>
 </div>
-<div class="mode-badge" id="modeBadge"><b class="mb-title" id="mbTitle">관장 시범</b><span class="mb-sub" id="mbSub">태극 1장 · 18동작</span></div>
+<div class="mode-badge" id="modeBadge"><b class="mb-title" id="mbTitle">1인 · 학생 시험</b><span class="mb-sub" id="mbSub">태극 1장 · 18동작</span></div>
 <div id="status">카메라 준비 중…</div>
 
 <section id="lobby" hidden aria-label="모드 선택">
   
   <div class="lb-main">
   <div class="modelist" id="segMode">
-    <button type="button" class="choice" data-m="solo">품새 모드<small>혼자 서면 1인 · 둘이 서면 2인 페어</small></button>
-    <button type="button" class="choice" data-m="game">게임 모드<small>벽 통과 · 동작 모양 구멍</small></button>
-    <button type="button" class="choice" data-m="group">단체 모드<small>로봇 구령 따라하기 · 카메라 안 씀</small></button>
+    <button type="button" class="choice" data-m="solo">품새 모드</button>
+    <button type="button" class="choice" data-m="game">게임 모드</button>
+    <button type="button" class="choice" data-m="group">단체 모드</button>
   </div>
 
   <div id="pkWrap">
@@ -426,14 +433,6 @@ body.group-running #groupLesson{display:block}
   </div>
   
   <div class="lb-opts">
-
-  <div id="optSolo">
-    <div class="lb-label">누가 하나요</div>
-    <div class="seg c2" id="segSoloWho">
-      <button type="button" data-v="student">학생<small>시험 · 점수</small></button>
-      <button type="button" data-v="master">관장 시범<small>늘 1인 · 판정음 끔</small></button>
-    </div>
-  </div>
 
   <div id="optGame" hidden>
     <div class="lb-label">게임</div>
@@ -453,7 +452,7 @@ body.group-running #groupLesson{display:block}
       <button type="button" data-v="normal">보통<small>120</small></button>
       <button type="button" data-v="fast">빠르게<small>140</small></button>
     </div>
-    <div class="lb-label">벽 접근 속도 · 음악 박자는 유지</div>
+    <div class="lb-label">벽 속도 · <span id="wallTip">4박 2.0초</span></div>
     <div class="seg c3" id="segWallApproach">
       <button type="button" data-v="slow">여유롭게<small>기본 6박</small></button>
       <button type="button" data-v="normal">보통<small>기본 4박</small></button>
@@ -464,24 +463,18 @@ body.group-running #groupLesson{display:block}
       <button type="button" data-v="on">켜기<small>박자에 맞춰 벽이 옴</small></button>
       <button type="button" data-v="off">끄기<small>박자 소리만</small></button>
     </div>
-    <div class="lb-tip" id="wallTip"></div>
   </div>
 
   <div id="optCam">
     <div class="lb-label">메모 (실명 대신 별칭)</div>
-    <input class="lb-input" id="inLabel" type="text" maxlength="40" placeholder="예: 관장 1회 · 초2 A">
+    <input class="lb-input" id="inLabel" type="text" maxlength="40" placeholder="예: 초2 A">
 
-    <div class="lb-label">동작 판정음 · 관장 시범은 항상 꺼짐</div>
+    <div class="lb-label">동작 판정음</div>
     <div class="seg c2" id="segFeedback">
       <button type="button" data-v="off">끄기</button>
-      <button type="button" data-v="on">켜기<small>학생 · 2인</small></button>
+      <button type="button" data-v="on">켜기</button>
     </div>
 
-    <div class="lb-tip">
-      <b>카메라</b> · 태블릿을 학생 <b>정면 4~5m</b>, 허리 높이에 가로로 둡니다. <b>양옆과 앞쪽 끝까지</b> 화면에 들어오는지 먼저 보세요.<br>
-      <b>한 손을 머리 위로 2초</b> 들면 시작합니다(시작! 버튼과 같음).<br>
-      차렷 → “준비” 구령에 준비 자세 → <b>“시작”</b> → 동작마다 잠깐 멈추며 평소 속도로 → <b>“바로” → “쉬어”</b>.
-    </div>
   </div>
 
   <div id="optGroup" hidden>
@@ -491,17 +484,15 @@ body.group-running #groupLesson{display:block}
       <button type="button" data-v="0.75">0.75배</button>
       <button type="button" data-v="1">1배</button>
       <button type="button" data-v="1.2">1.2배</button>
-      <button type="button" data-v="1.5">1.5배<small>숫자 대신 호루라기</small></button>
-      <button type="button" data-v="2">2배<small>숫자 대신 호루라기</small></button>
+      <button type="button" data-v="1.5">1.5배<small>호루라기</small></button>
+      <button type="button" data-v="2">2배<small>호루라기</small></button>
     </div>
     <div class="lb-label">수업 단계</div>
     <div class="seg c3" id="segGLevel"><button type="button" data-v="beginner">초급<small>회전 화살표</small></button><button type="button" data-v="intermediate">중급<small>화살표 없이</small></button><button type="button" data-v="advanced">고급<small>화살표 없이</small></button></div>
     <div class="lb-label">기합</div><select class="lb-select" id="selGKiai" aria-label="기합 선택"><option value="0">기합1</option><option value="1">기합2</option><option value="2">기합3</option><option value="3">기합4</option><option value="4">기합5</option></select>
-    <div class="lb-label">시점</div>
-    <div class="lb-tip" style="margin-top:0">자유 시점 · 화면을 끌면 돌아가고, 휠·두 손가락으로 크게·작게. 진행 중 <b>↺ 뒷모습</b>을 누르면 로봇 뒤에서 따라 보는 시점으로 바로 갑니다.</div>
     <div class="lb-label">구령 소리</div>
     <div class="seg c2" id="segGSound">
-      <button type="button" data-v="on">켜기<small>차렷·품새 이름·준비·시작…바로·쉬어</small></button>
+      <button type="button" data-v="on">켜기</button>
       <button type="button" data-v="off">끄기</button>
     </div>
     <div class="lb-label">발 위치</div>
@@ -509,7 +500,6 @@ body.group-running #groupLesson{display:block}
       <button type="button" data-v="on">발 위치 켜기</button>
       <button type="button" data-v="off">발 위치 끄기</button>
     </div>
-    <div class="lb-tip">카메라를 쓰지 않습니다. 화면을 아이들 앞에 두고 <b>시작</b>을 누르면 로봇이 구령과 함께 품새를 보여 줍니다. 뒷모습이면 아이들이 그대로 따라 하면 됩니다.</div>
   </div>
 </div>
 </section>
@@ -593,7 +583,7 @@ body.group-running #groupLesson{display:block}
 <script id="psm-core">
 
 var PSM = (function(){
-  var VERSION = '2.1.3';   
+  var VERSION = '2.1.4';   
 
   var DEFAULT_CFG = {
     SMOOTH: 0.5,        
@@ -1516,14 +1506,14 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function fmtT(ms){ var s=Math.max(0,Math.floor(ms/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
 
-  var pref=Object.assign({role:'student', soloWho:'student', wallSpeed:'normal', wallKind:'basic', wallMusic:'on', wallPlayers:'solo', cam:'user', model:'full', feedback:'off', poomsae:'tg1',
+  var pref=Object.assign({role:'student', wallSpeed:'normal', wallKind:'basic', wallMusic:'on', wallPlayers:'solo', cam:'user', model:'full', feedback:'off', poomsae:'tg1',
     gLevel:'beginner', gKiai:'0', gSpeed:'1', gView:'free', gFoot:'on', gSound:'on', gLoop:'off', gLoopA:'1', gLoopB:'3'}, lsGet(LS_PREF,{}));
   if(['beginner','intermediate','advanced'].indexOf(pref.gLevel)<0) pref.gLevel='beginner';
   if(!/^[0-4]$/.test(pref.gKiai)) pref.gKiai='0';
   pref.gView='free';   
-  
-  if(pref.role==='master'||pref.role==='student') pref.soloWho=pref.role;
-  if(pref.soloWho!=='master') pref.soloWho='student';
+
+  if(pref.role==='master') pref.role='student';
+  delete pref.soloWho;
   if(!PSM.KEYS[pref.poomsae]) pref.poomsae='tg1';
   
   function lsKey(){ return 'psm_lab_key_'+pref.poomsae; }
@@ -1705,23 +1695,16 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
   function paintMode(){
     var m=modeOf(pref.role);
     Array.prototype.forEach.call($('segMode').querySelectorAll('button'), function(b){ b.classList.toggle('on', b.dataset.m===m); });
-    Array.prototype.forEach.call($('segSoloWho').querySelectorAll('button'), function(b){ b.classList.toggle('on', b.dataset.v===pref.soloWho); });
   }
   function modeInit(){
     $('segMode').addEventListener('click', function(e){
       var b=e.target.closest('button'); if(!b) return;
-      var m=b.dataset.m; setRole(m==='solo' ? pref.soloWho : m);
-    });
-    $('segSoloWho').addEventListener('click', function(e){
-      var b=e.target.closest('button'); if(!b) return;
-      pref.soloWho=b.dataset.v; lsSet(LS_PREF,pref);
-      if(modeOf(pref.role)==='solo') setRole(pref.soloWho); else paintMode();
-      paintMode(); updateModeUi();
+      var m=b.dataset.m; setRole(m==='solo' ? 'student' : m);
     });
     paintMode();
   }
 
-  var ROLE_NAME={master:'1인 · 관장 시범', student:'1인 · 학생 시험', pair:'2인 페어', group:'단체 모드', game:'게임 · 벽 통과'};
+  var ROLE_NAME={student:'1인 · 학생 시험', pair:'2인 페어', group:'단체 모드', game:'게임 · 벽 통과'};
   
   function syncRotateHint(){ var h=$('p2RotateHint'); if(!h) return; h.hidden=!(pref.role==='pair' || (pref.role==='game' && pref.wallPlayers==='duo')); document.body.classList.toggle('p2-hint', !h.hidden); }
   function updateModeUi(){
@@ -1735,7 +1718,6 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     $('lsPoomsae').textContent=pName; $('lsMoves').textContent=moves+'동작';
     $('optCam').hidden= pref.role==='group' || pref.role==='game';   
     $('optGroup').hidden= pref.role!=='group';
-    $('optSolo').hidden= modeOf(pref.role)!=='solo';
     $('optGame').hidden= pref.role!=='game';
     var showStopTip=modeOf(pref.role)==='solo';
     $('stopTip').hidden=!showStopTip;
@@ -2540,15 +2522,10 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
       paint();
     });
   }
+  
   function wallTip(){
-    var el=$('wallTip'); if(!el) return;
-    var kindKey=WALL_KINDS[pref.wallKind]?pref.wallKind:'basic', beats=wallTravelBeats(kindKey,pref.wallApproach,1), bpm=WALL.BPM[pref.wallSpeed]||120;
-    el.innerHTML='벽 접근 <b>'+beats+'박 · '+(beats*60/bpm).toFixed(2)+'초</b> (음악 '+bpm+' BPM). 벽에 뚫린 <b>모양</b>대로 서 있으면 <b>통과</b>, 아니면 <b>쿵!</b><br>'
-      +(pref.wallKind==='stretch' ? '스트레칭 · 천천히 오고, 그 자세로 <b>1초 버티면</b> 통과 (만세 · 팔 벌리기 · 별 · 대각선 · 골대 팔 · 옆구리 · 다리 벌리고 손 허리 · 옆 런지 · 나무 자세)'
-       : pref.wallKind==='hard' ? '고난도 · 옆차기 자세 · 주춤서기(얼굴막기 · 팔 벌리기 · 만세) · 학다리 · 한 다리 별 — 다리 모양까지 봅니다'
-       : '기본동작 · 기본준비 · 아래막기 · 지르기 · 안막기 · 얼굴막기')
-      +'<br><b>두 명이 서면 2인 대결</b> · 청은 화면 왼쪽, 홍은 오른쪽. 벽에 구멍이 두 개 뚫려 오고 각자 판정 — 많이 통과한 쪽이 이깁니다'
-      +'<br>카메라 <b>정면 3~4m</b>에서 전신이 보이게 서세요. '+(kindKey==='stretch'||beats===2?'선택한 접근 속도를 끝까지 유지합니다.':'뒤 절반은 1박 짧아집니다 (최소 2박).');
+    var beats=wallTravelBeats(WALL_KINDS[pref.wallKind]?pref.wallKind:'basic',pref.wallApproach,1), bpm=WALL.BPM[pref.wallSpeed]||120;
+    $('wallTip').textContent=beats+'박 '+(beats*60/bpm).toFixed(1)+'초'+(pref.wallPlayers==='duo'?' · 2인 대결':'');
   }
 
   var cdTimer=null, wakeLock=null, cueTimer=null, cueToken=0;
@@ -2809,7 +2786,7 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     var hud=$('hud'); hud.classList.toggle('pair', mode===2);
     Array.prototype.forEach.call(hud.querySelectorAll('.pcol'), function(e){ e.remove(); });
     for(var k=0;k<mode;k++){
-      var who= mode===2 ? (k===0?'청':'홍') : (pref.role==='master'?'관장 시범':'학생 시험');
+      var who= mode===2 ? (k===0?'청':'홍') : '학생 시험';
       
       var dots='', nd=0; for(var j=1;j<KEY.length;j++){ if(KEY[j].opt) continue; dots+='<i data-j="'+j+'">'+j+'</i>'; nd++; }
       var cols = (nd%6===0 || nd%5!==0) ? 6 : 5;
@@ -3587,6 +3564,48 @@ function autoPeopleCount(lms){
 
   window.__psm={analyze:analyze, get rec(){ return rec; }, get live(){ return live; }, finish:finishSession, KEY:function(){ return KEY; }};
   startAuth();
+})();
+</script>
+<script>
+
+(function(){
+  var css=document.createElement('style');
+  css.textContent='.nl-more-on{-webkit-mask-image:linear-gradient(#000 calc(100% - 52px),transparent calc(100% - 18px));mask-image:linear-gradient(#000 calc(100% - 52px),transparent calc(100% - 18px))}'
+    +'button.nl-more{position:fixed;display:flex;align-items:center;justify-content:center;width:64px;height:30px;margin:0;padding:0;border:0;background:none;color:#fff;cursor:pointer;filter:drop-shadow(0 1px 3px rgba(0,0,0,.95))}'
+    +'button.nl-more[hidden]{display:none}'
+    +'button.nl-more svg{display:block;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}';
+  document.head.appendChild(css);
+  function watch(box){
+    var b=document.createElement('button'), asked=0;
+    b.type='button'; b.className='nl-more'; b.hidden=true; b.setAttribute('aria-label','아래에 버튼이 더 있습니다');
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    box.parentNode.insertBefore(b,box.nextSibling);
+    function paint(){
+      asked=0;
+      var cs=getComputedStyle(box), shown=box.getClientRects().length>0 && cs.visibility!=='hidden';
+      var more=shown && /auto|scroll/.test(cs.overflowY) && box.scrollHeight-box.clientHeight-box.scrollTop>8;
+      if(box.classList.contains('nl-more-on')!==more) box.classList.toggle('nl-more-on',more);
+      if(b.hidden===more) b.hidden=!more;
+      if(!more) return;
+      if(cs.zIndex!=='auto') b.style.zIndex=cs.zIndex;
+      
+      var r=box.getBoundingClientRect(), q=b.getBoundingClientRect();
+      var dx=r.left+(r.width-q.width)/2-q.left, dy=r.bottom-q.height-q.top;
+      if(Math.abs(dx)>.5||Math.abs(dy)>.5){
+        b.style.left=((parseFloat(b.style.left)||0)+dx)+'px'; b.style.top=((parseFloat(b.style.top)||0)+dy)+'px';
+      }
+    }
+    function ask(){ if(!asked) asked=requestAnimationFrame(paint); }
+    b.style.left=b.style.top='0px';
+    b.addEventListener('click',function(){ box.scrollBy({top:Math.max(80,box.clientHeight-70),behavior:'smooth'}); });
+    box.addEventListener('scroll',ask,{passive:true});
+    addEventListener('resize',ask);
+    if(window.MutationObserver) new MutationObserver(ask).observe(box,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style']});
+    if(window.ResizeObserver){ var ro=new ResizeObserver(ask); ro.observe(box); Array.prototype.forEach.call(box.children,function(c){ ro.observe(c); }); }
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(ask);
+    ask();
+  }
+  ['#lobby','#lobby .lb-opts','#leftSettings'].forEach(function(q){ var e=document.querySelector(q); if(e) watch(e); });
 })();
 </script>
 <script>
