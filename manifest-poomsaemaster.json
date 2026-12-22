@@ -1,7 +1,7 @@
 {
   "id": "/poomsaemaster",
-  "name": "AI POOMSAE MASTER",
-  "short_name": "POOMSAE MASTER",
+  "name": "나른스포츠 품새",
+  "short_name": "나른 품새",
   "description": "AI 품새 훈련 시스템 소개",
   "start_url": "/aipoomsaemaster",
   "scope": "/",

@@ -1,6 +1,6 @@
 {
-  "name": "AI KICK MASTER",
-  "short_name": "KICK MASTER",
+  "name": "나른스포츠 킥",
+  "short_name": "나른 킥",
   "description": "AI 발차기 훈련 시스템",
   "start_url": "/aikickmaster",
   "scope": "./",
@@ -10,7 +10,7 @@
   "theme_color": "#0B0B0D",
   "icons": [
     {
-      "src": "./kick1.svg",
+      "src": "./icon-kickmaster.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

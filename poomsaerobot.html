@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>품새마스터 · 로봇</title>
+<title>나른스포츠 품새 · 로봇</title>
 <script>
 if(/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed','idle');</script>
 
@@ -509,8 +509,8 @@ html.embed #call{top:240px;bottom:auto;right:28px;font-size:clamp(28px,4vw,60px)
 </head>
 <body>
 <div id="gate" hidden><div class="gb">
-  <img class="gate-logo" src="poomsae1w.svg" alt="AI POOMSAE MASTER">
-  <p class="gs">품새마스터 라이선스 키를 입력해 주세요.</p>
+  <img class="gate-logo" src="naruunsports-poomsae-stack-w.svg" alt="나른스포츠 품새">
+  <p class="gs">나른스포츠 품새 라이선스 키를 입력해 주세요.</p>
   <input id="gateKey" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NSP-0000-XXXX-0000" aria-label="라이선스 키">
   <button id="gateBtn" type="button">인증하기</button>
   <div class="ge" id="gateErr" role="alert"></div>
@@ -608,7 +608,7 @@ await window.__psmGate;
 const D = window.PSM_SAMPLE;
 { const pk=document.getElementById('pick'); pk.value=new URLSearchParams(location.search).get('p')||'tg1';
   pk.addEventListener('change',()=>{ location.search='?p='+pk.value; }); }
-if(D.title){ document.querySelector('#prog .t').textContent=D.title; document.title='품새마스터 로봇 · '+D.title; }
+if(D.title){ document.querySelector('#prog .t').textContent=D.title; document.title='나른스포츠 품새 로봇 · '+D.title; }
 if(D.synth) document.querySelector('#prog .k').textContent='구령 따라하기 · 기록 없이 정답지로 만든 움직임';
 const GLOW = new THREE.Color('#3D8BFF');
 const COUNT = ['준비','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열','열하나','열둘','열셋','열넷','열다섯','열여섯','열일곱','열여덟','열아홉','스물','스물하나','스물둘'];   

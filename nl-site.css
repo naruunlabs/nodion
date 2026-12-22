@@ -393,6 +393,9 @@ p{margin:0}
 .home-products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .home-product{display:flex;flex-direction:column;gap:12px;min-width:0;padding:19px 20px;border:1px solid #354158;border-radius:20px;background:#172136}
 .home-product h3{color:#fff;font-size:20px;font-weight:850;line-height:1.35}
+/* 2026-12-22 카드 제목은 한 줄 로고. SVG 왼쪽 여백만큼 당겨 아래 글과 줄을 맞춘다 */
+.home-product h3.home-product-logo{height:27px;line-height:0;display:flex;align-items:center}
+.home-product-logo img{display:block;flex:none;height:28px;width:auto;margin-left:-3px}
 .home-product-copy{min-height:45px;color:#CAD4E5;font-size:12.5px;line-height:1.65}
 .home-product-copy span{display:block;margin-top:3px;color:#AAB9D0;font-size:11.5px}
 .home-product-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;margin-top:auto;color:#fff;line-height:1.4}
@@ -408,6 +411,7 @@ p{margin:0}
   .home-hit:hover span{opacity:1}
   .home-product-cta:hover{filter:brightness(1.08);transform:translateY(-2px)}
 }
+@media (min-width:901px) and (max-width:1180px){ .home-product-logo img{height:2.1vw} }
 @media (max-width:900px){
   .home-art{width:100%}
   .home-products{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -423,6 +427,8 @@ p{margin:0}
   .home-products{gap:10px}
   .home-product{padding:15px 14px;gap:10px;border-radius:18px}
   .home-product h3{font-size:16px}
+  .home-product h3.home-product-logo{height:20px}
+  .home-product-logo img{height:min(5.1vw,28px);margin-left:-2px}
   .home-product-copy{min-height:59px;font-size:11.5px}
   .home-product-copy span{font-size:11px}
   .home-product-price b{font-size:18px}
@@ -657,7 +663,7 @@ a[href^="/trial"]:not(.btn){color:var(--ink);font-weight:700;text-decoration:und
   }
   .hd-product .hd-home{grid-area:home;width:38px;height:40px;border-radius:12px}
   .hd-product .hd-in > .hd-home + .hd-logo{grid-area:logo;min-width:0;margin:0}
-  .hd-product .hd-logo img{width:auto;height:auto;max-width:100%;max-height:30px}
+  .hd-product .hd-logo img{width:auto;height:34px;max-width:100%;object-fit:contain;object-position:left center}
   .hd-product .hd-act{grid-area:actions;gap:6px}
   .hd-product .hd-act .btn{min-height:40px;font-size:13px}
   .hd-product .hd-act .hd-trial{font-size:14px;padding-inline:20px}
@@ -686,6 +692,8 @@ a[href^="/trial"]:not(.btn){color:var(--ink);font-weight:700;text-decoration:und
   .hd-product .switch a span{display:inline}
   .hd-product .hd-in .switch a i{flex:none;width:16px;height:16px;font-size:10px;border-radius:5px}
 }
+/* 2026-12-22 두 줄 로고가 작아지지 않게: 폰은 아래 고정 줄에 같은 [카톡 상담]이 있어 위쪽 것은 뺀다 */
+@media (max-width:520px){ .hd-product .hd-act .hd-talk{display:none} }
 @media (max-width:370px){
   .hd-product .hd-in{width:calc(100% - 24px)}
   .hd-product .hd-act .hd-trial{padding-inline:13px}

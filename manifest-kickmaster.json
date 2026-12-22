@@ -1,7 +1,7 @@
 {
   "id": "/kickmaster",
-  "name": "AI KICK MASTER",
-  "short_name": "KICK MASTER",
+  "name": "나른스포츠 킥",
+  "short_name": "나른 킥",
   "description": "AI 발차기 훈련 시스템 소개",
   "start_url": "/aikickmaster",
   "scope": "/",

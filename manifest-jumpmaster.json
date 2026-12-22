@@ -1,7 +1,7 @@
 {
   "id": "/jumpmaster",
-  "name": "AI JUMP MASTER",
-  "short_name": "JUMP MASTER",
+  "name": "나른스포츠 점프",
+  "short_name": "나른 점프",
   "description": "AI 줄넘기 훈련 시스템 소개",
   "start_url": "/aijumpmaster",
   "scope": "/",
