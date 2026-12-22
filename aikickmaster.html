@@ -6393,6 +6393,48 @@ function kickPilotPush(score,height,foot){
   }
 }
 
+const KICK_COACH={ GOOD:85, MIN:2 };
+const KICK_COACH_TIP={ h:'조금 더 높이 차요', c:'무릎을 접었다 펴며 차요', k:'무릎을 접었다 펴며 차요', s:'더 곧게 차요',
+  l:'옆으로 더 크게 돌려 차요', hip:'허리를 더 돌려요', mark:'무릎으로 옆선을 찍고 차요', rot:'몸을 더 옆으로 돌려요' };
+let kickCoachLog={s:{},c:{},h:{}}, kickCoachShown=false;
+function kickCoachReset(){ kickCoachLog={s:{},c:{},h:{}}; kickCoachShown=false; }
+function kickCoachPush(result){
+  if(isPracticeMode()) return;
+  const who=!twoPlayerMode?'s':(active2pSlot===slot2p.c?'c':'h'), d=result.diag;
+  const parts=result.parts || (d&&d.kind==='short'?{h:d.hScore,c:d.cScore}:null);   
+  const log=kickCoachLog[who], m=log[currentMode]||(log[currentMode]={scores:[],ax:{}});
+  m.scores.push(result.score);
+  for(const k in KICK_COACH_TIP){ const v=parts&&parts[k]; if(Number.isFinite(v)&&v!==.5) (m.ax[k]||(m.ax[k]=[])).push(v); }
+}
+function kickCoachTip(who){
+  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const rows=Object.entries(kickCoachLog[who]).map(([mode,m])=>({mode,ax:m.ax,avg:mean(m.scores)})).sort((a,b)=>a.avg-b.avg);
+  if(!rows.length) return null;
+  if(rows[0].avg>=KICK_COACH.GOOD) return {good:true,text:'자세 좋아요! 이대로 계속해요'};
+  for(const r of rows){
+    if(r.avg>=KICK_COACH.GOOD) break;
+    const w=Object.entries(r.ax).filter(e=>e[1].length>=KICK_COACH.MIN).map(e=>[e[0],mean(e[1])]).sort((a,b)=>a[1]-b[1])[0];
+    if(w) return {good:false,text:MODE_CFG[r.mode].label+' · '+(w[0]==='rot'&&/^dwi/.test(r.mode)?'등을 더 보이며 차요':KICK_COACH_TIP[w[0]])};
+  }
+  return null;
+}
+function kickCoachHtml(who){
+  const t=kickCoachTip(who); if(!t) return '';
+  kickCoachShown=true;
+  return '<div class="kc-tip'+(t.good?' good':'')+'">💡 '+escHtmlDr(t.text)+'</div>';
+}
+function kickCoachShow2p(){
+  for(const k of ['c','h']) document.querySelector('#p2ResultScores .p2-result-'+k)?.insertAdjacentHTML('beforeend',kickCoachHtml(k));
+}
+
+function awayStopGame(){
+  stopGame();
+  setStartBtn(false,'시작!');
+  setGrResult('선수가 나가서 멈췄습니다');
+  statusEl.style.opacity='1'; statusEl.textContent='선수가 나가서 멈췄습니다.';
+  renderStats();
+}
+
 function onDrillKick(peak, traj){
   if(!running) return;
   const hfPts=hfTrajPts();   
@@ -6416,6 +6458,7 @@ function onDrillKick(peak, traj){
   }
   drillDone++;
   drillScores.push(result.score);
+  kickCoachPush(result);
   lastScore=result.score;
   lastGrade=result.msg;
   lastColor='#4caf50';
@@ -6487,7 +6530,7 @@ function finishAutoDrill(){
   drillResultText.style.color='#fff';
   drillResultSub.className='auto-result-summary';
 
-  drillResultSub.innerHTML=(scoredModes.length?'<div class="result-average">평균 '+totalAvg+'점</div>':'<div class="result-average">함께해 줘서 감사합니다!</div>')+rows.map(r=>
+  drillResultSub.innerHTML=(scoredModes.length?'<div class="result-average">평균 '+totalAvg+'점</div>':'<div class="result-average">함께해 줘서 감사합니다!</div>')+kickCoachHtml('s')+rows.map(r=>
     '<div class="result-label">'+r.label+'</div><div class="result-score">'+(r.practice?'<span class="result-thanks">감사합니다</span>':r.avg+'점')+'</div>'
   ).join('');
   drillResult.classList.add('auto-summary','final-result','show');
@@ -6965,7 +7008,7 @@ window.startGame=()=>{
     return;
   }
   ensureAudio();
-  resetCounters(); setGrResult('');
+  resetCounters(); setGrResult(''); kickCoachReset();
   if(isDrillMode()){
     autoDrillIndex=0;
     currentMode=AUTO_DRILL_SEQUENCE[0];
@@ -8361,6 +8404,32 @@ function autoPeopleCount(lms){
   var big=a.reduce(function(m,o){ return Math.max(m,o.t); },0);
   return Math.min(2,a.filter(function(o){ return o.t>=big*C.REL; }).length);
 }
+
+var AWAY_STOP={ STOP_MS:6000, WARN_MS:3000, GAP_MS:500 };
+var awaySt={ seen:false, ms:0, last:0, el:null, txt:'' };
+function awayShow(t){
+  if(t===awaySt.txt) return;
+  awaySt.txt=t;
+  if(!awaySt.el){
+    if(!t) return;
+    awaySt.el=document.createElement('div'); awaySt.el.id='awayStop'; awaySt.el.setAttribute('role','status');
+    awaySt.el.style.cssText='position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:9000;max-width:92vw;padding:14px 26px;border-radius:16px;background:rgba(4,12,24,.88);border:1px solid rgba(255,209,102,.6);color:#fff;font-size:clamp(20px,3vw,34px);font-weight:900;text-align:center;word-break:keep-all;pointer-events:none';
+    document.body.appendChild(awaySt.el);
+  }
+  awaySt.el.textContent=t; awaySt.el.hidden=!t;
+}
+function awayReset(){ awaySt.seen=false; awaySt.ms=0; awaySt.last=0; awayShow(''); }
+function awayTick(playing,here,now){
+  if(!playing){ awayReset(); return false; }
+  var dt=awaySt.last ? Math.max(0,Math.min(AWAY_STOP.GAP_MS,now-awaySt.last)) : 0;
+  awaySt.last=now;
+  if(here){ awaySt.seen=true; awaySt.ms=0; awayShow(''); return false; }
+  if(!awaySt.seen) return false;
+  awaySt.ms+=dt;
+  if(awaySt.ms>=AWAY_STOP.STOP_MS){ awayReset(); return true; }
+  awayShow(awaySt.ms>=AWAY_STOP.WARN_MS ? '선수가 안 보여요 · '+Math.ceil((AWAY_STOP.STOP_MS-awaySt.ms)/1000)+'초 뒤 멈춰요' : '');
+  return false;
+}
 let apCand=0, apT0=0;
 function playPoses(){ return twoPlayerMode && !crop2pEnabled ? 2 : 1; }
 async function setMainPoses(n){
@@ -8634,6 +8703,7 @@ function showP2AutoFinal(rows,cAvg,hAvg,winnerKey,reason,scoredCount){
   }
   const actionRow=document.getElementById('p2ResultActions');
   if(actionRow) actionRow.style.display='';
+  kickCoachShow2p();   
   document.getElementById('p2Result')?.classList.add('show');
   setStartBtn(false,'다시 시작');
   confetti(Math.max(cAvg,hAvg)>=90);
@@ -9739,7 +9809,7 @@ function handStartObserve(lms){
   }
 }
 
-const HAND_NEXT={ RESULT_MS:3000 };
+const HAND_NEXT={ RESULT_MS:3000, TIP_MS:6000 };   
 let hnArmed=false, hnPhase='off', hnT0=0, hnEl=null, hnKind='', hnQuietUntil=0;
 
 function hnPrompt(on,kind){
@@ -9781,7 +9851,7 @@ function handNextTick(){
     if(!autoNextManualStop){ hnPhase='result'; hnT0=now; return; }   
   }
   if(hnPhase==='result'){
-    if(now-hnT0<HAND_NEXT.RESULT_MS) return;
+    if(now-hnT0<(kickCoachShown?HAND_NEXT.TIP_MS:HAND_NEXT.RESULT_MS)) return;
     hnCloseResult(); hnPhase='wait';
   }
   
@@ -9834,6 +9904,9 @@ function loop(){
     if(modelLoading || modelPreparing) return;      
     perfMonitorTick(performance.now(),inferMs);
     tickFps(performance.now());   
+    
+    if(!autoDrillTransitioning && !auto2pTransitioning
+       && awayTick(running, !!(result && result.landmarks && result.landmarks.length), performance.now())){ awayStopGame(); return; }
     liteFxTick(performance.now()); 
     inferHist.push(inferMs); if(inferHist.length>90) inferHist.shift();  
 
@@ -10646,7 +10719,7 @@ const _AKM_CACHE_DAYS  = 7;
 const _AKM_TRIAL_CACHE_DAYS = 1;   
 const _AKM_FETCH_TIMEOUT_MS = 8 * 1000;   
 
-const _AKM_VERSION     = '4.1.5';   
+const _AKM_VERSION     = '4.1.6';   
 try{ window.__NL_VER = _AKM_VERSION; }catch(e){}   
 
 let _akmFailCount = 0;
@@ -11969,6 +12042,19 @@ html body.hud-v21.akm-ui #leftSettings #drillPickPanel #drillPickBtn,
 html body.hud-v21.akm-ui #leftSettings.ls-side #drillPickPanel #drillPickBtn{height:33px;min-height:33px}
 html body.hud-v21.akm-ui #leftSettings.ls-side{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 html body.hud-v21.akm-ui #leftSettings > *{flex-shrink:0}
+
+.kc-tip{grid-column:1/-1;margin:2px auto 6px;padding:9px 16px;border-radius:12px;background:rgba(190,242,100,.12);border:1px solid rgba(190,242,100,.5);color:#ecfccb;font-size:clamp(17px,2.2vw,26px);font-weight:900;line-height:1.35;text-align:center;word-break:keep-all}
+.kc-tip.good{background:rgba(94,234,212,.12);border-color:rgba(94,234,212,.5);color:#ccfbf1}
+.p2-result-side .kc-tip{width:min(36vw,300px);margin:8px auto 0;padding:7px 12px;font-size:clamp(14px,1.5vw,19px)}
+#p2ResultScores:has(.kc-tip){align-items:flex-start}
+#p2ResultScores:has(.kc-tip) b{white-space:nowrap}
+#p2Result:has(.kc-tip) #p2ResultTitle{font-size:clamp(34px,min(7vw,13vh),96px)!important;white-space:nowrap}
+@media (max-height:480px){
+  #drillResult.auto-summary #drillResultIcon{display:none}
+  #drillResult.auto-summary #drillResultText{font-size:26px!important}
+  #drillResult.auto-summary #drillResultSub.auto-result-summary{flex-shrink:0;max-height:48vh}
+  #drillResultSub.auto-result-summary .result-average{font-size:34px}
+}
 </style>
 <script id="akm-left-settings">
 
