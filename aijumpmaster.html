@@ -832,7 +832,7 @@ body.jmp-group-list #optGroup,body.jmp-group-list #optBeat,body.jmp-group-list #
     <div class="login-sub">태권도 AI 줄넘기 훈련 시스템</div>
     <label class="login-key-label" for="licenseKeyInput">라이선스 키</label>
     <div class="login-key-help" id="licenseHelp">구매 후 전달받은 라이선스 키를 입력하세요.<br>최초 1회 입력 후 자동으로 인증됩니다.</div>
-    <input id="licenseKeyInput" class="login-field" type="text" placeholder="JMP-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="licenseHelp loginError">
+    <input id="licenseKeyInput" class="login-field" type="text" placeholder="NSJ-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="licenseHelp loginError">
     <button class="login-btn" id="loginBtn" type="button">인증하기</button>
     <div class="login-error" id="loginError" role="status" aria-live="polite"></div>
     <div class="login-footer">© NARUUN LABS · AI JUMP MASTER<br><a href="https://naruunlabs.kr/jumpmaster">naruunlabs.kr/jumpmaster</a> · 구매 및 문의는 카카오톡으로 연락해주세요.<br><br><span style="opacity:.72">나른랩스 · 대표 이완수 · 사업자등록번호 554-65-00786 · 통신판매업신고 제2025-경북구미-0614호<br>경상북도 구미시 산동읍 신당3로 43<br>naruunlabs@gmail.com · 010-7657-3579</span></div>
@@ -1240,7 +1240,7 @@ body.jmp-group-list #optGroup,body.jmp-group-list #optBeat,body.jmp-group-list #
 
 <script type="module">
 
-const APP_VERSION = '4.1.4';   
+const APP_VERSION = '4.1.5';   
 try{ window.__NL_VER = APP_VERSION; }catch(e){}   
 
 const MP_VERSION  = '1.0.1';
@@ -5800,7 +5800,7 @@ async function _jmpReadToken(tok,key){
       _jmpB64urlToBytes(parts[1]), new TextEncoder().encode(parts[0]));
     if(!ok) return {state:'bad'};
     const c=JSON.parse(new TextDecoder().decode(_jmpB64urlToBytes(parts[0])));
-    if(!/^JMP-/.test(String(c.k||'')) || c.k!==key) return {state:'bad'};   
+    if(!/^(JMP|NSJ)-/.test(String(c.k||'')) || c.k!==key) return {state:'bad'};   
     if(!c.sxp || Date.now()>c.sxp) return {state:'bad'};
     if(c.exp && Date.now()>c.exp) return {state:'bad'};
     return {state:'ok',claims:c};
@@ -5935,7 +5935,7 @@ async function doLicenseActivate(){
   const key=input.value.trim().toUpperCase();
   if(Date.now()<_jmpFailLockUntil){ errorEl.textContent=`잠시 후 다시 시도해주세요. (${Math.ceil((_jmpFailLockUntil-Date.now())/1000)}초)`; return; }
   if(!key){ errorEl.textContent='라이선스 키를 입력해주세요.'; return; }
-  if(!/^JMP-/.test(key)){ errorEl.textContent='올바른 형식의 키를 입력해주세요. (JMP-으로 시작)'; return; }
+  if(!/^(JMP|NSJ)-/.test(key)){ errorEl.textContent='올바른 형식의 키를 입력해주세요. (NSJ- 또는 JMP-으로 시작)'; return; }
   _jmpStopRetry();                       
   const t=_jmpBegin(key,true);           
   _jmpEndChecking();
