@@ -658,6 +658,11 @@ body.step-round #video{filter:saturate(.8) brightness(.7) contrast(1.04);transit
 
 body.hf-dim #video{filter:saturate(.78) brightness(.66) contrast(1.04);transition:filter .4s ease}
 body.hf-dim #jmpPilotGraph .jt-wing{display:none!important}
+
+#lobby .choice{height:32px;padding-top:0;padding-bottom:0}
+#lobby .choice b{font-size:clamp(13px,calc(var(--u)*1.08),18px)}
+#lobby .seg button{height:36px;padding-top:0;padding-bottom:0;font-size:clamp(12px,calc(var(--u)*1.05),17px);line-height:1.12}
+#lobby .lfield select,#lobby .rsum{height:36px;padding-top:0;padding-bottom:0;font-size:clamp(12px,calc(var(--u)*1.1),17px)}
 </style>
 <style>
 #paceSettings select,#paceSettings select option{background:#0d1c30!important;color:#fff!important;color-scheme:dark;}
@@ -1240,7 +1245,7 @@ body.jmp-group-list #optGroup,body.jmp-group-list #optBeat,body.jmp-group-list #
 
 <script type="module">
 
-const APP_VERSION = '4.1.5';   
+const APP_VERSION = '4.1.6';   
 try{ window.__NL_VER = APP_VERSION; }catch(e){}   
 
 const MP_VERSION  = '1.0.1';
@@ -7088,6 +7093,48 @@ if('serviceWorker' in navigator){
   };
 })();
 
+</script>
+<script>
+
+(function(){
+  var css=document.createElement('style');
+  css.textContent='.nl-more-on{-webkit-mask-image:linear-gradient(#000 calc(100% - 52px),transparent calc(100% - 18px));mask-image:linear-gradient(#000 calc(100% - 52px),transparent calc(100% - 18px))}'
+    +'button.nl-more{position:fixed;display:flex;align-items:center;justify-content:center;width:64px;height:30px;margin:0;padding:0;border:0;background:none;color:#fff;cursor:pointer;filter:drop-shadow(0 1px 3px rgba(0,0,0,.95))}'
+    +'button.nl-more[hidden]{display:none}'
+    +'button.nl-more svg{display:block;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}';
+  document.head.appendChild(css);
+  function watch(box){
+    var b=document.createElement('button'), asked=0;
+    b.type='button'; b.className='nl-more'; b.hidden=true; b.setAttribute('aria-label','아래에 버튼이 더 있습니다');
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    box.parentNode.insertBefore(b,box.nextSibling);
+    function paint(){
+      asked=0;
+      var cs=getComputedStyle(box), shown=box.getClientRects().length>0 && cs.visibility!=='hidden';
+      var more=shown && /auto|scroll/.test(cs.overflowY) && box.scrollHeight-box.clientHeight-box.scrollTop>8;
+      if(box.classList.contains('nl-more-on')!==more) box.classList.toggle('nl-more-on',more);
+      if(b.hidden===more) b.hidden=!more;
+      if(!more) return;
+      if(cs.zIndex!=='auto') b.style.zIndex=cs.zIndex;
+      
+      var r=box.getBoundingClientRect(), q=b.getBoundingClientRect();
+      var dx=r.left+(r.width-q.width)/2-q.left, dy=r.bottom-q.height-q.top;
+      if(Math.abs(dx)>.5||Math.abs(dy)>.5){
+        b.style.left=((parseFloat(b.style.left)||0)+dx)+'px'; b.style.top=((parseFloat(b.style.top)||0)+dy)+'px';
+      }
+    }
+    function ask(){ if(!asked) asked=requestAnimationFrame(paint); }
+    b.style.left=b.style.top='0px';
+    b.addEventListener('click',function(){ box.scrollBy({top:Math.max(80,box.clientHeight-70),behavior:'smooth'}); });
+    box.addEventListener('scroll',ask,{passive:true});
+    addEventListener('resize',ask);
+    if(window.MutationObserver) new MutationObserver(ask).observe(box,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style']});
+    if(window.ResizeObserver){ var ro=new ResizeObserver(ask); ro.observe(box); Array.prototype.forEach.call(box.children,function(c){ ro.observe(c); }); }
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(ask);
+    ask();
+  }
+  ['#lobby','#lobby .lb-opts','#leftSettings'].forEach(function(q){ var e=document.querySelector(q); if(e) watch(e); });
+})();
 </script>
 <script id="nl-lab-sync">
 
