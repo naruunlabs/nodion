@@ -227,6 +227,8 @@ body.group-running #lobby, body.group-running .tb-btns{display:none}
 .two .sc-num{font-size:min(66px,13vw)}
 .sc-num small{font-size:.32em;font-weight:800;margin-left:3px;color:var(--gold-lit)}
 .sc-msg{margin-top:6px;font-size:clamp(20px,3.4vw,28px);font-weight:900}
+.sc-tip{margin:8px auto 0;max-width:400px;padding:8px 14px;border-radius:12px;background:rgba(190,242,100,.12);border:1px solid rgba(190,242,100,.45);color:#ecfccb;font-size:clamp(16px,2.2vw,21px);font-weight:900;line-height:1.35;word-break:keep-all}
+.sc-tip.good{background:rgba(94,234,212,.12);border-color:rgba(94,234,212,.45);color:#ccfbf1}
 .sc-bars{margin:12px auto 0;max-width:340px;display:grid;gap:7px}
 .sc-bar{display:grid;grid-template-columns:72px 1fr 48px;align-items:center;gap:8px;font-size:13px;font-weight:800;text-align:left}
 .sc-bar .tr{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
@@ -252,6 +254,8 @@ body.group-running #lobby, body.group-running .tb-btns{display:none}
 .sc-time{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--gold);transform-origin:left;animation:scTime linear forwards}
 @keyframes scTime{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media (max-height:620px){ .sc-ring{width:min(150px,28vh)} .two .sc-ring{width:min(130px,24vh)} .sc-bars{gap:4px;margin-top:8px} .sc-strip{display:none} }
+@media (max-height:620px){ .sc-tip{margin-top:4px;padding:4px 12px;font-size:15px} }
+@media (max-height:430px){ .sc-box{padding:10px 18px 8px} .sc-tag{display:none} .sc-cols{margin-top:4px} .sc-ring,.two .sc-ring{width:82px} .sc-num,.two .sc-num{font-size:32px} .sc-msg{margin-top:2px;font-size:18px} .sc-foot{margin-top:6px} }
 
 .modal{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,7,14,.72)}
 .m-box{width:min(980px,100%);max-height:100%;overflow:auto;background:#0b1b2e;border:1px solid var(--line);border-radius:18px;padding:18px 16px}
@@ -583,7 +587,7 @@ body.group-running #groupLesson{display:block}
 <script id="psm-core">
 
 var PSM = (function(){
-  var VERSION = '2.1.4';   
+  var VERSION = '2.1.5';   
 
   var DEFAULT_CFG = {
     SMOOTH: 0.5,        
@@ -2071,6 +2075,8 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     var ks=assign(list);
     lastPoses=list.map(function(o,i){ return {lm:o.lm, k:ks[i]}; });
     handStartObserve(lms);   
+    
+    if(awayTick(wall.on || !!(rec && rec.running), list.length>0, now)) cancelSession();
     if(wall.on) wallPose(list, ks);   
     if(rec && rec.running){
       var t=Math.round(now - rec.t0);
@@ -2936,6 +2942,32 @@ function autoPeopleCount(lms){
   var big=a.reduce(function(m,o){ return Math.max(m,o.t); },0);
   return Math.min(2,a.filter(function(o){ return o.t>=big*C.REL; }).length);
 }
+
+var AWAY_STOP={ STOP_MS:6000, WARN_MS:3000, GAP_MS:500 };
+var awaySt={ seen:false, ms:0, last:0, el:null, txt:'' };
+function awayShow(t){
+  if(t===awaySt.txt) return;
+  awaySt.txt=t;
+  if(!awaySt.el){
+    if(!t) return;
+    awaySt.el=document.createElement('div'); awaySt.el.id='awayStop'; awaySt.el.setAttribute('role','status');
+    awaySt.el.style.cssText='position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:9000;max-width:92vw;padding:14px 26px;border-radius:16px;background:rgba(4,12,24,.88);border:1px solid rgba(255,209,102,.6);color:#fff;font-size:clamp(20px,3vw,34px);font-weight:900;text-align:center;word-break:keep-all;pointer-events:none';
+    document.body.appendChild(awaySt.el);
+  }
+  awaySt.el.textContent=t; awaySt.el.hidden=!t;
+}
+function awayReset(){ awaySt.seen=false; awaySt.ms=0; awaySt.last=0; awayShow(''); }
+function awayTick(playing,here,now){
+  if(!playing){ awayReset(); return false; }
+  var dt=awaySt.last ? Math.max(0,Math.min(AWAY_STOP.GAP_MS,now-awaySt.last)) : 0;
+  awaySt.last=now;
+  if(here){ awaySt.seen=true; awaySt.ms=0; awayShow(''); return false; }
+  if(!awaySt.seen) return false;
+  awaySt.ms+=dt;
+  if(awaySt.ms>=AWAY_STOP.STOP_MS){ awayReset(); return true; }
+  awayShow(awaySt.ms>=AWAY_STOP.WARN_MS ? '선수가 안 보여요 · '+Math.ceil((AWAY_STOP.STOP_MS-awaySt.ms)/1000)+'초 뒤 멈춰요' : '');
+  return false;
+}
   var autoCand=0, autoT0=0;
   
   function autoPeopleStable(lms,now){
@@ -3242,7 +3274,24 @@ function autoPeopleCount(lms){
   var scoreData=null;
   function scoreMsg(sc){ return sc>=90?'최고예요!':(sc>=75?'잘했어요!':(sc>=50?'조금만 더!':'다시 도전!')); }
   function scoreCol(sc){ return sc>=75?'#86EFAC':(sc>=50?'#FFD166':'#FB923C'); }
+
+  function coachTip(t){
+    var miss=[], dir=[], tech=[];
+    t.sum.rows.forEach(function(row){
+      if(row.k.n===0 || row.k.opt) return;
+      if(!row.stop) miss.push(row.k); else if(!row.jd.ok.dir) dir.push(row.k); else if(!row.jd.ok.tech) tech.push(row.k);
+    });
+    function nums(a){ return a.slice(0,3).map(function(k){ return k.n; }).join('·')+'번'+(a.length>3?' 등':''); }
+    var most=Math.max(miss.length, dir.length, tech.length);
+    if(!most) return {good:true, text:'모든 동작이 정확해요!'};
+    if(miss.length===most) return {text:'동작 끝에서 딱! 멈춰요 ('+nums(miss)+')'};
+    if(dir.length===most) return {text:dir[0].n+'번은 '+PSM.DIR_NAME[dir[0].dir]+(dir[0].dir==='B'?'를':'을')+' 보고 해요'};
+    var by={}, top=null;
+    tech.forEach(function(k){ (by[k.tech]||(by[k.tech]=[])).push(k); if(!top || by[k.tech].length>by[top].length) top=k.tech; });
+    return {text:top+' 끝자세를 또렷하게 ('+nums(by[top])+')'};
+  }
   function scorePerson(r, t, k){
+    var tip=coachTip(t);
     var s=t.sum.stats, sc=s.score, R=46, C=2*Math.PI*R, col=scoreCol(sc);
     var who= r.mode===2 ? '<div class="sc-who k'+k+'">'+(k===0?'청':'홍')+'</div>' : '';
     function bar(lbl,a,b){ var pc=b?Math.round(100*a/b):0; return '<div class="sc-bar"><span>'+lbl+'</span><span class="tr"><b data-w="'+pc+'"></b></span><span class="v">'+a+'/'+b+'</span></div>'; }
@@ -3257,6 +3306,7 @@ function autoPeopleCount(lms){
       +'<circle class="sc-arc" cx="50" cy="50" r="'+R+'" fill="none" stroke="'+col+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+C.toFixed(1)+'" data-c="'+C.toFixed(1)+'" data-v="'+sc+'"/></svg>'
       +'<div class="sc-num"><span class="sc-n" data-v="'+sc+'">0</span><small>점</small></div></div>'
       +'<div class="sc-msg" style="color:'+col+'">'+scoreMsg(sc)+'</div>'
+      +'<div class="sc-tip'+(tip.good?' good':'')+'">💡 '+esc(tip.text)+'</div>'
       +'<div class="sc-bars">'+bar('동작 맞음',s.full,s.n)+bar('방향',s.dir,s.n)+bar('기술',s.tech,s.n)+'</div>'
       +'<div class="sc-strip">'+strip+'</div></div>';
   }
