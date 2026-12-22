@@ -3252,7 +3252,7 @@ body.akm-group-open.akm-group-running .stage>.panel>.mode-row *{visibility:hidde
     </div>
     <label class="login-key-label">라이선스 키</label>
     <div class="login-key-help">구매 후 전달받은 라이선스 키를 입력하세요.<br>최초 1회 입력 후 자동으로 인증됩니다.</div>
-    <input id="licenseKeyInput" class="login-field" type="text" placeholder="AKM-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" />
+    <input id="licenseKeyInput" class="login-field" type="text" placeholder="NSK-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" />
     <button class="login-btn" onclick="doLicenseActivate()">인증하기</button>
     <div class="login-error" id="loginError"></div>
 
@@ -10646,7 +10646,7 @@ const _AKM_CACHE_DAYS  = 7;
 const _AKM_TRIAL_CACHE_DAYS = 1;   
 const _AKM_FETCH_TIMEOUT_MS = 8 * 1000;   
 
-const _AKM_VERSION     = '4.1.3';   
+const _AKM_VERSION     = '4.1.4';   
 try{ window.__NL_VER = _AKM_VERSION; }catch(e){}   
 
 let _akmFailCount = 0;
@@ -10783,7 +10783,7 @@ async function _akmReadToken(tok,key){
       _akmB64urlToBytes(parts[1]), new TextEncoder().encode(parts[0]));
     if(!ok) return {state:'bad'};
     const c=JSON.parse(new TextDecoder().decode(_akmB64urlToBytes(parts[0])));
-    if(!/^AKM-/.test(String(c.k||'')) || c.k!==key) return {state:'bad'};   
+    if(!/^(AKM|NSK)-/.test(String(c.k||'')) || c.k!==key) return {state:'bad'};   
     if(!c.sxp || Date.now()>c.sxp) return {state:'bad'};
     if(c.exp && Date.now()>c.exp) return {state:'bad'};
     return {state:'ok',claims:c};
@@ -10996,7 +10996,7 @@ async function doLicenseActivate(){
     return;
   }
   if(!key){ errorEl.textContent='라이선스 키를 입력해주세요.'; return; }
-  if(!/^AKM-/.test(key)){ errorEl.textContent='올바른 형식의 키를 입력해주세요. (AKM-으로 시작)'; return; }
+  if(!/^(AKM|NSK)-/.test(key)){ errorEl.textContent='올바른 형식의 키를 입력해주세요. (NSK- 또는 AKM-으로 시작)'; return; }
 
   _akmStopRetry();                       
   const t=_akmBegin(key,true);           
