@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>나른플레이 실버 · NARUUN PLAY SILVER (시제품)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+:root{
+  --bg:#F7F5EE; --card:#FFFFFF; --ink:#1B2430; --muted:#526071; --line:#DDD7C7;
+  --teal:#0F766E; --teal2:#115E59; --amber:#B45309; --amberBg:#FEF3C7; --green:#15803D; --red:#B91C1C;
+  --shadow:0 8px 24px rgba(15,40,35,.07);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink)}
+button,input{font-family:inherit}
+
+.topbar{
+  position:sticky;top:0;z-index:30;background:#fff;border-bottom:2px solid var(--line);
+  padding:11px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;
+  box-shadow:0 4px 12px rgba(0,0,0,.04);
+}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand-badge{
+  background:linear-gradient(135deg,#0F766E,#14B8A6);color:#fff;font-weight:900;
+  padding:8px 14px;border-radius:14px;font-size:15px;letter-spacing:.3px;box-shadow:0 3px 0 #115E59;
+}
+.brand-sub{font-size:13px;font-weight:700;color:var(--muted)}
+.seg{display:inline-flex;background:#EFECE2;padding:4px;border-radius:12px;gap:3px}
+.seg button{
+  border:0;background:transparent;padding:8px 12px;border-radius:9px;font-size:13px;font-weight:800;
+  color:#526071;cursor:pointer;transition:.15s;
+}
+.seg button.on{background:#fff;color:var(--teal2);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.tbtn{
+  border:2px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;border-radius:12px;
+  font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s;
+}
+.tbtn:hover{border-color:var(--teal);background:#F0FDFA}
+.tbtn.on{background:#F0FDFA;border-color:#0F766E;color:#115E59}
+.tbtn.cam-on{background:#EFF6FF;border-color:#2563EB;color:#1D4ED8}
+
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 44px}
+.senior-bar{
+  background:#fff;border:2px solid #99F6E4;border-radius:22px;padding:16px 22px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:22px;box-shadow:var(--shadow);
+}
+.senior-info{display:flex;align-items:center;gap:14px;margin-right:auto}
+.senior-av{
+  width:56px;height:56px;border-radius:50%;background:var(--teal);color:#fff;font-size:24px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;
+}
+.senior-sub{font-size:13px;font-weight:700;color:var(--muted)}
+.senior-name{font-size:23px;font-weight:900;color:var(--ink)}
+.cal-tag{
+  display:inline-block;margin-left:8px;font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px;
+  background:#FEF3C7;color:#92400E;vertical-align:middle;
+}
+.btn-big{
+  border:0;border-radius:14px;padding:11px 16px;font-size:14px;font-weight:900;cursor:pointer;
+  background:#EFECE2;color:var(--ink);transition:.12s;
+}
+.btn-big:hover{filter:brightness(.96)}
+.btn-big.pri{background:var(--teal);color:#fff;box-shadow:0 3px 0 #115E59}
+.btn-big.amber{background:#D97706;color:#fff;box-shadow:0 3px 0 #92400E}
+
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 14px;gap:10px;flex-wrap:wrap}
+.sec-head h2{margin:0;font-size:22px;font-weight:900}
+.sec-head span{font-size:14px;font-weight:700;color:var(--muted)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:18px}
+.card{
+  background:var(--card);border:2px solid var(--line);border-radius:24px;padding:22px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;cursor:pointer;
+  transition:transform .16s,border-color .16s;
+}
+.card:hover{transform:translateY(-4px);border-color:var(--c,var(--teal))}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-ico{
+  width:66px;height:66px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+  font-size:36px;background:var(--bgc,#F0FDFA);
+}
+.domain-tag{
+  font-size:12px;font-weight:900;padding:6px 11px;border-radius:999px;
+  background:var(--bgc,#F0FDFA);color:var(--tc,#115E59);
+}
+.card h3{margin:2px 0 0;font-size:22px;font-weight:900}
+.card p{margin:0;font-size:15px;color:var(--muted);line-height:1.55;word-break:keep-all}
+.card-meta{font-size:13px;font-weight:700;color:#334155;background:#F8FAFC;padding:9px 12px;border-radius:12px}
+.card-go{
+  margin-top:auto;border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:900;
+  color:#fff;background:var(--c,var(--teal));cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18);
+}
+
+.safety-note{
+  margin-top:22px;background:#FFFBEB;border:2px solid #FDE68A;border-radius:18px;padding:14px 18px;
+  font-size:13px;color:#78350F;line-height:1.65;
+}
+
+#stageWrap{
+  display:none;position:fixed;inset:0;z-index:50;background:#101D24;flex-direction:column;
+}
+#stageWrap.on{display:flex}
+.stage-top{
+  background:#13262E;color:#fff;padding:11px 18px;display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid rgba(255,255,255,.14);flex-wrap:wrap;
+}
+.st-badge{background:#0F766E;color:#fff;padding:6px 14px;border-radius:999px;font-weight:900;font-size:15px}
+.st-who{font-size:17px;font-weight:900;color:#FDE68A}
+.st-mode{font-size:14px;font-weight:700;color:#CBD5E1;margin-right:auto}
+.stage-mid{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0C181E}
+#cv{max-width:100%;max-height:100%;aspect-ratio:16/9;background:#12252E;border-radius:12px;touch-action:none;cursor:pointer}
+#video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
+
+.remote{
+  background:#162932;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;
+  border-top:2px solid rgba(255,255,255,.12);
+}
+.rbtn{
+  border:0;border-radius:14px;padding:12px 18px;font-size:15px;font-weight:900;cursor:pointer;
+  background:#2B4552;color:#fff;display:inline-flex;align-items:center;gap:6px;transition:.12s;
+}
+.rbtn:hover{filter:brightness(1.1)}
+.rbtn.amber{background:#F59E0B;color:#271300}
+.rbtn.teal{background:#0D9488;color:#fff}
+.rbtn.sky{background:#0284C7;color:#fff}
+.rbtn.stop{background:#DC2626;color:#fff}
+
+.overlay{
+  display:none;position:absolute;inset:0;background:rgba(12,24,30,.82);
+  align-items:center;justify-content:center;padding:20px;z-index:12;
+}
+.overlay.on{display:flex}
+.ov-card{
+  background:#FFFDF7;color:var(--ink);border-radius:28px;padding:28px 32px;max-width:540px;width:100%;
+  text-align:center;border:4px solid #0F766E;box-shadow:0 20px 50px rgba(0,0,0,.45);
+}
+.ov-card h2{margin:8px 0 8px;font-size:28px;font-weight:900;color:#115E59}
+.ov-sub{font-size:16px;font-weight:700;color:var(--muted);margin-bottom:16px}
+.ov-box{background:#F8FAFC;border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px;text-align:left;font-size:15px;line-height:1.7}
+.ov-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ov-acts button{border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:900;cursor:pointer}
+
+.modal{
+  display:none;position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.58);
+  align-items:center;justify-content:center;padding:18px;
+}
+.modal.on{display:flex}
+.mbox{
+  background:#fff;border-radius:24px;max-width:740px;width:100%;max-height:88vh;overflow:auto;
+  padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.3);
+}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.mhead h3{margin:0;font-size:21px;font-weight:900}
+.mclose{border:0;background:#F1F5F9;width:38px;height:38px;border-radius:50%;font-size:18px;font-weight:900;cursor:pointer}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:14px;font-weight:900;color:#475569;margin-bottom:6px}
+.field input{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;font-size:15px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{
+  background:#F0FDFA;color:#115E59;padding:8px 13px;border-radius:999px;font-size:14px;font-weight:900;
+  display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:2px solid #CCFBF1;
+}
+.chip.cur{border-color:#0F766E;background:#CCFBF1}
+.chip button{border:0;background:transparent;color:#0F766E;font-weight:900;cursor:pointer;font-size:16px;padding:0}
+table.logtbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+table.logtbl th,table.logtbl td{border:1px solid #CBD5E1;padding:9px 10px;text-align:left}
+table.logtbl th{background:#F1F5F9;font-weight:900;color:#334155}
+.report-head{
+  border:2px solid #0F766E;border-radius:14px;padding:14px 16px;background:#F0FDFA;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;font-weight:700;margin-bottom:12px;
+}
+.legal-foot{
+  margin-top:14px;font-size:12px;color:#64748B;background:#F8FAFC;padding:10px 12px;border-radius:10px;line-height:1.5;
+}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:100;
+  background:#115E59;color:#fff;padding:13px 22px;border-radius:999px;font-size:15px;font-weight:800;
+  box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.2s;
+}
+.toast.on{opacity:1}
+
+@media print{
+  body *{visibility:hidden}
+  #logModal,#logModal *{visibility:visible}
+  #logModal{position:fixed;inset:0;background:#fff;padding:0}
+  #logModal .mbox{box-shadow:none;max-width:none;max-height:none;padding:12px}
+  .no-print{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-badge">NARUUN PLAY SILVER</span>
+    <div>
+      <div style="font-weight:900;font-size:16px">나른플레이 실버</div>
+      <div class="brand-sub">주간보호센터 · 경로당 인지·신체활동 지원 (시제품)</div>
+    </div>
+  </div>
+
+  <div class="seg" id="postureSeg" aria-label="자세 선택">
+    <button data-v="seated" class="on">🪑 앉아서 (기본)</button>
+    <button data-v="standing">🧍 서서</button>
+  </div>
+
+  <div class="seg" id="speedSeg" aria-label="진행 속도">
+    <button data-v="slow" class="on">🐢 천천히</button>
+    <button data-v="normal">🚶 보통</button>
+    <button data-v="brisk">✨ 활기차게</button>
+  </div>
+
+  <div class="seg" id="modeSeg" aria-label="참여 형태">
+    <button data-v="solo" class="on">1인 집중</button>
+    <button data-v="pair">2인 짝꿍</button>
+    <button data-v="group">단체 체조</button>
+  </div>
+
+  <button class="tbtn on" id="voiceBtn" type="button">🔊 음성 켜짐</button>
+  <button class="tbtn" id="camBtn" type="button">🖱 시연 모드 (클릭해 카메라 켜기)</button>
+  <button class="tbtn" id="rosterBtn" type="button">👴 어르신 명단</button>
+  <button class="tbtn" id="logBtn" type="button">📋 활동 일지 (<span id="logCount">0</span>)</button>
+</header>
+
+<main class="wrap">
+  <section class="senior-bar">
+    <div class="senior-info">
+      <div class="senior-av" id="curAvatar">김</div>
+      <div>
+        <div class="senior-sub"><span id="centerLabel">나른 주간보호센터</span> · 지금 참여 어르신</div>
+        <div class="senior-name">
+          <span id="curSeniorName">김영순 어르신</span>
+          <span class="cal-tag" id="calTag">팔 높이: 표준</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn-big" id="prevSeniorBtn" type="button">◀ 이전</button>
+      <button class="btn-big pri" id="nextSeniorBtn" type="button">다음 어르신 ▶</button>
+      <button class="btn-big amber" id="calBtn" type="button">🙋 팔 높이 3초 보정</button>
+    </div>
+  </section>
+
+  <div class="sec-head">
+    <h2>오늘의 인지 · 신체활동 프로그램</h2>
+    <span>의자·휠체어에 앉아 안전하게 참여하며, 끝나면 활동 일지가 자동 정리됩니다</span>
+  </div>
+
+  <section class="grid" id="gameGrid"></section>
+
+  <div class="safety-note">
+    <b>🛡 안전 및 이용 안내:</b>
+    ① 위험한 점프·급격한 회피 동작 없이 <b>앉아서 하는 상체 활동</b>을 기본으로 합니다.
+    ② 어르신의 팔 가동범위가 좁을 때는 <b>[팔 높이 3초 보정]</b>으로 편안한 높이까지만 들어도 100% 인식되게 맞출 수 있습니다.
+    ③ 본 프로그램과 활동 일지는 의학적 평가·진단이나 치매 예방·치료 효능을 보장하지 않으며, <b>신체활동 지원 및 인지 자극 참여 기록</b> 용도입니다.
+  </div>
+</main>
+
+<div id="stageWrap">
+  <div class="stage-top">
+    <span class="st-badge" id="stTitle">제철 과일 따기</span>
+    <span class="st-who" id="stWho">김영순 어르신</span>
+    <span class="st-mode" id="stMode">앉아서 · 천천히 · 1인 집중 · 시연 모드</span>
+    <button class="rbtn" id="stVoiceBtn" type="button">🔊 음성</button>
+    <button class="rbtn" id="stCamBtn" type="button">📷 카메라 전환</button>
+  </div>
+  <div class="stage-mid">
+    <canvas id="cv" width="1280" height="720"></canvas>
+    <video id="video" playsinline muted></video>
+
+    <div class="overlay" id="resultOverlay">
+      <div class="ov-card">
+        <div style="font-size:52px">👏💐</div>
+        <h2 id="resTitle">정말 잘하셨습니다!</h2>
+        <div class="ov-sub" id="resSub">활동 기록이 일지에 자동 저장되었습니다</div>
+        <div class="ov-box" id="resBox"></div>
+        <div class="ov-acts">
+          <button style="background:#0F766E;color:#fff" id="resNextBtn" type="button">👴 다음 어르신 진행</button>
+          <button style="background:#D97706;color:#fff" id="resLogBtn" type="button">📋 활동 일지 보기</button>
+          <button style="background:#0284C7;color:#fff" id="resRetryBtn" type="button">🔄 한 번 더 하기</button>
+          <button style="background:#E2E8F0;color:#1E293B" id="resHomeBtn" type="button">🏠 목록으로</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="calOverlay">
+      <div class="ov-card" style="border-color:#D97706">
+        <div style="font-size:48px">🙋</div>
+        <h2 style="color:#92400E">어르신 팔 높이 맞춤 보정</h2>
+        <div class="ov-sub" id="calGuide">어르신이 무리 없이 편하게 올릴 수 있는 높이까지 팔을 들어 주세요.</div>
+        <div class="ov-box" id="calStatus" style="text-align:center;font-weight:900;font-size:18px">
+          카메라 또는 마우스로 편한 높이를 맞춘 뒤 [이 높이로 저장]을 눌러 주세요.
+        </div>
+        <div class="ov-acts">
+          <button style="background:#D97706;color:#fff" id="calSaveBtn" type="button">✓ 이 높이로 저장</button>
+          <button style="background:#E2E8F0;color:#1E293B" id="calResetBtn" type="button">표준으로 초기화</button>
+          <button style="grid-column:1/-1;background:#334155;color:#fff" id="calCloseBtn" type="button">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="remote">
+    <button class="rbtn amber" id="rmPause" type="button">⏸ 잠시 쉬기 (Space)</button>
+    <button class="rbtn sky" id="rmHint" type="button">💡 힌트 드리기 (H)</button>
+    <button class="rbtn" id="rmSkip" type="button">⏭ 다음 문제 (N)</button>
+    <button class="rbtn teal" id="rmNextSenior" type="button">👴 다음 어르신</button>
+    <button class="rbtn stop" id="rmStop" type="button">🛑 안전 중단 / 나가기 (Esc)</button>
+  </div>
+</div>
+
+<div class="modal" id="rosterModal">
+  <div class="mbox">
+    <div class="mhead">
+      <h3>👴 어르신 명단 관리</h3>
+      <button class="mclose" data-close="rosterModal" type="button">✕</button>
+    </div>
+    <div class="field">
+      <label for="centerNameInp">기관명 (활동 일지 상단에 표시)</label>
+      <input id="centerNameInp" type="text" placeholder="예: 나른 주간보호센터">
+    </div>
+    <div class="field">
+      <label for="addSeniorInp">어르신 성함 또는 별칭·번호 추가 (이 PC에만 저장)</label>
+      <div style="display:flex;gap:8px">
+        <input id="addSeniorInp" type="text" placeholder="예: 김영순 어르신 또는 1번 어르신">
+        <button class="btn-big pri" id="addSeniorBtn" type="button" style="white-space:nowrap">추가</button>
+      </div>
+      <div class="chips" id="rosterChips"></div>
+    </div>
+    <p style="font-size:12px;color:#64748B;margin:10px 0 0">※ 개인정보 최소화를 위해 실명 대신 별칭이나 번호를 사용하실 수 있으며, 외부 서버로 전송되지 않고 이 PC에만 저장됩니다.</p>
+  </div>
+</div>
+
+<div class="modal" id="logModal">
+  <div class="mbox">
+    <div class="mhead">
+      <h3>📋 인지·신체활동 참여 일지</h3>
+      <button class="mclose no-print" data-close="logModal" type="button">✕</button>
+    </div>
+    <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn-big pri" id="printLogBtn" type="button">🖨 활동 일지 인쇄 / PDF 저장</button>
+      <button class="btn-big" id="clearLogBtn" type="button" style="color:#B91C1C">기록 비우기</button>
+    </div>
+    <div class="report-head">
+      <div>기관명: <b id="repCenter">나른 주간보호센터</b></div>
+      <div>작성일: <b id="repDate"></b></div>
+      <div>담당자 서명: ____________</div>
+    </div>
+    <table class="logtbl">
+      <thead><tr><th>시각</th><th>참여 어르신</th><th>프로그램</th><th>활동 영역</th><th>자세/수행 내용</th></tr></thead>
+      <tbody id="logTbody"></tbody>
+    </table>
+    <div class="legal-foot">
+      ※ 본 기록은 나른플레이 실버(NARUUN PLAY SILVER)를 활용한 인지 자극 및 신체활동 참여 기록이며, 의학적 평가·진단 또는 치매 예방·치료 효능 판정이 아닙니다.
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>

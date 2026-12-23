@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>나른플레이 키즈 · NARUUN PLAY KIDS (시제품)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+:root{
+  --bg:#FFFBF2; --card:#FFFFFF; --ink:#1E293B; --muted:#64748B; --line:#E7DEC8;
+  --brand:#FF7A2F; --brand2:#FFB703; --mint:#10B981; --sky:#0EA5E9; --pink:#EC4899; --purple:#8B5CF6;
+  --shadow:0 8px 24px rgba(120,80,20,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font-family:inherit}
+
+.topbar{
+  position:sticky;top:0;z-index:30;background:#fff;border-bottom:2px solid var(--line);
+  padding:10px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;
+  box-shadow:0 4px 14px rgba(0,0,0,.04);
+}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand-badge{
+  background:linear-gradient(135deg,#FF7A2F,#FFB703);color:#fff;font-weight:900;
+  padding:7px 13px;border-radius:14px;font-size:15px;letter-spacing:.3px;box-shadow:0 3px 0 #D95B16;
+}
+.brand-sub{font-size:13px;font-weight:700;color:var(--muted)}
+.seg{display:inline-flex;background:#F5EFE0;padding:4px;border-radius:12px;gap:3px}
+.seg button{
+  border:0;background:transparent;padding:7px 12px;border-radius:9px;font-size:13px;font-weight:700;
+  color:#64748B;cursor:pointer;transition:.15s;
+}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.tbtn{
+  border:2px solid var(--line);background:#fff;color:var(--ink);padding:7px 13px;border-radius:12px;
+  font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s;
+}
+.tbtn:hover{border-color:var(--brand);background:#FFF7ED}
+.tbtn.on{background:#ECFDF5;border-color:#10B981;color:#065F46}
+.tbtn.cam-on{background:#E0F2FE;border-color:#0EA5E9;color:#0369A1}
+
+.wrap{max-width:1180px;margin:0 auto;padding:20px 20px 40px}
+.turn-bar{
+  background:linear-gradient(135deg,#FFF3D6,#FFE8C2);border:2px solid #FCD34D;border-radius:20px;
+  padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:22px;
+}
+.turn-info{display:flex;align-items:center;gap:12px;margin-right:auto}
+.turn-avatar{
+  width:50px;height:50px;border-radius:50%;background:#FF7A2F;color:#fff;font-size:24px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #C2410C;
+}
+.turn-label{font-size:13px;font-weight:700;color:#92400E}
+.turn-name{font-size:22px;font-weight:900;color:#451A03}
+.turn-btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn-pill{
+  border:0;border-radius:14px;padding:10px 16px;font-size:14px;font-weight:900;cursor:pointer;
+  background:#fff;color:#451A03;box-shadow:0 3px 0 #E5C17B;transition:.12s;
+}
+.btn-pill:active{transform:translateY(2px);box-shadow:0 1px 0 #E5C17B}
+.btn-pill.pri{background:#FF7A2F;color:#fff;box-shadow:0 3px 0 #C2410C}
+
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 14px}
+.sec-head h2{margin:0;font-size:20px;font-weight:900}
+.sec-head span{font-size:13px;font-weight:700;color:var(--muted)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{
+  background:var(--card);border:2px solid var(--line);border-radius:24px;padding:20px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;cursor:pointer;
+  transition:transform .16s,border-color .16s;position:relative;overflow:hidden;
+}
+.card:hover{transform:translateY(-4px);border-color:var(--c,var(--brand))}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-ico{
+  width:62px;height:62px;border-radius:18px;display:flex;align-items:center;justify-content:center;
+  font-size:34px;background:var(--bgc,#FEF3C7);
+}
+.nuri-tag{
+  font-size:12px;font-weight:900;padding:5px 10px;border-radius:999px;
+  background:var(--bgc,#FEF3C7);color:var(--tc,#92400E);
+}
+.card h3{margin:2px 0 0;font-size:21px;font-weight:900}
+.card p{margin:0;font-size:14px;color:var(--muted);line-height:1.5;word-break:keep-all}
+.card-meta{font-size:12px;font-weight:700;color:#475569;background:#F8FAFC;padding:8px 11px;border-radius:12px}
+.card-go{
+  margin-top:auto;border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:900;
+  color:#fff;background:var(--c,var(--brand));cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18);
+}
+
+.guide-box{
+  margin-top:22px;background:#fff;border:2px dashed #CBD5E1;border-radius:18px;padding:14px 18px;
+  font-size:13px;color:#475569;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;
+}
+.guide-box b{color:var(--ink)}
+
+#stageWrap{
+  display:none;position:fixed;inset:0;z-index:50;background:#0F172A;
+  flex-direction:column;
+}
+#stageWrap.on{display:flex}
+.stage-top{
+  background:rgba(15,23,42,.92);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid rgba(255,255,255,.12);flex-wrap:wrap;
+}
+.st-badge{background:#FF7A2F;color:#fff;padding:5px 12px;border-radius:999px;font-weight:900;font-size:14px}
+.st-who{font-size:16px;font-weight:900;color:#FDE047}
+.st-mode{font-size:13px;font-weight:700;color:#CBD5E1;margin-right:auto}
+.stage-mid{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0B1324}
+#cv{max-width:100%;max-height:100%;aspect-ratio:16/9;background:#10223A;border-radius:12px;touch-action:none;cursor:pointer}
+#video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
+
+.remote{
+  background:#1E293B;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;
+  border-top:2px solid rgba(255,255,255,.1);
+}
+.rbtn{
+  border:0;border-radius:14px;padding:11px 16px;font-size:14px;font-weight:900;cursor:pointer;
+  background:#334155;color:#fff;display:inline-flex;align-items:center;gap:6px;transition:.12s;
+}
+.rbtn:hover{background:#475569}
+.rbtn.amber{background:#F59E0B;color:#271300}
+.rbtn.mint{background:#10B981;color:#fff}
+.rbtn.sky{background:#0EA5E9;color:#fff}
+.rbtn.red{background:#EF4444;color:#fff}
+
+#resultModal{
+  display:none;position:absolute;inset:0;background:rgba(15,23,42,.78);
+  align-items:center;justify-content:center;padding:20px;z-index:10;
+}
+#resultModal.on{display:flex}
+.res-card{
+  background:#FFFBF2;color:var(--ink);border-radius:28px;padding:28px 30px;max-width:520px;width:100%;
+  text-align:center;border:4px solid #FBBF24;box-shadow:0 20px 50px rgba(0,0,0,.45);
+}
+.res-stars{font-size:48px;letter-spacing:6px;margin-bottom:6px}
+.res-card h2{margin:0 0 8px;font-size:28px;font-weight:900;color:#B45309}
+.res-sub{font-size:15px;font-weight:700;color:#475569;margin-bottom:16px}
+.res-box{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:18px;text-align:left;font-size:14px;line-height:1.7}
+.res-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.res-acts button{border:0;border-radius:14px;padding:13px;font-size:15px;font-weight:900;cursor:pointer}
+
+.modal{
+  display:none;position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.55);
+  align-items:center;justify-content:center;padding:18px;
+}
+.modal.on{display:flex}
+.mbox{
+  background:#fff;border-radius:24px;max-width:680px;width:100%;max-height:88vh;overflow:auto;
+  padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.3);
+}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.mhead h3{margin:0;font-size:20px;font-weight:900}
+.mclose{border:0;background:#F1F5F9;width:36px;height:36px;border-radius:50%;font-size:18px;font-weight:900;cursor:pointer}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:900;color:#475569;margin-bottom:6px}
+.field input{
+  width:100%;padding:11px 14px;border:2px solid var(--line);border-radius:12px;font-size:15px;font-weight:700;
+}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{
+  background:#FEF3C7;color:#78350F;padding:7px 12px;border-radius:999px;font-size:14px;font-weight:900;
+  display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:2px solid transparent;
+}
+.chip.cur{border-color:#FF7A2F;background:#FFEDD5}
+.chip button{border:0;background:transparent;color:#B45309;font-weight:900;cursor:pointer;font-size:15px;padding:0}
+table.logtbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+table.logtbl th,table.logtbl td{border-bottom:1px solid #E2E8F0;padding:9px 8px;text-align:left}
+table.logtbl th{background:#F8FAFC;font-weight:900;color:#475569}
+.notice-preview{
+  background:#FFFBEB;border:2px solid #FDE68A;border-radius:14px;padding:12px 14px;
+  font-size:13px;line-height:1.6;white-space:pre-wrap;margin-top:12px;
+}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:100;
+  background:#1E293B;color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:800;
+  box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.2s;
+}
+.toast.on{opacity:1}
+
+@media print{
+  body *{visibility:hidden}
+  #logModal,#logModal *{visibility:visible}
+  #logModal{position:fixed;inset:0;background:#fff;padding:0}
+  #logModal .mbox{box-shadow:none;max-width:none;max-height:none}
+  .no-print{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-badge">NARUUN PLAY KIDS</span>
+    <div>
+      <div style="font-weight:900;font-size:16px">나른플레이 키즈</div>
+      <div class="brand-sub">유치원 · 어린이집 신체·교육 활동 (시제품)</div>
+    </div>
+  </div>
+
+  <div class="seg" id="ageSeg" aria-label="연령 선택">
+    <button data-v="3">만 3세</button>
+    <button data-v="4" class="on">만 4세</button>
+    <button data-v="5">만 5세</button>
+  </div>
+
+  <div class="seg" id="modeSeg" aria-label="참여 인원 모드">
+    <button data-v="solo" class="on">1인 발표</button>
+    <button data-v="pair">2인 짝꿍</button>
+    <button data-v="group">반 전체 단체</button>
+  </div>
+
+  <button class="tbtn on" id="voiceBtn" type="button">🔊 음성 켜짐</button>
+  <button class="tbtn" id="camBtn" type="button">🖱 시연 모드 (클릭해 카메라 켜기)</button>
+  <button class="tbtn" id="rosterBtn" type="button">👧 우리 반 관리</button>
+  <button class="tbtn" id="logBtn" type="button">📋 활동 일지 (<span id="logCount">0</span>)</button>
+</header>
+
+<main class="wrap">
+  <section class="turn-bar">
+    <div class="turn-info">
+      <div class="turn-avatar" id="curAvatar">민</div>
+      <div>
+        <div class="turn-label"><span id="classLabel">햇살반</span> · 지금 차례 친구</div>
+        <div class="turn-name" id="curChildName">민준</div>
+      </div>
+    </div>
+    <div class="turn-btns">
+      <button class="btn-pill" id="prevChildBtn" type="button">◀ 이전 친구</button>
+      <button class="btn-pill pri" id="nextChildBtn" type="button">다음 친구 ▶</button>
+      <button class="btn-pill" id="editRosterQuick" type="button">명단 수정</button>
+    </div>
+  </section>
+
+  <div class="sec-head">
+    <h2>오늘의 누리과정 신체놀이</h2>
+    <span>선생님이 카드를 누르면 음성 안내와 함께 바로 시작돼요</span>
+  </div>
+
+  <section class="grid" id="gameGrid"></section>
+
+  <div class="guide-box">
+    <div><b>💡 선생님 간편 사용법:</b></div>
+    <div>1) 위에서 <b>연령·참여 모드</b>를 고르고</div>
+    <div>2) <b>활동 카드</b>를 눌러 바로 시작하세요.</div>
+    <div>3) 카메라가 없어도 <b>마우스 움직임/클릭</b>으로 전체 흐름을 바로 체험할 수 있습니다.</div>
+  </div>
+</main>
+
+<div id="stageWrap">
+  <div class="stage-top">
+    <span class="st-badge" id="stTitle">과일 따기</span>
+    <span class="st-who" id="stWho">민준 차례</span>
+    <span class="st-mode" id="stMode">만 4세 · 1인 발표 · 시연 모드</span>
+    <button class="rbtn" id="stVoiceBtn" type="button">🔊 음성</button>
+    <button class="rbtn" id="stCamBtn" type="button">📷 카메라 전환</button>
+  </div>
+  <div class="stage-mid">
+    <canvas id="cv" width="1280" height="720"></canvas>
+    <video id="video" playsinline muted></video>
+    <div id="resultModal">
+      <div class="res-card">
+        <div class="res-stars" id="resStars">⭐⭐⭐</div>
+        <h2 id="resTitle">참 잘했어요!</h2>
+        <div class="res-sub" id="resSub">민준 친구가 활동을 멋지게 마쳤어요</div>
+        <div class="res-box" id="resBox"></div>
+        <div class="res-acts">
+          <button style="background:#0EA5E9;color:#fff" id="resSnapBtn" type="button">📸 알림장 사진 저장</button>
+          <button style="background:#FF7A2F;color:#fff" id="resNextBtn" type="button">👧 다음 친구 바로 시작</button>
+          <button style="background:#10B981;color:#fff" id="resRetryBtn" type="button">🔄 한 번 더 하기</button>
+          <button style="background:#E2E8F0;color:#1E293B" id="resHomeBtn" type="button">🏠 수업 목록</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="remote">
+    <button class="rbtn amber" id="rmPause" type="button">⏸ 일시정지 (Space)</button>
+    <button class="rbtn sky" id="rmHint" type="button">💡 힌트 주기 (H)</button>
+    <button class="rbtn" id="rmSkip" type="button">⏭ 다음 문제 (N)</button>
+    <button class="rbtn mint" id="rmNextKid" type="button">👧 다음 친구로</button>
+    <button class="rbtn" id="rmSnap" type="button">📸 스냅샷</button>
+    <button class="rbtn red" id="rmExit" type="button">🏠 수업 끝내기 (Esc)</button>
+  </div>
+</div>
+
+<div class="modal" id="rosterModal">
+  <div class="mbox">
+    <div class="mhead">
+      <h3>👧 우리 반 명단 관리</h3>
+      <button class="mclose" data-close="rosterModal" type="button">✕</button>
+    </div>
+    <div class="field">
+      <label for="classNameInp">반 이름</label>
+      <input id="classNameInp" type="text" placeholder="예: 햇살반, 무지개반">
+    </div>
+    <div class="field">
+      <label for="addChildInp">아이 이름 또는 별칭 추가 (이 PC에만 저장됩니다)</label>
+      <div style="display:flex;gap:8px">
+        <input id="addChildInp" type="text" placeholder="이름 입력 후 Enter 또는 추가 클릭">
+        <button class="btn-pill pri" id="addChildBtn" type="button" style="white-space:nowrap">추가</button>
+      </div>
+      <div class="chips" id="rosterChips"></div>
+    </div>
+    <p style="font-size:12px;color:#64748B;margin:10px 0 0">※ 아동 개인정보 최소 수집 원칙에 따라 이름 대신 별칭·번호를 사용해도 되며, 모든 명단은 이 기기에만 저장됩니다.</p>
+  </div>
+</div>
+
+<div class="modal" id="logModal">
+  <div class="mbox">
+    <div class="mhead">
+      <h3>📋 오늘의 활동 일지 & 학부모 알림장</h3>
+      <button class="mclose no-print" data-close="logModal" type="button">✕</button>
+    </div>
+    <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="btn-pill pri" id="copyNoticeBtn" type="button">📋 알림장 문구 복사</button>
+      <button class="btn-pill" id="printLogBtn" type="button">🖨 활동 일지 인쇄</button>
+      <button class="btn-pill" id="clearLogBtn" type="button" style="color:#DC2626">기록 비우기</button>
+    </div>
+    <div class="notice-preview" id="noticePreview"></div>
+    <table class="logtbl">
+      <thead><tr><th>시각</th><th>참여</th><th>활동</th><th>누리과정 영역</th><th>결과</th></tr></thead>
+      <tbody id="logTbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
