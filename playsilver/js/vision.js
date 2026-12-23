@@ -142,7 +142,7 @@ export class SilverVision {
       gr.addColorStop(0, '#13313B'); gr.addColorStop(1, '#1E3F38');
       g.fillStyle = gr; g.fillRect(0, 0, W, H);
       g.save(); g.fillStyle = '#FFFDF7'; g.font = '900 32px "Noto Sans KR",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(this.loading ? '📷 카메라와 상체 인식을 켜는 중…' : (this.err || '카메라를 연결해 주세요'), W / 2, H / 2);
+      g.fillText(this.loading ? '카메라와 상체 인식을 켜는 중입니다…' : (this.err || '카메라를 연결해 주세요'), W / 2, H / 2);
       g.restore();
     }
   }
@@ -151,10 +151,11 @@ export class SilverVision {
     for (const h of this.hands()) {
       g.save();
       g.beginPath(); g.arc(h.x, h.y, 38, 0, Math.PI * 2);
-      g.fillStyle = 'rgba(253,224,71,.32)'; g.fill();
-      g.strokeStyle = '#FDE047'; g.lineWidth = 6; g.stroke();
-      g.font = '32px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('🤚', h.x, h.y + 2);
+      g.fillStyle = 'rgba(246,211,101,.28)'; g.fill();
+      g.strokeStyle = '#F6D365'; g.lineWidth = 5; g.stroke();
+      g.beginPath(); g.arc(h.x, h.y, 12, 0, Math.PI * 2);
+      g.fillStyle = '#FCF9F2'; g.fill();
+      g.strokeStyle = '#14453D'; g.lineWidth = 3; g.stroke();
       g.restore();
     }
   }

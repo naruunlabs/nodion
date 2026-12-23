@@ -64,14 +64,16 @@ function renderHeader() {
 function renderCards() {
   $('gameGrid').innerHTML = KIDS_GAMES.map(G => `
     <article class="card" data-id="${G.id}" style="--c:${G.color};--bgc:${G.bgc};--tc:${G.tc}">
-      <div class="card-top">
-        <div class="card-ico">${G.icon}</div>
+      <div class="card-art">
+        <img src="./img/card_${G.id}.jpg" alt="${G.name}">
         <span class="nuri-tag">${G.nuri}</span>
       </div>
-      <h3>${G.name}</h3>
-      <p>${G.desc}</p>
-      <div class="card-meta">${G.meta}</div>
-      <button class="card-go" type="button">바로 시작 ▶</button>
+      <div class="card-body">
+        <h3>${G.name}</h3>
+        <p>${G.desc}</p>
+        <div class="card-meta">${G.meta}</div>
+        <button class="card-go" type="button">놀이 시작 ▶</button>
+      </div>
     </article>
   `).join('');
   $('gameGrid').querySelectorAll('.card').forEach(el => {

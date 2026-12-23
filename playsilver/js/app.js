@@ -66,25 +66,27 @@ function renderHeader() {
   const mLab = { solo: '1인 집중', pair: '2인 짝꿍', group: '단체 체조' }[state.mode];
   const camTxt = vision.camOn ? '카메라 인식 중' : vision.loading ? '카메라 켜는 중…' : '카메라 꺼짐';
   $('stMode').textContent = `${pLab} · ${sLab} · ${mLab} · ${camTxt}`;
-  $('camBtn').textContent = vision.camOn ? '📷 카메라 연결됨' : vision.loading ? '📷 카메라 켜는 중…' : '📷 카메라 다시 켜기';
+  $('camBtn').textContent = vision.camOn ? '카메라 연결됨' : vision.loading ? '카메라 켜는 중…' : '카메라 다시 켜기';
   $('camBtn').classList.toggle('cam-on', vision.camOn);
-  $('stCamBtn').textContent = vision.camOn ? '📷 카메라 켜짐' : '📷 카메라 켜기';
-  $('voiceBtn').textContent = voiceOn ? '🔊 음성 켜짐' : '🔇 음성 꺼짐';
+  $('stCamBtn').textContent = vision.camOn ? '카메라 켜짐' : '카메라 켜기';
+  $('voiceBtn').textContent = voiceOn ? '음성 켜짐' : '음성 꺼짐';
   $('voiceBtn').classList.toggle('on', voiceOn);
-  $('stVoiceBtn').textContent = voiceOn ? '🔊 음성 켜짐' : '🔇 음성 꺼짐';
+  $('stVoiceBtn').textContent = voiceOn ? '음성 켜짐' : '음성 꺼짐';
 }
 
 function renderCards() {
   $('gameGrid').innerHTML = SILVER_GAMES.map(G => `
     <article class="card" data-id="${G.id}" style="--c:${G.color};--bgc:${G.bgc};--tc:${G.tc}">
-      <div class="card-top">
-        <div class="card-ico">${G.icon}</div>
+      <div class="card-art">
+        <img src="./img/card_${G.id}.jpg" alt="${G.name}">
         <span class="domain-tag">${G.domain}</span>
       </div>
-      <h3>${G.name}</h3>
-      <p>${G.desc}</p>
-      <div class="card-meta">${G.meta}</div>
-      <button class="card-go" type="button">프로그램 시작 ▶</button>
+      <div class="card-body">
+        <h3>${G.name}</h3>
+        <p>${G.desc}</p>
+        <div class="card-meta">${G.meta}</div>
+        <button class="card-go" type="button">프로그램 시작 ▶</button>
+      </div>
     </article>
   `).join('');
   $('gameGrid').querySelectorAll('.card').forEach(el => {
@@ -101,8 +103,8 @@ function startProgram(id) {
   $('resultOverlay').classList.remove('on');
   $('calOverlay').classList.remove('on');
   $('stageWrap').classList.add('on');
-  $('stTitle').textContent = `${curMeta.icon} ${curMeta.name}`;
-  $('rmPause').textContent = '⏸ 잠시 쉬기 (Space)';
+  $('stTitle').textContent = curMeta.name;
+  $('rmPause').textContent = '잠시 쉬기 (Space)';
   renderHeader();
   sfx.ok();
   curGame = createSilverGame(id, { speed: state.speed, mode: state.mode, posture: state.posture, vision });
@@ -140,7 +142,7 @@ function openCalibration() {
   calibrating = true; running = false; curGame = null;
   $('resultOverlay').classList.remove('on');
   $('stageWrap').classList.add('on');
-  $('stTitle').textContent = '🙋 팔 높이 맞춤 보정';
+  $('stTitle').textContent = '팔 높이 맞춤 보정';
   $('calOverlay').classList.add('on');
   renderHeader();
   speak('어르신이 무리 없이 편하게 올릴 수 있는 높이까지 팔을 들어 주세요.', { priority: true });
@@ -172,7 +174,7 @@ function renderRoster() {
   $('centerNameInp').value = state.centerName;
   $('rosterChips').innerHTML = state.seniors.map((s, i) => `
     <span class="chip ${i === state.seniorIdx % Math.max(1, state.seniors.length) ? 'cur' : ''}" data-i="${i}">
-      ${s.name} ${s.armTopY > 160 ? '🙋' : ''} <button data-del="${i}" type="button" title="삭제">×</button>
+      ${s.name}${s.armTopY > 160 ? ' (맞춤)' : ''} <button data-del="${i}" type="button" title="삭제">×</button>
     </span>
   `).join('');
   $('rosterChips').querySelectorAll('.chip').forEach(el => {
@@ -243,7 +245,7 @@ $('clearLogBtn').onclick = () => { state.logs = []; save(); renderLogs(); render
 
 $('rmPause').onclick = () => {
   paused = !paused;
-  $('rmPause').textContent = paused ? '▶ 계속하기 (Space)' : '⏸ 잠시 쉬기 (Space)';
+  $('rmPause').textContent = paused ? '계속하기 (Space)' : '잠시 쉬기 (Space)';
 };
 $('rmHint').onclick = () => curGame?.hint();
 $('rmSkip').onclick = () => curGame?.skip();
@@ -288,7 +290,7 @@ function loop(now) {
       if (paused) {
         g.fillStyle = 'rgba(12,24,30,.62)'; g.fillRect(0, 0, W, H);
         g.fillStyle = '#FFFDF7'; g.font = '900 54px "Noto Sans KR",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText('⏸ 잠시 쉬어가는 시간입니다', W / 2, H / 2);
+        g.fillText('잠시 쉬어가는 시간입니다', W / 2, H / 2);
       }
     }
   }
