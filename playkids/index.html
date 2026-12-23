@@ -6,335 +6,159 @@
 <meta name="robots" content="noindex,nofollow">
 <title>나른플레이 키즈 · NARUUN PLAY KIDS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
 <style>
-:root{
-  --bg:#FFFBF0; --card:#FFFFFF; --ink:#1E293B; --muted:#64748B; --line:#EADFC7;
-  --brand:#FF7A2F; --brandD:#D45510; --sun:#FFB703; --mint:#10B981; --sky:#0EA5E9; --pink:#EC4899;
-  --shadow:0 12px 28px rgba(130,84,20,.10);
-}
 *{box-sizing:border-box}
-html,body{
-  margin:0;min-height:100%;font-family:'Noto Sans KR',sans-serif;color:var(--ink);
-  background:radial-gradient(circle at 12% 8%,#FFF3C4 0%,transparent 36%),
-             radial-gradient(circle at 88% 12%,#DFF5FF 0%,transparent 38%),
-             linear-gradient(180deg,#FFFDF7 0%,#FFF6E3 100%);
-}
-button,input{font-family:inherit}
-.jua{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:400}
-
-.topbar{
-  position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
-  border-bottom:2px solid var(--line);padding:10px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;
-  box-shadow:0 6px 18px rgba(120,80,20,.06);
-}
-.brand{display:flex;align-items:center;gap:11px;margin-right:auto}
-.brand-badge{
-  background:linear-gradient(180deg,#FF9B42,#FF6A1A);color:#fff;font-family:'Jua',sans-serif;
-  padding:8px 15px;border-radius:16px;font-size:16px;letter-spacing:.4px;
-  border:2px solid #fff;box-shadow:0 4px 0 #C84B08,0 6px 14px rgba(255,106,26,.28);
-}
-.brand-title{font-family:'Jua',sans-serif;font-size:20px;color:#1E293B;line-height:1.1}
-.brand-sub{font-size:12px;font-weight:700;color:var(--muted)}
-.seg{display:inline-flex;background:#F4ECD9;padding:4px;border-radius:14px;gap:3px;border:1px solid #E8DCC0}
-.seg button{
-  border:0;background:transparent;padding:7px 13px;border-radius:10px;font-size:13px;font-weight:800;
-  color:#64748B;cursor:pointer;transition:.15s;
-}
-.seg button.on{background:#fff;color:#D45510;box-shadow:0 2px 6px rgba(0,0,0,.1)}
-.tbtn{
-  border:2px solid var(--line);background:#fff;color:var(--ink);padding:7px 13px;border-radius:14px;
-  font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s;
-  box-shadow:0 2px 0 #E5D9BD;
-}
-.tbtn:hover{border-color:var(--brand);background:#FFF7ED}
-.tbtn.on{background:#ECFDF5;border-color:#10B981;color:#065F46;box-shadow:0 2px 0 #A7F3D0}
-.tbtn.cam-on{background:#E0F2FE;border-color:#0EA5E9;color:#0369A1;box-shadow:0 2px 0 #BAE6FD}
-
-.wrap{max-width:1200px;margin:0 auto;padding:22px 20px 44px}
-.turn-bar{
-  background:linear-gradient(135deg,#FFF4D2 0%,#FFE6B3 100%);border:3px solid #FFFFFF;
-  outline:2px solid #F5C35A;border-radius:26px;padding:14px 22px;
-  display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:24px;
-  box-shadow:0 10px 24px rgba(217,119,6,.12);
-}
-.turn-info{display:flex;align-items:center;gap:14px;margin-right:auto}
-.turn-avatar{
-  width:56px;height:56px;border-radius:50%;background:linear-gradient(180deg,#FF9838,#FF6A1A);
-  color:#fff;font-family:'Jua',sans-serif;font-size:28px;border:3px solid #fff;
-  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #C84B08;
-}
-.turn-label{font-size:13px;font-weight:800;color:#9A5208}
-.turn-name{font-family:'Jua',sans-serif;font-size:28px;color:#451A03;line-height:1.1}
-.turn-btns{display:flex;gap:8px;flex-wrap:wrap}
-.btn-pill{
-  border:2px solid #fff;border-radius:16px;padding:10px 16px;font-size:14px;font-weight:900;cursor:pointer;
-  background:#fff;color:#451A03;box-shadow:0 4px 0 #E0BA6F;transition:.12s;
-}
-.btn-pill:active{transform:translateY(2px);box-shadow:0 1px 0 #E0BA6F}
-.btn-pill.pri{background:linear-gradient(180deg,#FF9233,#FF6A1A);color:#fff;box-shadow:0 4px 0 #C2410C}
-
-.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 16px;gap:10px;flex-wrap:wrap}
-.sec-head h2{margin:0;font-family:'Jua',sans-serif;font-size:26px;color:#1E293B}
-.sec-head span{font-size:13px;font-weight:700;color:var(--muted)}
-
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:20px}
-.card{
-  background:var(--card);border:3px solid #fff;outline:2px solid var(--line);border-radius:28px;
-  overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;cursor:pointer;
-  transition:transform .18s,outline-color .18s,box-shadow .18s;
-}
-.card:hover{transform:translateY(-6px);outline-color:var(--c,var(--brand));box-shadow:0 18px 36px rgba(130,84,20,.16)}
-.card-art{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--bgc,#FEF3C7)}
-.card-art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
-.card:hover .card-art img{transform:scale(1.06)}
-.nuri-tag{
-  position:absolute;top:12px;left:12px;font-size:12px;font-weight:900;padding:6px 12px;border-radius:999px;
-  background:rgba(255,255,255,.94);color:var(--tc,#92400E);border:2px solid var(--c,#FF7A2F);
-  box-shadow:0 4px 10px rgba(0,0,0,.12);
-}
-.card-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
-.card h3{margin:0;font-family:'Jua',sans-serif;font-size:25px;color:#1E293B;letter-spacing:.2px}
-.card p{margin:0;font-size:14px;color:var(--muted);line-height:1.55;word-break:keep-all}
-.card-meta{font-size:12px;font-weight:800;color:#475569;background:#FAF7F0;border:1px solid #EFE7D4;padding:8px 12px;border-radius:12px}
-.card-go{
-  margin-top:auto;border:2px solid rgba(255,255,255,.5);border-radius:16px;padding:12px;
-  font-family:'Jua',sans-serif;font-size:19px;letter-spacing:.4px;color:#fff;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--c,#FF7A2F) 84%,#fff),var(--c,#FF7A2F));
-  cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:.12s;
-}
-.card:active .card-go{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
-
-.guide-box{
-  margin-top:24px;background:rgba(255,255,255,.86);border:2px dashed #DECFA9;border-radius:20px;padding:14px 20px;
-  font-size:13px;color:#475569;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;
-}
-.guide-box b{color:var(--ink)}
-
-#stageWrap{display:none;position:fixed;inset:0;z-index:50;background:#102235;flex-direction:column}
-#stageWrap.on{display:flex}
-.stage-top{
-  background:linear-gradient(90deg,#15304A,#1D3E5E);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:12px;
-  border-bottom:2px solid rgba(255,255,255,.14);flex-wrap:wrap;
-}
-.st-badge{background:linear-gradient(180deg,#FF9233,#FF6A1A);color:#fff;padding:6px 14px;border-radius:999px;font-family:'Jua',sans-serif;font-size:17px}
-.st-who{font-family:'Jua',sans-serif;font-size:20px;color:#FDE047}
-.st-mode{font-size:13px;font-weight:700;color:#CBD5E1;margin-right:auto}
-.stage-mid{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0C1B2B}
-#cv{max-width:100%;max-height:100%;aspect-ratio:16/9;background:#10223A;border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.4);touch-action:none}
+html,body{margin:0;width:100%;height:100%;background:#06111F;overflow:hidden;font-family:'Noto Sans KR',sans-serif;color:#F8FAFC}
+#cv{display:block;width:100vw;height:100vh;touch-action:none}
 #video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 
-.remote{
-  background:#17324D;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;
-  border-top:2px solid rgba(255,255,255,.14);
+.dock{
+  position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;
+  display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;
+  background:rgba(12,24,42,.74);backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.22);
+  box-shadow:0 10px 28px rgba(0,0,0,.35);max-width:96vw;flex-wrap:wrap;justify-content:center;
 }
-.rbtn{
-  border:0;border-radius:14px;padding:11px 16px;font-size:14px;font-weight:900;cursor:pointer;
-  background:#2B4C6D;color:#fff;display:inline-flex;align-items:center;gap:6px;transition:.12s;
-  box-shadow:0 3px 0 rgba(0,0,0,.25);
+.dbtn{
+  border:0;border-radius:999px;padding:8px 14px;font:800 13px 'Noto Sans KR',sans-serif;
+  background:rgba(255,255,255,.12);color:#F8FAFC;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.14s;
 }
-.rbtn:hover{filter:brightness(1.1)}
-.rbtn.amber{background:#F59E0B;color:#271300}
-.rbtn.mint{background:#10B981;color:#fff}
-.rbtn.sky{background:#0EA5E9;color:#fff}
-.rbtn.red{background:#EF4444;color:#fff}
+.dbtn:hover{background:rgba(255,255,255,.24)}
+.dbtn.hi{background:linear-gradient(180deg,#FF9838,#FF6A1A);color:#fff}
+.dbtn.mint{background:#10B981;color:#fff}
+.dbtn.sky{background:#0EA5E9;color:#fff}
+.dbtn.amber{background:#F59E0B;color:#271300}
+.dbtn.red{background:#EF4444;color:#fff}
+.dbtn[hidden]{display:none}
+.dsep{width:1px;height:20px;background:rgba(255,255,255,.18)}
 
-#resultModal{
-  display:none;position:absolute;inset:0;background:rgba(15,23,42,.74);
-  align-items:center;justify-content:center;padding:20px;z-index:10;
+#fsBtn{
+  position:fixed;top:14px;right:14px;z-index:22;border:1.5px solid rgba(255,255,255,.3);
+  background:rgba(12,24,42,.66);backdrop-filter:blur(8px);color:#fff;border-radius:999px;
+  padding:8px 15px;font:800 13px 'Noto Sans KR',sans-serif;cursor:pointer;
 }
-#resultModal.on{display:flex}
-.res-card{
-  background:#FFFDF5;color:var(--ink);border-radius:30px;padding:28px 30px;max-width:520px;width:100%;
-  text-align:center;border:5px solid #FBBF24;box-shadow:0 24px 54px rgba(0,0,0,.45);
-}
-.res-stars{font-size:50px;letter-spacing:8px;margin-bottom:6px}
-.res-card h2{margin:0 0 8px;font-family:'Jua',sans-serif;font-size:32px;color:#C2410C}
-.res-sub{font-size:15px;font-weight:700;color:#475569;margin-bottom:16px}
-.res-box{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:18px;text-align:left;font-size:14px;line-height:1.7}
-.res-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.res-acts button{border:0;border-radius:15px;padding:13px;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+#fsBtn[hidden]{display:none}
 
-.modal{
-  display:none;position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.55);
-  align-items:center;justify-content:center;padding:18px;
+.drawer-bg{
+  display:none;position:fixed;inset:0;z-index:40;background:rgba(5,12,24,.58);backdrop-filter:blur(4px);
+  justify-content:flex-end;
 }
-.modal.on{display:flex}
-.mbox{
-  background:#fff;border-radius:26px;max-width:680px;width:100%;max-height:88vh;overflow:auto;
-  padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.3);border:3px solid #FDE68A;
+.drawer-bg.on{display:flex}
+.drawer{
+  width:min(440px,94vw);height:100%;background:#0F1E34;color:#F1F5F9;padding:22px;overflow:auto;
+  border-left:1.5px solid rgba(255,255,255,.16);box-shadow:-16px 0 40px rgba(0,0,0,.45);
+  display:flex;flex-direction:column;gap:18px;
 }
-.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.mhead h3{margin:0;font-family:'Jua',sans-serif;font-size:24px}
-.mclose{border:0;background:#F1F5F9;width:36px;height:36px;border-radius:50%;font-size:18px;font-weight:900;cursor:pointer}
-.field{margin-bottom:14px}
-.field label{display:block;font-size:13px;font-weight:900;color:#475569;margin-bottom:6px}
-.field input{width:100%;padding:11px 14px;border:2px solid var(--line);border-radius:12px;font-size:15px;font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.dhead{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:12px}
+.dhead h3{margin:0;font:400 22px 'Jua','Noto Sans KR',sans-serif;color:#FDE047}
+.dclose{border:0;background:rgba(255,255,255,.12);color:#fff;width:34px;height:34px;border-radius:50%;font-size:16px;font-weight:900;cursor:pointer}
+.sec{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px}
+.sec-t{font-size:12px;font-weight:900;color:#93C5FD;letter-spacing:.6px;margin-bottom:10px}
+.seg{display:flex;gap:6px}
+.seg button{
+  flex:1;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#CBD5E1;
+  padding:9px 8px;border-radius:11px;font:800 13px 'Noto Sans KR',sans-serif;cursor:pointer;
+}
+.seg button.on{background:#FF7A2F;border-color:#FFB703;color:#fff}
+.inp-row{display:flex;gap:8px;margin-top:8px}
+.inp{
+  width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.2);
+  background:#091322;color:#fff;font:700 14px 'Noto Sans KR',sans-serif;
+}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chip{
-  background:#FEF3C7;color:#78350F;padding:7px 13px;border-radius:999px;font-size:14px;font-weight:900;
-  display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:2px solid transparent;
+  background:rgba(255,255,255,.1);color:#F8FAFC;padding:6px 11px;border-radius:999px;font-size:13px;font-weight:800;
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:1.5px solid transparent;
 }
-.chip.cur{border-color:#FF7A2F;background:#FFEDD5}
-.chip button{border:0;background:transparent;color:#B45309;font-weight:900;cursor:pointer;font-size:15px;padding:0}
-table.logtbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
-table.logtbl th,table.logtbl td{border-bottom:1px solid #E2E8F0;padding:9px 8px;text-align:left}
-table.logtbl th{background:#FFFBEB;font-weight:900;color:#78350F}
-.notice-preview{
-  background:#FFFBEB;border:2px solid #FDE68A;border-radius:14px;padding:12px 14px;
-  font-size:13px;line-height:1.6;white-space:pre-wrap;margin-top:12px;
+.chip.cur{border-color:#FACC15;background:rgba(250,204,21,.2);color:#FEF08A}
+.chip button{border:0;background:transparent;color:#FCA5A5;font-weight:900;cursor:pointer;padding:0;font-size:14px}
+.notice{
+  background:#091322;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 12px;
+  font-size:12.5px;line-height:1.6;color:#E2E8F0;white-space:pre-wrap;margin-top:8px;
 }
+table.logtbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+table.logtbl th,table.logtbl td{border-bottom:1px solid rgba(255,255,255,.1);padding:7px 5px;text-align:left}
+table.logtbl th{color:#93C5FD}
+
 .toast{
-  position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:100;
-  background:#1E293B;color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:800;
-  box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.2s;
+  position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:60;
+  background:rgba(15,30,52,.92);color:#FEF08A;border:1.5px solid #FACC15;padding:10px 20px;
+  border-radius:999px;font:800 14px 'Noto Sans KR',sans-serif;opacity:0;pointer-events:none;transition:.2s;
 }
 .toast.on{opacity:1}
 
 @media print{
   body *{visibility:hidden}
-  #logModal,#logModal *{visibility:visible}
-  #logModal{position:fixed;inset:0;background:#fff;padding:0}
-  #logModal .mbox{box-shadow:none;max-width:none;max-height:none;border:0}
-  .no-print{display:none!important}
+  #printArea,#printArea *{visibility:visible;color:#000!important;background:#fff!important}
+  #printArea{position:fixed;inset:0;padding:20px}
 }
 </style>
 </head>
 <body>
+<canvas id="cv"></canvas>
+<video id="video" playsinline muted></video>
+<button id="fsBtn" type="button">⛶ 전체 화면</button>
 
-<header class="topbar">
-  <div class="brand">
-    <span class="brand-badge">NARUUN PLAY KIDS</span>
-    <div>
-      <div class="brand-title">나른플레이 키즈</div>
-      <div class="brand-sub">유치원 · 어린이집 신체 · 누리과정 놀이</div>
-    </div>
-  </div>
-
-  <div class="seg" id="ageSeg" aria-label="연령 선택">
-    <button data-v="3">만 3세</button>
-    <button data-v="4" class="on">만 4세</button>
-    <button data-v="5">만 5세</button>
-  </div>
-
-  <div class="seg" id="modeSeg" aria-label="참여 인원 모드">
-    <button data-v="solo" class="on">1인 발표</button>
-    <button data-v="pair">2인 짝꿍</button>
-    <button data-v="group">반 전체 단체</button>
-  </div>
-
-  <button class="tbtn on" id="voiceBtn" type="button">🔊 음성 켜짐</button>
-  <button class="tbtn" id="camBtn" type="button">📷 카메라 준비 중…</button>
-  <button class="tbtn" id="rosterBtn" type="button">우리 반 명단</button>
-  <button class="tbtn" id="logBtn" type="button">활동 일지 (<span id="logCount">0</span>)</button>
-</header>
-
-<main class="wrap">
-  <section class="turn-bar">
-    <div class="turn-info">
-      <div class="turn-avatar" id="curAvatar">민</div>
-      <div>
-        <div class="turn-label"><span id="classLabel">햇살반</span> · 지금 차례 친구</div>
-        <div class="turn-name" id="curChildName">민준</div>
-      </div>
-    </div>
-    <div class="turn-btns">
-      <button class="btn-pill" id="prevChildBtn" type="button">◀ 이전 친구</button>
-      <button class="btn-pill pri" id="nextChildBtn" type="button">다음 친구 ▶</button>
-      <button class="btn-pill" id="editRosterQuick" type="button">명단 수정</button>
-    </div>
-  </section>
-
-  <div class="sec-head">
-    <h2>오늘의 누리과정 신체놀이</h2>
-    <span>카드를 누르면 밝은 그림책 화면과 음성 안내로 바로 시작돼요</span>
-  </div>
-
-  <section class="grid" id="gameGrid"></section>
-
-  <div class="guide-box">
-    <div><b>선생님 간편 사용법:</b></div>
-    <div>1) 상단에서 <b>연령 · 참여 모드</b> 선택</div>
-    <div>2) <b>활동 카드</b> 클릭 시 즉시 시작</div>
-    <div>3) 카메라 <b>[허용]</b> 시 Google MediaPipe AI 동작 인식이 자동 작동합니다.</div>
-  </div>
-</main>
-
-<div id="stageWrap">
-  <div class="stage-top">
-    <span class="st-badge" id="stTitle">과일 따기</span>
-    <span class="st-who" id="stWho">민준 차례</span>
-    <span class="st-mode" id="stMode">만 4세 · 1인 발표</span>
-    <button class="rbtn" id="stVoiceBtn" type="button">🔊 음성</button>
-    <button class="rbtn" id="stCamBtn" type="button">📷 카메라</button>
-  </div>
-  <div class="stage-mid">
-    <canvas id="cv" width="1280" height="720"></canvas>
-    <video id="video" playsinline muted></video>
-    <div id="resultModal">
-      <div class="res-card">
-        <div class="res-stars" id="resStars">⭐⭐⭐</div>
-        <h2 id="resTitle">참 잘했어요!</h2>
-        <div class="res-sub" id="resSub">활동을 멋지게 마쳤어요</div>
-        <div class="res-box" id="resBox"></div>
-        <div class="res-acts">
-          <button style="background:#0EA5E9;color:#fff" id="resSnapBtn" type="button">📸 알림장 사진 저장</button>
-          <button style="background:#FF7A2F;color:#fff" id="resNextBtn" type="button">다음 친구 바로 시작 ▶</button>
-          <button style="background:#10B981;color:#fff" id="resRetryBtn" type="button">한 번 더 하기</button>
-          <button style="background:#E2E8F0;color:#1E293B" id="resHomeBtn" type="button">수업 목록으로</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="remote">
-    <button class="rbtn amber" id="rmPause" type="button">⏸ 일시정지 (Space)</button>
-    <button class="rbtn sky" id="rmHint" type="button">💡 힌트 주기 (H)</button>
-    <button class="rbtn" id="rmSkip" type="button">⏭ 다음 문제 (N)</button>
-    <button class="rbtn mint" id="rmNextKid" type="button">다음 친구로 ▶</button>
-    <button class="rbtn" id="rmSnap" type="button">📸 스냅샷</button>
-    <button class="rbtn red" id="rmExit" type="button">수업 끝내기 (Esc)</button>
-  </div>
+<div class="dock" id="dock">
+  <button class="dbtn hi" id="dkKid" type="button">다음 친구 ▶</button>
+  <button class="dbtn amber" id="dkPause" type="button" hidden>⏸ 쉬기</button>
+  <button class="dbtn sky" id="dkHint" type="button" hidden>💡 힌트</button>
+  <button class="dbtn" id="dkSkip" type="button" hidden>⏭ 다음</button>
+  <button class="dbtn red" id="dkExit" type="button" hidden>✕ 고르기로</button>
+  <span class="dsep"></span>
+  <button class="dbtn mint" id="dkVoice" type="button">🔊 음성</button>
+  <button class="dbtn" id="dkSnap" type="button">📸 사진</button>
+  <button class="dbtn" id="dkMenu" type="button">⚙️ 선생님 관리</button>
 </div>
 
-<div class="modal" id="rosterModal">
-  <div class="mbox">
-    <div class="mhead">
-      <h3>우리 반 명단 관리</h3>
-      <button class="mclose" data-close="rosterModal" type="button">✕</button>
+<div class="drawer-bg" id="drawerBg">
+  <aside class="drawer">
+    <div class="dhead">
+      <h3>선생님 간편 관리</h3>
+      <button class="dclose" id="drawerClose" type="button">✕</button>
     </div>
-    <div class="field">
-      <label for="classNameInp">반 이름</label>
-      <input id="classNameInp" type="text" placeholder="예: 햇살반, 무지개반">
+
+    <div class="sec">
+      <div class="sec-t">연령 난이도</div>
+      <div class="seg" id="ageSeg">
+        <button data-v="3">만 3세</button>
+        <button data-v="4" class="on">만 4세</button>
+        <button data-v="5">만 5세</button>
+      </div>
     </div>
-    <div class="field">
-      <label for="addChildInp">아이 이름 또는 별칭 추가 (이 PC에만 저장됩니다)</label>
-      <div style="display:flex;gap:8px">
-        <input id="addChildInp" type="text" placeholder="이름 입력 후 Enter 또는 추가 클릭">
-        <button class="btn-pill pri" id="addChildBtn" type="button" style="white-space:nowrap">추가</button>
+
+    <div class="sec">
+      <div class="sec-t">참여 방식 (1·2인은 카메라 자동 인식)</div>
+      <div class="seg" id="modeSeg">
+        <button data-v="auto" class="on">1·2인 자동</button>
+        <button data-v="group">반 전체 단체</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">우리 반 명단 (이 기기에만 저장)</div>
+      <input class="inp" id="classNameInp" type="text" placeholder="반 이름 (예: 햇살반)">
+      <div class="inp-row">
+        <input class="inp" id="addChildInp" type="text" placeholder="아이 이름 또는 별칭 추가">
+        <button class="dbtn hi" id="addChildBtn" type="button" style="white-space:nowrap">추가</button>
       </div>
       <div class="chips" id="rosterChips"></div>
     </div>
-    <p style="font-size:12px;color:#64748B;margin:10px 0 0">※ 아동 개인정보 최소 수집 원칙에 따라 이름 대신 별칭·번호를 사용해도 되며, 모든 명단은 이 기기에만 저장됩니다.</p>
-  </div>
-</div>
 
-<div class="modal" id="logModal">
-  <div class="mbox">
-    <div class="mhead">
-      <h3>오늘의 활동 일지 &amp; 학부모 알림장</h3>
-      <button class="mclose no-print" data-close="logModal" type="button">✕</button>
+    <div class="sec" id="printArea">
+      <div class="sec-t">오늘의 활동 일지 &amp; 알림장 (<span id="logCount">0</span>건)</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="dbtn hi" id="copyNoticeBtn" type="button">알림장 복사</button>
+        <button class="dbtn" id="printLogBtn" type="button">일지 인쇄</button>
+        <button class="dbtn" id="clearLogBtn" type="button">비우기</button>
+      </div>
+      <div class="notice" id="noticePreview"></div>
+      <table class="logtbl">
+        <thead><tr><th>시각</th><th>친구</th><th>활동</th><th>결과</th></tr></thead>
+        <tbody id="logTbody"></tbody>
+      </table>
     </div>
-    <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      <button class="btn-pill pri" id="copyNoticeBtn" type="button">알림장 문구 복사</button>
-      <button class="btn-pill" id="printLogBtn" type="button">활동 일지 인쇄</button>
-      <button class="btn-pill" id="clearLogBtn" type="button" style="color:#DC2626">기록 비우기</button>
-    </div>
-    <div class="notice-preview" id="noticePreview"></div>
-    <table class="logtbl">
-      <thead><tr><th>시각</th><th>참여</th><th>활동</th><th>누리과정 영역</th><th>결과</th></tr></thead>
-      <tbody id="logTbody"></tbody>
-    </table>
-  </div>
+  </aside>
 </div>
 
 <div class="toast" id="toast"></div>

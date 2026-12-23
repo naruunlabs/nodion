@@ -255,7 +255,7 @@ function createFruits({ age, mode, vision }) {
       fx.draw(g);
       if (msgT > 0) labelPill(g, msg, W / 2, H - 68, '#FEF3C7', '#92400E', 28, '#F59E0B');
       else labelPill(g, '정답 과일에 손을 잠시 올려 주세요', W / 2, H - 56, 'rgba(255,253,247,.94)', '#475569', 22, '#E2E8F0');
-      vision.drawHands(g);
+      vision.drawHands(g, t);
     },
     result() {
       return {
@@ -482,7 +482,7 @@ function createSafety({ vision }) {
       labelPill(g, `Q${Math.min(idx + 1, QS.length)}. ${q.q}`, W / 2, 86, '#FFFDF7', '#1E293B', 28, '#0EA5E9');
       if (msg) labelPill(g, msg, W / 2, H - 56, '#FEF3C7', '#92400E', 26, '#F59E0B');
       else labelPill(g, '정답 쪽으로 한 걸음 이동해 1초 기다려 주세요', W / 2, H - 54, 'rgba(255,253,247,.94)', '#475569', 22, '#E2E8F0');
-      vision.drawHands(g);
+      vision.drawHands(g, t);
     },
     result() {
       return {
