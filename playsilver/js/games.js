@@ -420,7 +420,7 @@ function createStretch({ speed, mode, vision }) {
       if (p > 0.02) { rr(g, cx - 200, cy + 125, 400 * p, 26, 13); g.fillStyle = '#15803D'; g.fill(); }
 
       if (restT > 0) banner(g, '👏 아주 잘하셨습니다! 잠깐 숨을 고르세요', H - 62, '#DCFCE7', '#166534', 30);
-      else banner(g, mode === 'group' ? '어르신 모두 함께 천천히 따라 해 보세요!' : (vision.camOn ? m.say : '시연 모드: 화면을 꾹 누르고 계시면 체조가 진행됩니다'), H - 58, 'rgba(255,253,247,.94)', '#334155', 23);
+      else banner(g, mode === 'group' ? '어르신 모두 함께 천천히 따라 해 보세요!' : m.say, H - 58, 'rgba(255,253,247,.94)', '#334155', 23);
     },
     result() {
       return {

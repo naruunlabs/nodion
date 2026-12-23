@@ -1,10 +1,10 @@
 
-
 const BUNDLE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/vision_bundle.mjs';
 const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/wasm';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 
 export const W = 1280, H = 720;
+const UPPER_BONES = [[11, 13], [13, 15], [12, 14], [14, 16], [11, 12], [11, 23], [12, 24]];
 
 export class SilverVision {
   constructor(video, canvas) {
@@ -12,27 +12,12 @@ export class SilverVision {
     this.canvas = canvas;
     this.camOn = false;
     this.loading = false;
+    this.err = '';
     this.lm = null;
     this.lastVT = -1;
     this.persons = [];
-    this.ptr = { x: 640, y: 360, down: false };
-
     this.armTopY = 140;
     this.armBotY = 580;
-    this._bindMouse();
-  }
-
-  _bindMouse() {
-    const toPos = e => {
-      const r = this.canvas.getBoundingClientRect();
-      return {
-        x: Math.max(0, Math.min(W, (e.clientX - r.left) * W / r.width)),
-        y: Math.max(0, Math.min(H, (e.clientY - r.top) * H / r.height))
-      };
-    };
-    this.canvas.addEventListener('pointermove', e => { const p = toPos(e); this.ptr.x = p.x; this.ptr.y = p.y; });
-    this.canvas.addEventListener('pointerdown', e => { const p = toPos(e); this.ptr.x = p.x; this.ptr.y = p.y; this.ptr.down = true; });
-    addEventListener('pointerup', () => { this.ptr.down = false; });
   }
 
   setCalibration(topY) {
@@ -40,11 +25,11 @@ export class SilverVision {
   }
 
   currentRawHandY() {
-    if (this.camOn && this.persons.length) {
+    if (this.persons.length) {
       const P = this.persons[0];
       return Math.min(P[15]?.y ?? 400, P[16]?.y ?? 400);
     }
-    return this.ptr.y;
+    return 360;
   }
 
   mapY(rawY) {
@@ -53,10 +38,10 @@ export class SilverVision {
     return Math.max(90, Math.min(H - 60, 130 + t * (this.armBotY - 130)));
   }
 
-  async toggleCamera() {
-    if (this.camOn) { this.stopCamera(); return false; }
-    if (this.loading) return false;
+  async startCamera() {
+    if (this.camOn || this.loading) return this.camOn;
     this.loading = true;
+    this.err = '';
     try {
       const st = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false });
       this.video.srcObject = st;
@@ -72,9 +57,18 @@ export class SilverVision {
       }
       this.camOn = true;
       return true;
+    } catch (e) {
+      this.err = e && e.name === 'NotAllowedError' ? '카메라 권한을 [허용]해 주세요' : '카메라를 찾지 못했습니다';
+      this.stopCamera();
+      throw e;
     } finally {
       this.loading = false;
     }
+  }
+
+  async toggleCamera() {
+    if (this.camOn) { this.stopCamera(); return false; }
+    return this.startCamera();
   }
 
   stopCamera() {
@@ -98,21 +92,16 @@ export class SilverVision {
   }
 
   hands() {
-    if (this.camOn && this.persons.length) {
-      const out = [];
-      this.persons.forEach((P, pi) => {
-
-        for (const [wi, side] of [[15, 'R'], [16, 'L']]) {
-          if ((P[wi].v ?? 1) > 0.3) out.push({ x: P[wi].x, y: this.mapY(P[wi].y), side, p: pi });
-        }
-      });
-      return out;
-    }
-    return [{ x: this.ptr.x, y: this.ptr.y, side: this.ptr.x < W / 2 ? 'L' : 'R', p: 0, demo: true }];
+    const out = [];
+    this.persons.forEach((P, pi) => {
+      for (const [wi, side] of [[15, 'R'], [16, 'L']]) {
+        if ((P[wi].v ?? 1) > 0.3) out.push({ x: P[wi].x, y: this.mapY(P[wi].y), side, p: pi });
+      }
+    });
+    return out;
   }
 
   checkStretch(id) {
-    if (!this.camOn) return this.ptr.down;
     if (!this.persons.length) return false;
     const P = this.persons[0];
     const shY = (P[11].y + P[12].y) / 2;
@@ -133,14 +122,28 @@ export class SilverVision {
       const vw = this.video.videoWidth, vh = this.video.videoHeight;
       const sc = H / vh, w = vw * sc, x = (W - w) / 2;
       g.save(); g.translate(x + w, 0); g.scale(-1, 1);
-      g.filter = 'brightness(1.12)';
+      g.filter = 'brightness(1.14)';
       g.drawImage(this.video, 0, 0, w, H);
       g.filter = 'none'; g.restore();
-      g.fillStyle = 'rgba(10,25,30,.36)'; g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(10,25,30,.28)'; g.fillRect(0, 0, W, H);
+
+      this.persons.forEach((P, pi) => {
+        g.save();
+        g.strokeStyle = pi === 0 ? 'rgba(94,234,212,.62)' : 'rgba(253,224,71,.62)';
+        g.lineWidth = 5; g.lineCap = 'round';
+        g.beginPath();
+        for (const [a, b] of UPPER_BONES) {
+          if ((P[a].v ?? 1) > 0.3 && (P[b].v ?? 1) > 0.3) { g.moveTo(P[a].x, P[a].y); g.lineTo(P[b].x, P[b].y); }
+        }
+        g.stroke(); g.restore();
+      });
     } else {
       const gr = g.createLinearGradient(0, 0, 0, H);
       gr.addColorStop(0, '#13313B'); gr.addColorStop(1, '#1E3F38');
       g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.save(); g.fillStyle = '#FFFDF7'; g.font = '900 32px "Noto Sans KR",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(this.loading ? '📷 카메라와 상체 인식을 켜는 중…' : (this.err || '카메라를 연결해 주세요'), W / 2, H / 2);
+      g.restore();
     }
   }
 
@@ -148,7 +151,7 @@ export class SilverVision {
     for (const h of this.hands()) {
       g.save();
       g.beginPath(); g.arc(h.x, h.y, 38, 0, Math.PI * 2);
-      g.fillStyle = 'rgba(253,224,71,.3)'; g.fill();
+      g.fillStyle = 'rgba(253,224,71,.32)'; g.fill();
       g.strokeStyle = '#FDE047'; g.lineWidth = 6; g.stroke();
       g.font = '32px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText('🤚', h.x, h.y + 2);

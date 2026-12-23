@@ -51,9 +51,11 @@ function renderHeader() {
   $('logCount').textContent = state.logs.length;
   $('stWho').textContent = who + ' 차례';
   const mLab = { solo: '1인 발표', pair: '2인 짝꿍', group: '반 전체 단체' }[state.mode];
-  $('stMode').textContent = `만 ${state.age}세 · ${mLab} · ${vision.camOn ? '카메라 인식' : '시연 모드'}`;
-  $('camBtn').textContent = vision.camOn ? '📷 카메라 켜짐 (클릭해 시연모드)' : '🖱 시연 모드 (클릭해 카메라 켜기)';
+  const camTxt = vision.camOn ? '카메라 인식 중' : vision.loading ? '카메라 켜는 중…' : '카메라 꺼짐';
+  $('stMode').textContent = `만 ${state.age}세 · ${mLab} · ${camTxt}`;
+  $('camBtn').textContent = vision.camOn ? '📷 카메라 연결됨' : vision.loading ? '📷 카메라 켜는 중…' : '📷 카메라 다시 켜기';
   $('camBtn').classList.toggle('cam-on', vision.camOn);
+  $('stCamBtn').textContent = vision.camOn ? '📷 카메라 켜짐' : '📷 카메라 켜기';
   $('voiceBtn').textContent = voiceOn ? '🔊 음성 켜짐' : '🔇 음성 꺼짐';
   $('voiceBtn').classList.toggle('on', voiceOn);
   $('stVoiceBtn').textContent = voiceOn ? '🔊 음성 켜짐' : '🔇 음성 꺼짐';
@@ -79,6 +81,7 @@ function renderCards() {
 
 function startActivity(id) {
   unlock();
+  if (!vision.camOn && !vision.loading) ensureCamera();
   curMeta = KIDS_GAMES.find(x => x.id === id);
   if (!curMeta) return;
   paused = false; running = true;
@@ -172,15 +175,20 @@ $('modeSeg').querySelectorAll('button').forEach(b => b.onclick = () => {
   $('modeSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
   renderHeader();
 });
-async function handleCamToggle() {
+async function ensureCamera() {
   try {
-    toast(vision.camOn ? '시연 모드로 전환합니다.' : '카메라와 AI 인식을 켜고 있어요…');
-    await vision.toggleCamera();
     renderHeader();
-    toast(vision.camOn ? '카메라 인식이 켜졌습니다!' : '시연 모드로 전환되었습니다.');
+    await vision.startCamera();
+    renderHeader();
+    toast('카메라와 AI 동작 인식이 준비되었습니다!');
   } catch (e) {
-    toast('카메라를 열 수 없어 시연 모드를 유지합니다.');
+    renderHeader();
+    toast(vision.err || '카메라를 켜지 못했습니다. 허용 후 다시 눌러 주세요.');
   }
+}
+async function handleCamToggle() {
+  if (vision.camOn) { vision.stopCamera(); renderHeader(); toast('카메라를 껐습니다.'); return; }
+  await ensureCamera();
 }
 $('camBtn').onclick = handleCamToggle;
 $('stCamBtn').onclick = handleCamToggle;
@@ -255,4 +263,5 @@ function loop(now) {
 
 renderCards();
 renderHeader();
+ensureCamera();
 requestAnimationFrame(loop);

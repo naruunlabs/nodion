@@ -146,7 +146,7 @@ function createFruits({ age, mode, vision }) {
         g.restore();
       }
       if (msgT > 0) labelPill(g, msg, W / 2, H - 70, '#FEF3C7', '#92400E', 26);
-      else labelPill(g, vision.camOn ? '정답 과일에 손을 잠시 올려 주세요' : '시연 모드: 마우스를 정답 과일 위에 올려 보세요', W / 2, H - 56, 'rgba(255,255,255,.9)', '#475569', 20);
+      else labelPill(g, '정답 과일에 손을 잠시 올려 주세요', W / 2, H - 56, 'rgba(255,255,255,.9)', '#475569', 20);
       vision.drawHands(g);
     },
     result() {
@@ -212,7 +212,7 @@ function createAnimals({ mode, vision }) {
       g.restore();
 
       if (celebT > 0) labelPill(g, '🎉 우와~ 정말 똑같아요!', W / 2, H - 80, '#DCFCE7', '#065F46', 34);
-      else labelPill(g, mode === 'group' ? '반 친구들 모두 함께 따라 해 보세요!' : (vision.camOn ? a.say : '시연 모드: 화면을 꾹 누르고 있으면 자세 성공!'), W / 2, H - 56, 'rgba(255,255,255,.92)', '#475569', 22);
+      else labelPill(g, mode === 'group' ? '반 친구들 모두 함께 따라 해 보세요!' : a.say, W / 2, H - 56, 'rgba(255,255,255,.92)', '#475569', 22);
     },
     result() {
       return {
@@ -355,7 +355,7 @@ function createSafety({ vision }) {
       }
       labelPill(g, `Q${Math.min(idx + 1, QS.length)}. ${q.q}`, W / 2, 88, '#FFFFFF', '#1E293B', 26);
       if (msg) labelPill(g, msg, W / 2, H - 56, '#FEF3C7', '#92400E', 24);
-      else labelPill(g, vision.camOn ? '정답 쪽으로 한 걸음 이동해 1초 기다려 주세요' : '시연 모드: 마우스를 왼쪽(O) 또는 오른쪽(X)에 1초 올려 보세요', W / 2, H - 54, 'rgba(255,255,255,.92)', '#475569', 20);
+      else labelPill(g, '정답 쪽으로 한 걸음 이동해 1초 기다려 주세요', W / 2, H - 54, 'rgba(255,255,255,.92)', '#475569', 20);
       vision.drawHands(g);
     },
     result() {

@@ -1,10 +1,10 @@
 
-
 const BUNDLE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/vision_bundle.mjs';
 const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/wasm';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 
 export const W = 1280, H = 720;
+const BONES = [[11, 13], [13, 15], [12, 14], [14, 16], [11, 12], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
 
 export class KidsVision {
   constructor(video, canvas) {
@@ -12,41 +12,18 @@ export class KidsVision {
     this.canvas = canvas;
     this.camOn = false;
     this.loading = false;
+    this.err = '';
     this.lm = null;
     this.lastVT = -1;
-
-    this.ptr = { x: 640, y: 360, down: false, speed: 0, lx: 640, ly: 360 };
-    this.demoPose = 'idle';
     this.persons = [];
     this.prevCenter = null;
     this.motionEnergy = 0;
-    this._bindMouse();
   }
 
-  _bindMouse() {
-    const toPos = e => {
-      const r = this.canvas.getBoundingClientRect();
-      return {
-        x: Math.max(0, Math.min(W, (e.clientX - r.left) * W / r.width)),
-        y: Math.max(0, Math.min(H, (e.clientY - r.top) * H / r.height))
-      };
-    };
-    this.canvas.addEventListener('pointermove', e => {
-      const p = toPos(e);
-      this.ptr.speed = Math.hypot(p.x - this.ptr.x, p.y - this.ptr.y);
-      this.ptr.x = p.x; this.ptr.y = p.y;
-    });
-    this.canvas.addEventListener('pointerdown', e => {
-      const p = toPos(e);
-      this.ptr.x = p.x; this.ptr.y = p.y; this.ptr.down = true;
-    });
-    addEventListener('pointerup', () => { this.ptr.down = false; });
-  }
-
-  async toggleCamera() {
-    if (this.camOn) { this.stopCamera(); return false; }
-    if (this.loading) return false;
+  async startCamera() {
+    if (this.camOn || this.loading) return this.camOn;
     this.loading = true;
+    this.err = '';
     try {
       const st = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false });
       this.video.srcObject = st;
@@ -62,9 +39,18 @@ export class KidsVision {
       }
       this.camOn = true;
       return true;
+    } catch (e) {
+      this.err = e && e.name === 'NotAllowedError' ? '카메라 권한을 [허용]해 주세요' : '카메라를 찾지 못했습니다';
+      this.stopCamera();
+      throw e;
     } finally {
       this.loading = false;
     }
+  }
+
+  async toggleCamera() {
+    if (this.camOn) { this.stopCamera(); return false; }
+    return this.startCamera();
   }
 
   stopCamera() {
@@ -85,7 +71,6 @@ export class KidsVision {
     } else {
       this.persons = [];
     }
-
     let move = 0;
     if (this.camOn && this.persons.length) {
       const P = this.persons[0];
@@ -93,36 +78,29 @@ export class KidsVision {
       const cy = (P[11].y + P[12].y + P[15].y + P[16].y) / 4;
       if (this.prevCenter) move = Math.hypot(cx - this.prevCenter.x, cy - this.prevCenter.y) / Math.max(0.016, dt);
       this.prevCenter = { x: cx, y: cy };
-    } else {
-      move = (this.ptr.speed / Math.max(0.016, dt)) * 0.7;
-      this.ptr.speed *= 0.6;
     }
     this.motionEnergy += (move - this.motionEnergy) * Math.min(1, dt * 8);
   }
 
   hands() {
-    if (this.camOn && this.persons.length) {
-      const out = [];
-      this.persons.forEach((P, pi) => {
-        for (const wi of [15, 16]) {
-          if ((P[wi].v ?? 1) > 0.35) out.push({ x: P[wi].x, y: P[wi].y, p: pi });
-        }
-      });
-      return out;
-    }
-    return [{ x: this.ptr.x, y: this.ptr.y, p: 0, demo: true }];
+    const out = [];
+    this.persons.forEach((P, pi) => {
+      for (const wi of [15, 16]) {
+        if ((P[wi].v ?? 1) > 0.35) out.push({ x: P[wi].x, y: P[wi].y, p: pi });
+      }
+    });
+    return out;
   }
 
   bodyX() {
-    if (this.camOn && this.persons.length) {
+    if (this.persons.length) {
       const P = this.persons[0];
       return (P[11].x + P[12].x) / 2;
     }
-    return this.ptr.x;
+    return W / 2;
   }
 
   checkAnimalPose(id) {
-    if (!this.camOn) return this.ptr.down || this.demoPose === id;
     if (!this.persons.length) return false;
     const P = this.persons[0];
     const shY = (P[11].y + P[12].y) / 2, hipY = (P[23].y + P[24].y) / 2;
@@ -142,28 +120,36 @@ export class KidsVision {
       const vw = this.video.videoWidth, vh = this.video.videoHeight;
       const sc = H / vh, w = vw * sc, x = (W - w) / 2;
       g.save(); g.translate(x + w, 0); g.scale(-1, 1);
-      g.filter = 'brightness(1.12) contrast(1.04)';
+      g.filter = 'brightness(1.14) contrast(1.04)';
       g.drawImage(this.video, 0, 0, w, H);
       g.filter = 'none'; g.restore();
+      g.fillStyle = 'rgba(20,35,60,.18)'; g.fillRect(0, 0, W, H);
 
-      g.fillStyle = 'rgba(20,35,60,.22)'; g.fillRect(0, 0, W, H);
+      this.persons.forEach((P, pi) => {
+        g.save();
+        g.strokeStyle = pi === 0 ? 'rgba(56,189,248,.6)' : 'rgba(244,114,182,.6)';
+        g.lineWidth = 5; g.lineCap = 'round';
+        g.beginPath();
+        for (const [a, b] of BONES) {
+          if ((P[a].v ?? 1) > 0.35 && (P[b].v ?? 1) > 0.35) { g.moveTo(P[a].x, P[a].y); g.lineTo(P[b].x, P[b].y); }
+        }
+        g.stroke(); g.restore();
+      });
     } else {
       const gr = g.createLinearGradient(0, 0, 0, H);
-      gr.addColorStop(0, '#E0F2FE'); gr.addColorStop(0.6, '#FEF9C3'); gr.addColorStop(1, '#DCFCE7');
+      gr.addColorStop(0, '#0F172A'); gr.addColorStop(1, '#1E293B');
       g.fillStyle = gr; g.fillRect(0, 0, W, H);
-
-      g.fillStyle = 'rgba(255,255,255,.65)';
-      for (const [cx, cy, r] of [[180, 120, 42], [220, 110, 52], [265, 125, 38], [1020, 130, 46], [1070, 120, 56], [1120, 135, 36]]) {
-        g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
-      }
+      g.save(); g.fillStyle = '#FFFFFF'; g.font = '900 30px "Noto Sans KR",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(this.loading ? '📷 카메라와 AI 동작 인식을 켜는 중…' : (this.err || '카메라를 연결해 주세요'), W / 2, H / 2);
+      g.restore();
     }
   }
 
   drawHands(g) {
     for (const h of this.hands()) {
       g.save();
-      g.beginPath(); g.arc(h.x, h.y, 32, 0, Math.PI * 2);
-      g.fillStyle = h.p === 0 ? 'rgba(255,122,47,.32)' : 'rgba(236,72,153,.32)'; g.fill();
+      g.beginPath(); g.arc(h.x, h.y, 34, 0, Math.PI * 2);
+      g.fillStyle = h.p === 0 ? 'rgba(255,122,47,.36)' : 'rgba(236,72,153,.36)'; g.fill();
       g.strokeStyle = '#FFFFFF'; g.lineWidth = 5; g.stroke();
       g.font = '28px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText('✋', h.x, h.y + 1);
