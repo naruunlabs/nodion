@@ -4,8 +4,9 @@ const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/wasm';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 
 export const W = 1280, H = 720;
-const UPPER_BONES = [[11, 13], [13, 15], [12, 14], [14, 16], [11, 12], [11, 23], [12, 24]];
-export const PCOL = ['#2DD4BF', '#38BDF8'];
+const ARM_BONES = [[11, 13], [13, 15], [12, 14], [14, 16], [11, 12]];
+const JOINT_IDS = [11, 12, 13, 14, 15, 16];
+export const PCOL = ['#10B981', '#06B6D4'];
 
 export class SilverVision {
   constructor(video) {
@@ -18,6 +19,10 @@ export class SilverVision {
     this.persons = [];
     this.armTopY = 140;
     this.armBotY = 580;
+    this._smoothAngle = 0;
+    this._smoothSym = 96;
+    this._prevWrists = null;
+    this._motionEma = 0;
   }
 
   setCalibration(topY) {
@@ -81,10 +86,52 @@ export class SilverVision {
         const sc = H / vh, offX = (W - vw * sc) / 2;
         const raw = (r.landmarks || []).map(L => L.map(p => ({ x: offX + (1 - p.x) * vw * sc, y: p.y * H, v: p.visibility ?? 1 })));
         this.persons = raw.sort((a, b) => ((a[11].x + a[12].x) / 2) - ((b[11].x + b[12].x) / 2));
+        this._updateMetrics();
       }
     } else {
       this.persons = [];
     }
+  }
+
+  _updateMetrics() {
+    if (!this.persons.length) return;
+    const P = this.persons[0];
+    const calcArmDeg = (sh, el, wr) => {
+      if (!sh || !wr) return 0;
+      const dx = wr.x - sh.x;
+      const dy = wr.y - sh.y;
+      const len = Math.hypot(dx, dy);
+      if (len < 12) return 0;
+
+      const cosA = Math.max(-1, Math.min(1, dy / len));
+      return Math.round((Math.acos(cosA) * 180) / Math.PI);
+    };
+    const lDeg = calcArmDeg(P[11], P[13], P[15]);
+    const rDeg = calcArmDeg(P[12], P[14], P[16]);
+    const topDeg = Math.max(lDeg, rDeg);
+    this._smoothAngle = this._smoothAngle ? this._smoothAngle * 0.82 + topDeg * 0.18 : topDeg;
+
+    const shW = Math.max(40, Math.abs(P[11].x - P[12].x));
+    const shDiff = Math.abs(P[11].y - P[12].y) / shW;
+    const armDiff = Math.abs(lDeg - rDeg) / 180;
+    const rawSym = Math.max(70, Math.min(100, Math.round(100 - shDiff * 42 - armDiff * 24)));
+    this._smoothSym = this._smoothSym * 0.86 + rawSym * 0.14;
+
+    const curW = [P[15].x, P[15].y, P[16].x, P[16].y];
+    if (this._prevWrists) {
+      const mv = Math.hypot(curW[0] - this._prevWrists[0], curW[1] - this._prevWrists[1]) +
+                 Math.hypot(curW[2] - this._prevWrists[2], curW[3] - this._prevWrists[3]);
+      this._motionEma = this._motionEma * 0.85 + mv * 0.15;
+    }
+    this._prevWrists = curW;
+  }
+
+  getMetrics() {
+    if (!this.persons.length) return { angle: 0, symmetry: 0, rhythm: '대기', active: false };
+    const angle = Math.max(0, Math.min(175, Math.round(this._smoothAngle)));
+    const symmetry = Math.max(70, Math.min(100, Math.round(this._smoothSym)));
+    const rhythm = this._motionEma < 2.2 ? '안정' : this._motionEma < 18 ? '부드러움' : '활발';
+    return { angle, symmetry, rhythm, active: true };
   }
 
   get playerCount() { return this.persons.length; }
@@ -99,7 +146,7 @@ export class SilverVision {
         if (idx && (idx.v ?? 1) > 0.35 && Math.hypot(idx.x - w.x, idx.y - w.y) < 120) {
           x = w.x + (idx.x - w.x) * 0.45; y = w.y + (idx.y - w.y) * 0.45;
         }
-        out.push({ x, y: this.mapY(y), side, p: pi });
+        out.push({ x, y: this.mapY(y), rawY: y, side, p: pi });
       }
     });
     return out;
@@ -122,56 +169,151 @@ export class SilverVision {
     });
   }
 
-  drawBackdrop(g) {
-    if (this.camOn && this.video.readyState >= 2) {
-      const vw = this.video.videoWidth, vh = this.video.videoHeight;
-      const sc = H / vh, w = vw * sc, x = (W - w) / 2;
-      g.save(); g.translate(x + w, 0); g.scale(-1, 1);
-      g.filter = 'brightness(1.14) contrast(1.04)';
-      g.drawImage(this.video, 0, 0, w, H);
-      g.filter = 'none'; g.restore();
-
-      const top = g.createLinearGradient(0, 0, 0, 145);
-      top.addColorStop(0, 'rgba(7,17,30,.58)'); top.addColorStop(1, 'rgba(7,17,30,0)');
-      g.fillStyle = top; g.fillRect(0, 0, W, 145);
-      const bot = g.createLinearGradient(0, H - 120, 0, H);
-      bot.addColorStop(0, 'rgba(7,17,30,0)'); bot.addColorStop(1, 'rgba(7,17,30,.52)');
-      g.fillStyle = bot; g.fillRect(0, H - 120, W, 120);
-
-      this.persons.forEach((P, pi) => {
-        const col = PCOL[pi % 2];
-        g.save(); g.strokeStyle = col; g.globalAlpha = 0.48; g.lineWidth = 3.5; g.lineCap = 'round';
-        g.beginPath();
-        for (const [a, b] of UPPER_BONES) {
-          if ((P[a].v ?? 1) > 0.3 && (P[b].v ?? 1) > 0.3) { g.moveTo(P[a].x, P[a].y); g.lineTo(P[b].x, P[b].y); }
-        }
-        g.stroke(); g.restore();
-      });
-    } else {
-      const gr = g.createRadialGradient(W / 2, 160, 40, W / 2, H / 2, 760);
-      gr.addColorStop(0, '#132A40'); gr.addColorStop(1, '#07111E');
-      g.fillStyle = gr; g.fillRect(0, 0, W, H);
-      g.save(); g.fillStyle = '#E2E8F0'; g.font = '800 30px "Noto Sans KR",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(this.loading ? 'AI 웰니스 카메라 인식을 준비하고 있습니다…' : (this.err || '카메라를 연결해 주세요'), W / 2, H / 2);
+  drawSelectTracking(g, t = 0, hoverProg = 0) {
+    this.persons.forEach(P => {
+      for (const ji of [11, 12, 15, 16]) {
+        const pt = P[ji];
+        if (!pt || (pt.v ?? 1) < 0.32) continue;
+        const y = ji >= 15 ? this.mapY(pt.y) : pt.y;
+        g.save();
+        g.beginPath(); g.arc(pt.x, y, 10, 0, Math.PI * 2);
+        g.fillStyle = 'rgba(52,211,153,0.22)'; g.fill();
+        g.beginPath(); g.arc(pt.x, y, 4.5, 0, Math.PI * 2);
+        g.fillStyle = '#FFFFFF';
+        g.shadowColor = '#34D399'; g.shadowBlur = 12;
+        g.fill();
+        g.restore();
+      }
+    });
+    for (const h of this.hands()) {
+      const col = PCOL[h.p % 2];
+      const rad = 42 + Math.sin(t * 3) * 1.8;
+      g.save(); g.translate(h.x, h.y);
+      g.beginPath(); g.arc(0, 0, rad, 0, Math.PI * 2);
+      g.fillStyle = 'rgba(52,211,153,0.08)'; g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.72)'; g.lineWidth = 2; g.stroke();
+      g.beginPath(); g.arc(0, 0, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.18, hoverProg));
+      g.strokeStyle = col; g.lineWidth = hoverProg > 0.05 ? 4.5 : 3; g.lineCap = 'round';
+      g.shadowColor = col; g.shadowBlur = 14; g.stroke();
       g.restore();
     }
+  }
+
+  drawBiometricSkeleton(g, t = 0) {
+    this.persons.forEach((P, pi) => {
+      const col = PCOL[pi % 2];
+      g.save();
+      g.strokeStyle = col;
+      g.lineWidth = 3;
+      g.lineCap = 'round';
+      g.shadowColor = col;
+      g.shadowBlur = 12;
+      g.globalAlpha = 0.82;
+      g.beginPath();
+      for (const [a, b] of ARM_BONES) {
+        const pa = P[a], pb = P[b];
+        if (!pa || !pb || (pa.v ?? 1) < 0.3 || (pb.v ?? 1) < 0.3) continue;
+        g.moveTo(pa.x, a >= 15 ? this.mapY(pa.y) : pa.y);
+        g.lineTo(pb.x, b >= 15 ? this.mapY(pb.y) : pb.y);
+      }
+      g.stroke();
+      g.restore();
+
+      for (const ji of JOINT_IDS) {
+        const pt = P[ji];
+        if (!pt || (pt.v ?? 1) < 0.3) continue;
+        const y = ji >= 15 ? this.mapY(pt.y) : pt.y;
+        const pulse = 1 + Math.sin(t * 4 + ji) * 0.12;
+        g.save();
+        g.beginPath(); g.arc(pt.x, y, 10 * pulse, 0, Math.PI * 2);
+        g.fillStyle = col + '33'; g.fill();
+        g.beginPath(); g.arc(pt.x, y, 5, 0, Math.PI * 2);
+        g.fillStyle = '#FFFFFF';
+        g.strokeStyle = col; g.lineWidth = 2.5;
+        g.shadowColor = col; g.shadowBlur = 10;
+        g.fill(); g.stroke();
+        g.restore();
+      }
+    });
+  }
+
+  drawStretchArc(g, moveId, ok, t = 0) {
+    this.persons.forEach((P, pi) => {
+      const shL = P[11], shR = P[12];
+      if (!shL || !shR) return;
+      const cx = (shL.x + shR.x) / 2;
+      const shY = (shL.y + shR.y) / 2;
+      const shW = Math.max(85, Math.abs(shL.x - shR.x));
+      const r = Math.max(118, shW * 1.15);
+      const col = ok ? '#34D399' : (pi === 0 ? '#5EEAD4' : '#38BDF8');
+
+      g.save();
+      g.strokeStyle = col;
+      g.globalAlpha = ok ? 0.85 : 0.56;
+      g.lineWidth = 2.5;
+      g.setLineDash([7, 8]);
+      g.lineDashOffset = -t * 24;
+
+      if (moveId === 'both_up' || moveId === 'right_up' || moveId === 'left_up') {
+        const arcCy = shY - 12;
+        g.beginPath();
+        g.arc(cx, arcCy, r, Math.PI * 1.12, Math.PI * 1.88);
+        g.stroke();
+        g.setLineDash([]);
+        const tx = cx, ty = Math.max(115, arcCy - r);
+        this._drawTargetRing(g, tx, ty, ok ? '#34D399' : '#FDE68A', ok, t);
+      } else if (moveId === 'open') {
+        g.beginPath();
+        g.moveTo(cx - r * 1.35, shY);
+        g.lineTo(cx + r * 1.35, shY);
+        g.stroke();
+        g.setLineDash([]);
+        this._drawTargetRing(g, Math.max(360, cx - r * 1.25), shY, ok ? '#34D399' : '#FDE68A', ok, t);
+        this._drawTargetRing(g, Math.min(W - 80, cx + r * 1.25), shY, ok ? '#34D399' : '#FDE68A', ok, t);
+      } else if (moveId === 'clap') {
+        g.beginPath();
+        g.arc(cx, shY + 10, 56, 0, Math.PI * 2);
+        g.stroke();
+        g.setLineDash([]);
+        this._drawTargetRing(g, cx, shY + 10, ok ? '#34D399' : '#FDE68A', ok, t);
+      } else {
+        g.beginPath();
+        g.arc(cx, shY + 20, r * 0.9, Math.PI * 1.2, Math.PI * 1.8);
+        g.stroke();
+        g.setLineDash([]);
+      }
+      g.restore();
+    });
+  }
+
+  _drawTargetRing(g, x, y, col, ok, t) {
+    const rad = 22 + Math.sin(t * 4.5) * 2.5;
+    g.save();
+    g.beginPath(); g.arc(x, y, rad + 8, 0, Math.PI * 2);
+    g.fillStyle = ok ? 'rgba(52,211,153,0.25)' : 'rgba(253,230,138,0.16)';
+    g.fill();
+    g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2);
+    g.strokeStyle = col; g.lineWidth = ok ? 5 : 3.5;
+    g.shadowColor = col; g.shadowBlur = 18;
+    g.stroke();
+    g.restore();
   }
 
   drawHands(g, t = 0) {
     for (const h of this.hands()) {
       const col = PCOL[h.p % 2];
       g.save(); g.translate(h.x, h.y);
-      g.shadowColor = col; g.shadowBlur = 16;
+      g.shadowColor = col; g.shadowBlur = 14;
       g.beginPath(); g.arc(0, 0, 32, 0, Math.PI * 2);
-      g.fillStyle = col + '28'; g.fill();
-      g.strokeStyle = col; g.lineWidth = 4; g.stroke();
+      g.fillStyle = col + '22'; g.fill();
+      g.strokeStyle = col; g.lineWidth = 3.5; g.stroke();
       g.shadowBlur = 0;
-      g.rotate(-t * 1.6);
-      g.setLineDash([8, 8]);
+      g.rotate(-t * 1.4);
+      g.setLineDash([7, 7]);
       g.beginPath(); g.arc(0, 0, 42, 0, Math.PI * 2);
-      g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 2; g.stroke();
       g.setLineDash([]);
-      g.beginPath(); g.arc(0, 0, 6, 0, Math.PI * 2); g.fillStyle = '#FFFFFF'; g.fill();
+      g.beginPath(); g.arc(0, 0, 5.5, 0, Math.PI * 2); g.fillStyle = '#FFFFFF'; g.fill();
       g.restore();
     }
   }

@@ -156,6 +156,20 @@ export class KidsVision {
     }
   }
 
+  drawBones(g) {
+    this.persons.forEach((p,i)=>{
+      g.save();g.strokeStyle=PCOL[i%2];g.lineCap='round';g.lineWidth=4;g.shadowColor=g.strokeStyle;g.shadowBlur=8;
+      const dots=new Set();
+      for(const [a,b] of BONES){
+        if((p[a]?.v??0)<.45 || (p[b]?.v??0)<.45)continue;
+        g.beginPath();g.moveTo(p[a].x,p[a].y);g.lineTo(p[b].x,p[b].y);g.stroke();dots.add(a);dots.add(b);
+      }
+      g.fillStyle='white';
+      for(const j of dots){g.beginPath();g.arc(p[j].x,p[j].y,5,0,Math.PI*2);g.fill();g.stroke();}
+      g.restore();
+    });
+  }
+
   drawHands(g, t = 0) {
     for (const h of this.hands()) {
       const col = PCOL[h.p % 2];

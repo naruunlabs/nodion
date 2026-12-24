@@ -70,14 +70,14 @@ function createFruits({ age, mode, vision, ui, burst }) {
     hintOn = false; idleT = 0;
     ui.innerHTML = `
       ${hudHtml(stars, `${round + 1} / ${maxRounds}`, `만 ${age}세`)}
-      <div class="kid-prompt" style="--cc:${target.col};--ktc:${target.col}">${target.name} 버블을 톡 터뜨려요!</div>
+      <div class="kid-prompt" style="--cc:${target.col};--ktc:${target.col}">${target.name} 방울을 톡 터뜨려요!</div>
       ${items.map((it, i) => `
         <div class="fruit-bubble" id="fb${i}" style="left:${it.x}px;top:${it.y}px;width:${R * 2}px;height:${R * 2}px">
           <svg class="fb-ring" viewBox="0 0 ${(R + 8) * 2} ${(R + 8) * 2}"><circle id="fbr${i}" cx="${R + 8}" cy="${R + 8}" r="${R + 4}" fill="none" stroke="#FACC15" stroke-width="8" stroke-linecap="round" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}"/></svg>
           ${fruitSVG(it.f.id, Math.round(R * 1.25))}
         </div>
       `).join('')}
-      <div class="kid-cue" id="fCue">정답 과일 버블에 손을 뻗어 톡!</div>
+      <div class="kid-cue" id="fCue">같은 과일을 찾아요!</div>
     `;
     speak(`${target.name}를 손으로 톡 터뜨려 주세요!`, { priority: true });
   }
@@ -248,7 +248,7 @@ function createSafety({ vision, ui, burst }) {
         <div class="ox-lab">아니에요 (X)</div>
         <div class="ox-bar"><i id="barX"></i></div>
       </div>
-      <div class="kid-cue" id="oxCue">정답 쪽으로 한 걸음 이동해 1초 기다려 주세요</div>
+      <div class="kid-cue" id="oxCue">정답 쪽에서 1초 동안 멈춰요!</div>
     `;
   }
   function ask() {

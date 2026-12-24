@@ -1,6 +1,6 @@
 
-import { KIDS_GAMES, createKidsGame } from './games.js';
-import { KidsVision, W, H } from './vision.js';
+import { KIDS_GAMES, createKidsGame } from './games.js?v=1224c';
+import { KidsVision, W, H } from './vision.js?v=1224c';
 import { speak, sfx, setVoice, voiceOn, unlock } from './voice.js';
 
 const STORE_KEY = 'naruunplay.kids.v2';
@@ -70,7 +70,7 @@ function go(ph) {
   $('centerOv').classList.toggle('on', ph === 'count' || ph === 'result');
   if (ph === 'attract' || ph === 'select') {
     app.hover = [0, 0, 0, 0]; app.game = null; $('playWrap').innerHTML = ''; $('centerOv').innerHTML = '';
-    $('selectTop').textContent = ph === 'attract' ? '카메라 앞에 서면 놀이가 시작돼요!' : '손을 뻗어 하고 싶은 놀이를 잡아요!';
+    $('selectTop').textContent = ph === 'attract' ? '카메라 앞에 서 주세요!' : '하고 싶은 놀이에 손을 올려요!';
   }
   const inPlay = ph === 'play' || ph === 'count';
   $('dkPause').hidden = !inPlay; $('dkHint').hidden = ph !== 'play'; $('dkSkip').hidden = ph !== 'play'; $('dkExit').hidden = !inPlay && ph !== 'result';
@@ -151,7 +151,7 @@ function drawFx(t) {
   fg.setTransform(1, 0, 0, 1, 0, 0);
   fg.clearRect(0, 0, fxCv.width, fxCv.height);
   fg.setTransform(view.s, 0, 0, view.s, view.ox, view.oy);
-  if (app.phase !== 'attract' && app.phase !== 'result') vision.drawHands(fg, t);
+  if (app.phase !== 'attract' && app.phase !== 'result') { vision.drawBones(fg); vision.drawHands(fg, t); }
   for (const q of stars) {
     fg.save(); fg.globalAlpha = Math.max(0, 1 - q.t / 0.95); fg.translate(q.x, q.y); fg.rotate(q.rot);
     fg.beginPath();
@@ -159,7 +159,7 @@ function drawFx(t) {
       const a = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? q.r * 0.45 : q.r;
       i ? fg.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2) : fg.moveTo(Math.cos(a) * rr2, Math.sin(a) * rr2);
     }
-    fg.closePath(); fg.fillStyle = q.col; fg.fill(); fg.strokeStyle = '#fff'; fg.lineWidth = 2; fg.stroke();
+    fg.closePath(); fg.shadowColor=q.col; fg.shadowBlur=10; fg.fillStyle = q.col; fg.fill(); fg.strokeStyle = '#fff'; fg.lineWidth = 2; fg.stroke();
     fg.restore();
   }
 }

@@ -12,7 +12,7 @@ export function unlock() {
   if (ac.state === 'suspended') ac.resume();
 }
 
-export function speak(text, { priority = false, rate = 0.84, pitch = 0.96 } = {}) {
+export function speak(text, { priority = false, rate = 0.85, pitch = 0.98 } = {}) {
   if (!voiceOn || !('speechSynthesis' in window) || !text) return;
   try {
     if (priority) speechSynthesis.cancel();
@@ -22,7 +22,7 @@ export function speak(text, { priority = false, rate = 0.84, pitch = 0.96 } = {}
   } catch (e) {}
 }
 
-function tone(freq, dur, type = 'sine', vol = 0.16, delay = 0) {
+function tone(freq, dur, type = 'sine', vol = 0.14, delay = 0) {
   if (!ac) unlock();
   if (!ac || ac.state !== 'running') return;
   const t0 = ac.currentTime + delay;
@@ -36,10 +36,9 @@ function tone(freq, dur, type = 'sine', vol = 0.16, delay = 0) {
 }
 
 export const sfx = {
-
-  chime: (idx = 0) => { const notes = [523.25, 587.33, 659.25, 783.99]; tone(notes[idx % 4], 0.28, 'sine', 0.18); },
-  ok: () => { tone(523.25, 0.14, 'sine', 0.16); tone(659.25, 0.22, 'triangle', 0.16, 0.1); },
-  gentle: () => { tone(392, 0.18, 'sine', 0.12); },
-  hint: () => { tone(587.33, 0.14, 'sine', 0.14); tone(783.99, 0.22, 'sine', 0.14, 0.12); },
-  clap: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, 'triangle', 0.14, i * 0.12)); }
+  chime: (idx = 0) => { const notes = [523.25, 587.33, 659.25, 783.99]; tone(notes[idx % 4], 0.28, 'sine', 0.16); },
+  ok: () => { tone(523.25, 0.14, 'sine', 0.14); tone(659.25, 0.22, 'triangle', 0.14, 0.1); },
+  gentle: () => { tone(392, 0.18, 'sine', 0.11); },
+  hint: () => { tone(587.33, 0.14, 'sine', 0.13); tone(783.99, 0.22, 'sine', 0.13, 0.12); },
+  clap: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, 'triangle', 0.13, i * 0.12)); }
 };

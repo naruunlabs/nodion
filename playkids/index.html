@@ -236,6 +236,22 @@ table.logtbl th,table.logtbl td{border-bottom:1px solid #E2E8F0;padding:7px 5px;
   #printArea,#printArea *{visibility:visible;color:#000!important;background:#fff!important}
   #printArea{position:fixed;inset:0;padding:24px}
 }
+
+.top-pill{font-size:34px;font-weight:700;letter-spacing:-1px;border-color:#fff7db;background:#fffef6;color:#713707}
+.kid-card{border-radius:36px;padding:8px;box-shadow:0 8px 0 var(--kc),0 18px 30px #14223b40}
+.kid-art{border-radius:29px}
+.kid-art img{transition:transform .3s;filter:saturate(1.12)}
+.kid-nuri{display:none}
+.kid-title{font-size:31px;font-weight:800;padding:4px 24px;bottom:-25px;color:var(--ktc);background:#fffef6}
+.kid-card.hovering,.kid-card:hover{transform:scale(1.07);box-shadow:0 0 0 6px var(--kc),0 0 0 11px #fff,0 0 42px #ffdc65}
+.kid-card.hovering img{transform:scale(1.07)}
+.kid-prog{height:13px;left:24px;right:24px;border:2px solid white}
+.kid-prog i{background:linear-gradient(90deg,#ffd426,var(--kc))}
+.kid-card.hovering:after{content:'★';position:absolute;right:-22px;top:-35px;color:#ffcf1a;font-size:69px;line-height:1;-webkit-text-stroke:4px white;filter:drop-shadow(0 4px 3px #63340e50)}
+.dock{width:max-content;flex-wrap:nowrap;gap:clamp(2px,.45vw,8px);padding:5px 8px;bottom:8px}.dbtn{white-space:nowrap;padding:7px clamp(4px,.85vw,14px);font-size:clamp(10px,1.06vw,15px)}@media(max-width:760px){body:has(.play-wrap.on) #dkSnap,body:has(.play-wrap.on) #dkKid{display:none}.dock{bottom:3px;padding:3px}}.kid-cue{bottom:98px;font-size:28px;color:#452621;max-width:1120px;white-space:normal;text-align:center}
+.fruit-bubble svg{filter:drop-shadow(0 5px 5px #40241a35)}
+.fruit-bubble:after{content:'';position:absolute;inset:5%;border-radius:50%;background:radial-gradient(ellipse 17% 9% at 29% 17%,#fff,transparent);pointer-events:none}
+.ph-seg{font-weight:900}.ox-zone{bottom:184px}.ox-lab{border-radius:24px;padding:2px 24px;background:#fff;text-shadow:none;font-weight:800}.ox-o .ox-lab{color:#006547}.ox-x .ox-lab{color:#a51638}.ox-bar{background:#11264888}
 </style>
 </head>
 <body>
@@ -318,6 +334,6 @@ table.logtbl th,table.logtbl td{border-bottom:1px solid #E2E8F0;padding:7px 5px;
 </div>
 
 <div class="toast" id="toast"></div>
-<script type="module" src="./js/app.js"></script>
+<script type="module" src="./js/app.js?v=1224c"></script>
 </body>
 </html>
