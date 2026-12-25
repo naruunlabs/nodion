@@ -2,6 +2,16 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<script id="nl-address">
+
+(function(){
+  try{
+    if(!/(^|\.)nodion\.kr$/.test(location.hostname)) return;
+    var m=/^\/ai(kick|jump|poomsae)master(?:\.html)?\/?$/.exec(location.pathname);
+    if(m) history.replaceState(history.state,'','/sports'+m[1]+'-pro'+location.search+location.hash);
+  }catch(e){}
+})();
+</script>
 <script id="nl-error-report">
 
 (function(){
@@ -9,7 +19,7 @@
   var URL='https://ebgoolsymyzkftvavpyj.supabase.co/functions/v1/clever-worker';
   var LS={K:'akm_license_v1',S:'asm_license_v1',J:'jmp_license_v1'}[P];
   var MAX=5, sent=0, seen={};
-  var live=/(^|\.)naruunlabs\.kr$/.test(location.hostname);
+  var live=/(^|\.)(naruunlabs|nodion)\.kr$/.test(location.hostname);
   function ver(){ try{ return String(window.__NL_VER||(window.PRODUCT&&window.PRODUCT.version)||''); }catch(e){ return ''; } }
   function key(){ try{ var c=JSON.parse(localStorage.getItem(LS)||'null'); return (c&&c.license_key)?String(c.license_key):''; }catch(e){ return ''; } }
   function base(s){ s=String(s||''); var i=s.lastIndexOf('/'); if(i>=0) s=s.slice(i+1); return s.split('?')[0].split('#')[0].slice(0,120); }
@@ -121,24 +131,24 @@
 </script>
 <title>나른스포츠 킥 · 나른랩스</title>
 
-<link rel="canonical" href="https://naruunlabs.kr/aikickmaster">
+<link rel="canonical" href="https://nodion.kr/sportskick-pro">
 
 <meta name="robots" content="noindex">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NARUUN LABS">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:url" content="https://naruunlabs.kr/aikickmaster">
+<meta property="og:url" content="https://nodion.kr/sportskick-pro">
 <meta property="og:title" content="나른스포츠 킥 실행">
 <meta property="og:description" content="나른스포츠 킥 프로그램 실행 페이지입니다. 라이선스 키가 필요합니다.">
-<meta property="og:image" content="https://naruunlabs.kr/og-naruunsports-kick-20261222.jpg">
+<meta property="og:image" content="https://nodion.kr/og-naruunsports-kick-20261222.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="나른스포츠 킥 실행">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="나른스포츠 킥 실행">
 <meta name="twitter:description" content="나른스포츠 킥 프로그램 실행 페이지입니다. 라이선스 키가 필요합니다.">
-<meta name="twitter:image" content="https://naruunlabs.kr/og-naruunsports-kick-20261222.jpg">
+<meta name="twitter:image" content="https://nodion.kr/og-naruunsports-kick-20261222.jpg">
 <link rel="manifest" href="manifest-kickmaster.json">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3266,13 +3276,13 @@ body.akm-group-open.akm-group-running .stage>.panel>.mode-row *{visibility:hidde
         월 구독료 없이, <b>한 번 구매로 계속 사용</b>하실 수 있습니다.
       </div>
       <div class="te-actions">
-        <a class="te-btn te-btn-primary" id="teKakaoBtn" href="https://naruunlabs.kr/kickmaster" target="_blank" rel="noopener">카카오톡으로 구매 문의</a>
+        <a class="te-btn te-btn-primary" id="teKakaoBtn" href="https://nodion.kr/sportskick" target="_blank" rel="noopener">카카오톡으로 구매 문의</a>
         <a class="te-btn te-btn-ghost" id="teTelBtn" href="tel:01076573579">전화 문의 010-7657-3579</a>
       </div>
       <button class="te-again" onclick="showKeyInput()">다른 라이선스 키 입력하기</button>
     </div>
 
-    <div class="login-footer">© 나른스포츠 킥 · <a href="https://naruunlabs.kr/kickmaster" style="color:inherit;text-decoration:underline;text-underline-offset:2px">naruunlabs.kr/kickmaster</a><br>구매 및 문의는 카카오톡으로 연락해주세요.<br><br><span style="opacity:.72">나른랩스 · 대표 이완수 · 사업자등록번호 554-65-00786 · 통신판매업신고 제2025-경북구미-0614호<br>경상북도 구미시 산동읍 신당3로 43<br>naruunlabs@gmail.com · 010-7657-3579</span></div>
+    <div class="login-footer">© 나른스포츠 킥 · <a href="https://nodion.kr/sportskick" style="color:inherit;text-decoration:underline;text-underline-offset:2px">nodion.kr/sportskick</a><br>구매 및 문의는 카카오톡으로 연락해주세요.<br><br><span style="opacity:.72">나른랩스 · 대표 이완수 · 사업자등록번호 554-65-00786 · 통신판매업신고 제2025-경북구미-0614호<br>경상북도 구미시 산동읍 신당3로 43<br>naruunlabs@gmail.com · 010-7657-3579</span></div>
   </div>
 </div>
 
@@ -3636,7 +3646,7 @@ body.akm-group-open.akm-group-running .stage>.panel>.mode-row *{visibility:hidde
     <div class="settings-pane" id="setPane_dev">
 
       <button class="settings-home-btn" type="button" id="shortcutBtn" style="margin-top:0;">바탕화면에 바로가기 추가</button>
-      <button class="settings-home-btn" type="button" onclick="location.href='/kickmaster'">홈페이지로 돌아가기</button>
+      <button class="settings-home-btn" type="button" onclick="location.href='/sportskick'">홈페이지로 돌아가기</button>
 
       <div class="settings-section" id="nlConsentBox" style="display:none;">
         <hr class="settings-divider">
@@ -10719,7 +10729,7 @@ const _AKM_CACHE_DAYS  = 7;
 const _AKM_TRIAL_CACHE_DAYS = 1;   
 const _AKM_FETCH_TIMEOUT_MS = 8 * 1000;   
 
-const _AKM_VERSION     = '4.1.7';   
+const _AKM_VERSION     = '4.1.8';   
 try{ window.__NL_VER = _AKM_VERSION; }catch(e){}   
 
 let _akmFailCount = 0;
@@ -12644,7 +12654,7 @@ html body.hud-v21.akm-ui #leftSettings > *{flex-shrink:0}
   var P='akm', LS='akm_license_v1', DEV='akm_device_id';
   var EP=P+'_labsync_epoch', SENT=P+'_labsync_sent', CNT=P+'_labsync_count';
   var URL='https://ebgoolsymyzkftvavpyj.supabase.co/functions/v1/lab-records?action=upload';
-  var live=/(^|\.)naruunlabs\.kr$/.test(location.hostname);
+  var live=/(^|\.)(naruunlabs|nodion)\.kr$/.test(location.hostname);
   var busy=false, again=false;
   function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} return null; }
   function b64(s){ var b=new TextEncoder().encode(s), x=''; for(var i=0;i<b.length;i++) x+=String.fromCharCode(b[i]); return btoa(x); }
