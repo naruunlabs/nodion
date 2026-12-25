@@ -1,5 +1,5 @@
 
-import { SILVER_GAMES, createSilverGame } from './games.js?v=1224c';
+import { SILVER_GAMES, createSilverGame } from './games.js?v=1224d';
 import { SilverVision, W, H } from './vision.js?v=1224c';
 import { speak, sfx, setVoice, voiceOn, unlock } from './voice.js';
 
@@ -125,6 +125,8 @@ function go(ph) {
     });
   }
   $('dkPause').textContent = '잠시 쉬기';
+  $('dkReplay').hidden = ph !== 'play' || !app.game?.replay;
+  $('dkSkip').textContent = app.game?.replay ? '단계 건너뛰기' : '다음';
   $('dkHint').hidden = ph !== 'play';
   $('dkSkip').hidden = ph !== 'play';
 }
@@ -136,7 +138,7 @@ function startProgram(idx) {
   vision.setCalibration(curSeniorObj().armTopY);
   const m = state.mode === 'group' ? 'group' : (vision.playerCount >= 2 ? 'pair' : 'solo');
   $('playWrap').innerHTML = '';
-  app.game = createSilverGame(G.id, { speed: state.speed, mode: m, posture: state.posture, vision, ui: $('playWrap'), hud: updateHud });
+  app.game = createSilverGame(G.id, { canPick: () => app.phase === 'play' && !app.paused, speed: state.speed, mode: m, posture: state.posture, vision, ui: $('playWrap'), hud: updateHud });
   sfx.ok();
   go('count');
   $('centerOv').innerHTML = `<div class="count-circle glass"><span class="cd-name">${G.name}</span><b id="cdNum">3</b></div>`;
@@ -296,8 +298,9 @@ $('dockCalBtn').onclick = () => {
 };
 
 $('dkPause').onclick = () => { app.paused = !app.paused; $('dkPause').textContent = app.paused ? '계속하기' : '잠시 쉬기'; };
-$('dkHint').onclick = () => app.game?.hint();
-$('dkSkip').onclick = () => app.game?.skip();
+$('dkReplay').onclick = () => { if (!app.paused) app.game?.replay?.(); };
+$('dkHint').onclick = () => { if (!app.paused) app.game?.hint(); };
+$('dkSkip').onclick = () => { if (app.phase === 'play' && !app.paused) app.game?.skip(); };
 $('dkStop').onclick = () => go(vision.playerCount > 0 ? 'select' : 'attract');
 $('dkVoice').onclick = () => { unlock(); setVoice(!voiceOn); renderDrawer(); };
 $('calSaveBtn').onclick = () => { curSeniorObj().armTopY = Math.max(120, Math.min(440, Math.round(vision.currentRawHandY()))); save(); renderDrawer(); go(vision.playerCount > 0 ? 'select' : 'attract'); toast('팔 높이 맞춤 보정이 저장되었습니다.'); };

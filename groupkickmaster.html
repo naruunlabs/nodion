@@ -7,7 +7,7 @@
 window.groupAccessAllowed=function(){
   try{
     const p=window.parent;
-    return p!==window && p.location.origin===location.origin && /^\/aikickmaster(?:\.html)?\/?$/.test(p.location.pathname) &&
+    return p!==window && p.location.origin===location.origin && /^\/(?:aikickmaster|sportskick-pro)(?:\.html)?\/?$/.test(p.location.pathname) &&
       typeof p.akmCanOpenGroup==='function' && p.akmCanOpenGroup() &&
       p.document.getElementById('groupFrame')?.contentWindow===window;
   }catch(e){return false;}

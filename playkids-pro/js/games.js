@@ -4,7 +4,7 @@ import { speak, sfx } from './voice.js';
 
 export const KIDS_GAMES = [
   { id: 'fruits',  name: '과일 톡톡',       nuri: '자연탐구 · 분류',   color: '#FF7A2F', tc: '#C2410C' },
-  { id: 'animals', name: '동물 따라 하기',  nuri: '신체운동 · 표현',   color: '#F59E0B', tc: '#B45309' },
+  { id: 'animals', name: '동작 따라 하기',  nuri: '신체운동 · 표현',   color: '#F59E0B', tc: '#B45309' },
   { id: 'traffic', name: '신호등 멈춰라!',  nuri: '신체운동 · 규칙',   color: '#10B981', tc: '#047857' },
   { id: 'safety',  name: 'O/X 안전 퀴즈',   nuri: '생활습관 · 안전',   color: '#38BDF8', tc: '#0369A1' }
 ];
@@ -19,7 +19,7 @@ function fruitSVG(id, sz = 84) {
   return m[id] || m.apple;
 }
 
-function animalSVG(id) {
+export function poseSVG(id) {
   const col = { giraffe: '#F59E0B', eagle: '#0EA5E9', heart: '#EC4899', frog: '#10B981', tree: '#16A34A' }[id] || '#F59E0B';
   const arms = {
     giraffe: 'M42 74 L24 24 M78 74 L96 24',
@@ -52,21 +52,35 @@ function createFruits({ age, mode, vision, ui, burst }) {
   const count = age === 3 ? 3 : age === 4 ? 4 : 5, maxRounds = 6, R = age === 3 ? 72 : 64, CIRC = 2 * Math.PI * (R + 4);
   let round = 0, stars = 0, target = null, items = [], hintOn = false, idleT = 0, done = false;
 
+  function shuffle(list) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+  }
+
   function setupRound() {
     if (round >= maxRounds) { done = true; return; }
     const avail = POOL.slice(0, age === 3 ? 3 : 4);
-    target = avail[round % avail.length];
-    items = [];
+    const previous = items.map(it => it.isTarget);
+    target = shuffle(avail.filter(f => f !== target))[0];
     const need = mode === 'pair' ? 2 : 1;
-    for (let i = 0; i < count; i++) {
-      const f = i < need ? target : avail[(round + 1 + i) % avail.length];
-      items.push({
-        f, isTarget: f.id === target.id,
-        x: 200 + (i + 0.5) * ((W - 400) / count),
-        y: 255 + (i % 2) * 165 + (Math.random() - 0.5) * 30,
-        picked: false, hover: 0
-      });
+    const others = shuffle(avail.filter(f => f !== target));
+    const fruits = shuffle(Array.from({ length: count }, (_, i) =>
+      i < need ? target : others[(i - need) % others.length]));
+
+    if (previous.length && fruits.every((f, i) => (f === target) === previous[i])) {
+      const a = fruits.indexOf(target), b = fruits.findIndex(f => f !== target);
+      [fruits[a], fruits[b]] = [fruits[b], fruits[a]];
     }
+    const highFirst = Math.random() < 0.5;
+    items = fruits.map((f, i) => ({
+      f, isTarget: f === target,
+      x: 200 + (i + 0.5) * ((W - 400) / count) + (Math.random() - 0.5) * 36,
+      y: (Boolean(i % 2) === highFirst ? 420 : 255) + (Math.random() - 0.5) * 28,
+      picked: false, hover: 0
+    }));
     hintOn = false; idleT = 0;
     ui.innerHTML = `
       ${hudHtml(stars, `${round + 1} / ${maxRounds}`, `만 ${age}세`)}
@@ -77,7 +91,7 @@ function createFruits({ age, mode, vision, ui, burst }) {
           ${fruitSVG(it.f.id, Math.round(R * 1.25))}
         </div>
       `).join('')}
-      <div class="kid-cue" id="fCue">같은 과일을 찾아요!</div>
+      <div class="kid-cue" id="fCue">${mode === 'pair' ? '같은 과일 두 개를 찾아요!' : '같은 과일을 찾아요!'}</div>
     `;
     speak(`${target.name}를 손으로 톡 터뜨려 주세요!`, { priority: true });
   }
@@ -112,7 +126,7 @@ function createFruits({ age, mode, vision, ui, burst }) {
               it.picked = true; stars++; sfx.pop(); burst(it.x, it.y);
               ui.querySelector('#fb' + i)?.classList.add('picked');
               const hL = ui.querySelector('#hL'); if (hL) hL.textContent = String(stars);
-              ui.querySelector('#fCue').textContent = `우와! ${target.name}를 찾았어요! (+1)`;
+              ui.querySelector('#fCue').textContent = items.some(x => x.isTarget && !x.picked) ? '잘했어요! 하나 더 찾아요!' : '모두 찾았어요!';
               speak('잘했어요!', { priority: true });
             } else {
               sfx.soft();
@@ -131,11 +145,11 @@ function createFruits({ age, mode, vision, ui, burst }) {
 
 function createAnimals({ mode, vision, ui, burst }) {
   const LIST = [
-    { id: 'giraffe', name: '키 큰 기린', say: '기린처럼 두 손을 하늘 위로 쭉 뻗어 보세요!', cue: '양손 번쩍 만세!', col: '#F59E0B' },
-    { id: 'eagle',   name: '멋진 독수리', say: '독수리처럼 양팔을 옆으로 활짝 펴 볼까요?', cue: '양팔 옆으로 활짝!', col: '#0EA5E9' },
-    { id: 'heart',   name: '사랑 하트', say: '머리 위에 커다란 하트를 만들어 주세요!', cue: '머리 위 큰 하트!', col: '#EC4899' },
-    { id: 'frog',    name: '폴짝 개구리', say: '개구리처럼 무릎을 굽혀 작게 웅크려 보세요!', cue: '무릎 굽혀 작아지기!', col: '#10B981' },
-    { id: 'tree',    name: '흔들 나무', say: '나무처럼 한 손만 하늘 위로 올려 볼까요?', cue: '한 손만 번쩍!', col: '#16A34A' }
+    { id: 'giraffe', name: '만세', say: '두 손을 머리 위로 번쩍 올려요!', cue: '두 팔을 위로 쭉!', col: '#F59E0B' },
+    { id: 'eagle', name: '양팔 펴기', say: '양팔을 어깨 높이로 활짝 펴요!', cue: '양옆으로 쭉!', col: '#0EA5E9' },
+    { id: 'heart', name: '머리 위 하트', say: '머리 위에서 두 손을 모아 하트를 만들어요!', cue: '손끝을 모아요!', col: '#EC4899' },
+    { id: 'frog', name: '몸 웅크리기', say: '무릎을 살짝 굽히고 두 손을 내려요!', cue: '몸을 작게 쏙!', col: '#10B981' },
+    { id: 'tree', name: '한 손 들기', say: '한 손만 머리 위로 번쩍 들어요!', cue: '다른 손은 아래로!', col: '#16A34A' }
   ];
   const NEED = mode === 'group' ? 2.5 : 0.9;
   let idx = 0, hold = 0, cleared = 0, celebT = 0, done = false;
@@ -143,14 +157,14 @@ function createAnimals({ mode, vision, ui, burst }) {
   function render() {
     const a = LIST[Math.min(idx, LIST.length - 1)];
     ui.innerHTML = `
-      ${hudHtml(cleared, `${Math.min(idx + 1, LIST.length)} / ${LIST.length}`, '동물 따라 하기')}
+      ${hudHtml(cleared, `${Math.min(idx + 1, LIST.length)} / ${LIST.length}`, '동작 따라 하기')}
       <div class="animal-panel" style="--ac:${a.col}">
-        ${animalSVG(a.id)}
+        ${poseSVG(a.id)}
         <div class="an-name">${a.name}</div>
         <div class="an-cue">${a.cue}</div>
         <div class="an-bar"><i id="anBar"></i></div>
       </div>
-      <div class="kid-cue" id="anMsg">${mode === 'group' ? '반 친구들 모두 함께 따라 해 보세요!' : a.say}</div>
+      <div class="kid-cue" id="anMsg">${a.say}</div>
     `;
   }
   function announce() {
@@ -172,11 +186,11 @@ function createAnimals({ mode, vision, ui, burst }) {
       const bar = ui.querySelector('#anBar'); if (bar) bar.style.width = `${Math.min(100, (hold / NEED) * 100)}%`;
       if (hold >= NEED) {
         cleared++; celebT = 1.3; sfx.star(); burst(W / 2, 320);
-        ui.querySelector('#anMsg').textContent = `우와! ${LIST[idx].name} 정말 똑같아요!`;
-        speak(`우와! ${LIST[idx].name} 정말 똑같아요!`, { priority: true });
+        ui.querySelector('#anMsg').textContent = `잘했어요!`;
+        speak(`잘했어요!`, { priority: true });
       }
     },
-    result() { return { stars: 3, summary: `귀여운 동물 친구 ${cleared}마리를 모두 따라 했어요!` }; }
+    result() { return { stars: 3, summary: `동작 ${cleared}개를 따라 했어요!` }; }
   };
 }
 

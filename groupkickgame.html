@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>나른스포츠 킥 · 단체 격파</title>
 <style id="kick-game-auth-hide">html{visibility:hidden}</style>
 <script id="kick-game-access-gate">
-window.kickGameAccessAllowed=function(){try{const p=window.parent;return p!==window && p.location.origin===location.origin && /^\/aikickmaster(?:\.html)?\/?$/.test(p.location.pathname) && typeof p.akmCanOpenKickGroupGame==='function' && p.akmCanOpenKickGroupGame() && p.document.getElementById('groupFrame')?.contentWindow===window;}catch(e){return false;}};
+window.kickGameAccessAllowed=function(){try{const p=window.parent;return p!==window && p.location.origin===location.origin && /^\/(?:aikickmaster|sportskick-pro)(?:\.html)?\/?$/.test(p.location.pathname) && typeof p.akmCanOpenKickGroupGame==='function' && p.akmCanOpenKickGroupGame() && p.document.getElementById('groupFrame')?.contentWindow===window;}catch(e){return false;}};
 if(window.kickGameAccessAllowed())document.getElementById('kick-game-auth-hide').remove();else location.replace('aikickmaster.html');
 </script>
 <style id="group-break-v2">

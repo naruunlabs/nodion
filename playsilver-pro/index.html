@@ -388,6 +388,18 @@ body:has(.play-wrap.on #fOrb) .play-top{display:none}
 .weave{position:absolute;bottom:14px;left:12px;width:190px;height:68px;border-radius:8px 8px 60px 60px;border-top:10px solid #b46a2c;background:repeating-linear-gradient(90deg,#60380035 0 4px,transparent 4px 12px),repeating-linear-gradient(#e8ad5c 0 5px,#a7602e 5px 9px);box-shadow:inset 0 -12px 18px #50260070,0 8px 10px #31210933}
 .crop svg{position:absolute;filter:drop-shadow(0 3px 3px #53340155)}
 @media(max-width:900px){.tel-actions .fbtn{padding:6px 9px}.telemetry-bar.on{right:8px;bottom:6px}.home-dock-left,.home-dock-right{bottom:4px}}
+#lnCue{display:flex;align-items:center;gap:24px;bottom:102px;white-space:nowrap;font-size:31px;padding:12px 24px;border:3px solid #375ba0;background:#f6f9ff;color:#153473}
+#lnCue[data-tone=turn]{background:#053b4c;border-color:#86f2f9;color:white}
+#lnCue[data-tone=good]{background:#00674c;border-color:#a5f7ce;color:white}
+#lnCue[data-tone=help]{background:#fff4cc;border-color:#df8700;color:#673600}
+.ln-steps{display:flex;gap:9px}
+.ln-steps b{display:grid;place-items:center;min-width:70px;height:54px;border-radius:16px;background:white;color:#44576a;border:2px solid #90a7ba}
+.ln-steps .now{background:#ffe476;color:#332600}
+.ln-steps .hit{background:#ccffe3;color:#005037;border-color:#18b57a}
+.glow-orb.lit .orb-n{font-size:60px;color:#071a2d;text-shadow:0 0 10px white}
+.glow-orb.matched:after{content:"✓";position:absolute;right:-10px;top:-12px;background:#007958;color:white;border:3px solid white;border-radius:50%;font:bold 32px/44px sans-serif;width:44px;text-align:center}
+.glow-orb.hint{outline:7px dashed #9a5200;outline-offset:5px}
+@media(max-width:1050px){.telemetry-bar:has(#dkReplay:not([hidden])) .fbtn{padding:6px 8px;font-size:clamp(11px,1.55vw,16px)}}
 </style>
 </head>
 <body>
@@ -452,6 +464,7 @@ body:has(.play-wrap.on #fOrb) .play-top{display:none}
   </div>
   <div class="tel-actions">
     <button class="fbtn mint" id="dkPause" type="button">잠시 쉬기</button>
+    <button class="fbtn" id="dkReplay" type="button" hidden>다시 보기</button>
     <button class="fbtn" id="dkHint" type="button" hidden>힌트</button>
     <button class="fbtn" id="dkSkip" type="button" hidden>다음</button>
     <button class="fbtn stop" id="dkStop" type="button">안전 중단</button>
@@ -538,6 +551,6 @@ body:has(.play-wrap.on #fOrb) .play-top{display:none}
 </div>
 
 <div class="toast glass" id="toast"></div>
-<script type="module" src="./js/app.js?v=1224c"></script>
+<script type="module" src="./js/app.js?v=1224d"></script>
 </body>
 </html>

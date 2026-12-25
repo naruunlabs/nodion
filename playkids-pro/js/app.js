@@ -1,5 +1,5 @@
 
-import { KIDS_GAMES, createKidsGame } from './games.js?v=1224c';
+import { KIDS_GAMES, createKidsGame, poseSVG } from './games.js?v=1224d';
 import { KidsVision, W, H } from './vision.js?v=1224c';
 import { speak, sfx, setVoice, voiceOn, unlock } from './voice.js';
 
@@ -53,7 +53,7 @@ function buildCards() {
   $('cardSlots').innerHTML = KIDS_GAMES.map((G, i) => `
     <div class="kid-card click-ok" id="kc${i}" data-i="${i}" style="left:${SLOTS[i].left}px;top:${SLOTS[i].top}px;--kc:${G.color};--ktc:${G.tc}">
       <div class="kid-art">
-        <img src="./img/card_${G.id}.jpg" alt="${G.name}">
+        ${G.id === 'animals' ? `<div class="pose-preview" role="img" aria-label="${G.name}">${poseSVG('eagle')}${poseSVG('giraffe')}${poseSVG('heart')}</div>` : `<img src="./img/card_${G.id}.jpg" alt="${G.name}">`}
         <span class="kid-nuri">${G.nuri}</span>
         <div class="kid-prog"><i id="kp${i}"></i></div>
       </div>

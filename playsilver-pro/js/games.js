@@ -142,16 +142,18 @@ function createStretch({ speed, mode, vision, ui, hud }) {
   };
 }
 
-function createLantern({ speed, vision, ui, hud }) {
+function createLantern({ speed, vision, ui, hud, canPick = () => true }) {
   const PADS = [
     { id: 0, num: '1', col: '#F43F5E', x: 255, y: 405 },
     { id: 1, num: '2', col: '#F59E0B', x: 505, y: 245 },
     { id: 2, num: '3', col: '#10B981', x: 775, y: 245 },
     { id: 3, num: '4', col: '#0EA5E9', x: 1025, y: 405 }
   ];
-  const STAGES = [2, 3, 3], stepSec = speed === 'slow' ? 1.2 : 0.9;
-  const CIRC = 2 * Math.PI * 72;
-  let stage = 0, seq = [], showIdx = 0, showT = 0, phase = 'show', inputIdx = 0, hovers = [0, 0, 0, 0], lit = -1, hintOn = false, done = false, el = 0;
+  const STAGES = [2, 3, 3], stepSec = speed === 'slow' ? 1.9 : 1.35;
+  const CIRC = 2 * Math.PI * 72, HOLD = 0.62;
+  let stage = 0, cleared = 0, seq = [], shown = 0, answered = 0, elapsed = 0;
+  let phase = 'ready', timer = 0, lit = -1, idle = 0, hinted = false, done = false;
+  const holds = PADS.map(() => 0), blocked = new Set();
 
   ui.innerHTML = `
     <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" viewBox="0 0 1280 720">
@@ -163,83 +165,124 @@ function createLantern({ speed, vision, ui, hud }) {
         <span class="orb-n">${p.num}</span>
       </div>
     `).join('')}
-    <div class="cue-pill glass" id="lnCue"></div>
+    <div class="cue-pill glass" id="lnCue" role="status"><span class="ln-message"></span><span class="ln-steps"></span></div>
   `;
-
-  function pickPad(i) {
-    if (phase !== 'input') return;
-    hovers[i] = 0;
-    if (i === seq[inputIdx]) {
-      lit = i; sfx.chime(i); inputIdx++; hintOn = false;
-      ui.querySelector('#lnCue').textContent = `참 잘하셨습니다! (${inputIdx}/${seq.length})`;
-      if (inputIdx >= seq.length) { stage++; sfx.ok(); speak('훌륭하십니다. 순서를 모두 기억하셨습니다.', { priority: true }); startStage(); return; }
-    } else {
-      sfx.gentle(); hintOn = true;
-      ui.querySelector('#lnCue').textContent = `괜찮습니다 · 반짝이는 ${PADS[seq[inputIdx]].num}번 불빛을 터치해 보세요`;
-      speak(`반짝이는 ${PADS[seq[inputIdx]].num}번 불빛을 눌러 보세요.`, { priority: true });
-    }
-    syncOrbs();
+  const cue = ui.querySelector('#lnCue');
+  const orbs = PADS.map(p => ui.querySelector('#orb' + p.id));
+  const rings = PADS.map(p => ui.querySelector('#orbr' + p.id));
+  const number = i => PADS[seq[i]].num;
+  function display(message, tone = 'watch') {
+    cue.dataset.tone = tone;
+    cue.querySelector('.ln-message').textContent = message;
+    cue.querySelector('.ln-steps').innerHTML = seq.map((n, i) => {
+      const correct = i < answered && phase !== 'flash' && phase !== 'gap' && phase !== 'ready';
+      const showing = phase === 'flash' && i === shown;
+      return '<b class="' + (correct ? 'hit' : showing ? 'now' : '') + '">' +
+        (correct ? '✓ ' + number(i) : showing ? number(i) : '·') + '</b>';
+    }).join('');
   }
-
-  ui.querySelectorAll('.glow-orb').forEach(el2 => { el2.onclick = () => pickPad(+el2.dataset.i); });
-
-  function syncOrbs() {
-    PADS.forEach((p, i) => {
-      const el2 = ui.querySelector('#orb' + i);
-      if (!el2) return;
-      el2.classList.toggle('lit', lit === i);
-      el2.classList.toggle('hint', phase === 'input' && hintOn && seq[inputIdx] === i);
-      ui.querySelector('#orbr' + i).setAttribute('stroke-dashoffset', String(CIRC * (1 - Math.min(1, hovers[i] / 0.62))));
+  function sync() {
+    orbs.forEach((orb, i) => {
+      orb.classList.toggle('lit', i === lit);
+      orb.classList.toggle('hint', phase === 'input' && hinted && i === seq[answered]);
+      orb.classList.toggle('matched', i === lit && (phase === 'correct' || phase === 'complete'));
+      rings[i].setAttribute('stroke-dashoffset', String(CIRC * (1 - Math.min(1, holds[i] / HOLD))));
     });
+  }
+  function replay() {
+    if (done || phase === 'complete') return;
+    phase = 'ready'; timer = 1.7; shown = 0; lit = -1; hinted = false;
+    holds.fill(0); blocked.clear();
+    display('불빛 순서를 잘 보세요');
+    sync();
+    speak('불빛 순서를 잘 보세요.', { priority: true });
   }
   function startStage() {
     if (stage >= STAGES.length) { done = true; sfx.clap(); return; }
-    seq = [];
-    for (let i = 0; i < STAGES[stage]; i++) {
-      let n = Math.floor(Math.random() * 4);
-      if (i > 0 && n === seq[i - 1]) n = (n + 1) % 4;
-      seq.push(n);
+    answered = 0; seq = []; phase = 'ready';
+    while (seq.length < STAGES[stage]) {
+      const options = PADS.filter(p => p.id !== seq[seq.length - 1]);
+      seq.push(options[Math.floor(Math.random() * options.length)].id);
     }
-    phase = 'show'; showIdx = 0; showT = 0.8; inputIdx = 0; hintOn = false; lit = -1; hovers = [0, 0, 0, 0];
-    ui.querySelector('#lnCue').textContent = `${stage + 1}단계 · 빛나는 순서를 눈으로 기억해 보세요`;
-    syncOrbs();
-    speak(`${stage + 1}단계, 빛나는 불빛 순서를 잘 보아 주세요.`, { priority: true });
+    replay();
   }
+  function prompt() {
+    phase = 'input'; idle = 0; lit = -1;
+    const order = ['첫','두','세'][answered];
+    display(order + ' 번째 불빛에 손을 대세요', 'turn');
+    speak(order + ' 번째 불빛을 눌러 주세요.', { priority: true });
+    sync();
+  }
+  function hint() {
+    if (done || phase !== 'input') return;
+    hinted = true; sfx.hint();
+    const msg = '이번에는 ' + number(answered) + '번에 손을 대세요';
+    display(msg, 'help'); speak(msg, { priority: true }); sync();
+  }
+  function pick(i) {
+    if (done || phase !== 'input') return;
+    holds.fill(0); hinted = false;
+    if (i === seq[answered]) {
+      lit = i; answered++; sfx.chime(i);
+      if (answered === seq.length) {
+        phase = 'complete'; timer = 2.3; cleared++;
+        display('순서를 모두 맞히셨어요!', 'good'); sfx.ok();
+        speak('모두 맞히셨어요!', { priority: true });
+      } else {
+        phase = 'correct'; timer = 1.35;
+        display(PADS[i].num + '번 맞았어요! 손을 떼세요', 'good');
+        speak('맞았어요!', { priority: true });
+      }
+    } else {
+      lit = -1; sfx.gentle(); hinted = true; idle = 0;
+      const msg = '다시 해 보세요. ' + number(answered) + '번 차례예요';
+      display(msg, 'help'); speak(msg, { priority: true });
+    }
+    sync();
+  }
+  orbs.forEach((orb, i) => { orb.onclick = () => { if (canPick()) pick(i); }; });
   startStage();
-
   return {
     get done() { return done; },
-    hint() {
-      if (phase !== 'input') return;
-      hintOn = true; sfx.hint(); syncOrbs();
-      speak(`다음은 ${PADS[seq[inputIdx]].num}번 불빛 차례입니다.`, { priority: true });
-    },
-    skip() { stage++; startStage(); },
+    hint, replay,
+    skip() { if (!done) { stage++; startStage(); } },
     update(dt) {
       if (done) return;
-      el += dt;
-      hud({ sub: '기억의 불빛 · 인지 자극', step: stage, totalSteps: STAGES.length, time: el, rightCap: '단계', rightVal: `${Math.min(stage + 1, STAGES.length)} / ${STAGES.length}` });
-      if (phase === 'show') {
-        showT -= dt;
-        if (showT <= 0) {
-          if (showIdx < seq.length) { lit = seq[showIdx]; sfx.chime(lit); showIdx++; showT = stepSec; }
-          else { lit = -1; phase = 'input'; ui.querySelector('#lnCue').textContent = `기억하신 순서대로 불빛을 터치해 주세요 (${inputIdx}/${seq.length})`; speak('이제 순서대로 불빛을 터치해 보세요.', { priority: true }); }
-          syncOrbs();
+      elapsed += dt;
+      const watching = ['ready', 'flash', 'gap'].includes(phase);
+      hud({ sub: watching ? '눈으로 보세요' : phase === 'input' ? '이제 따라 하세요' : '잘하셨어요!',
+        step: stage, totalSteps: STAGES.length, time: elapsed, rightCap: '단계', rightVal: (stage + 1) + ' / ' + STAGES.length });
+      const hands = vision.hands();
+      const over = PADS.map(p => hands.some(h => Math.hypot(h.x - p.x, h.y - p.y) < 94));
+      over.forEach((hit, i) => { if (!hit) blocked.delete(i); });
+      if (phase !== 'input') {
+        timer -= dt;
+        if (timer > 0) return;
+        if (phase === 'complete') { stage++; startStage(); return; }
+        if (phase === 'correct' || (phase === 'gap' && shown === seq.length)) { prompt(); return; }
+        if (phase === 'flash') {
+          phase = 'gap'; shown++; lit = -1; timer = 0.42;
+          display('불빛 순서를 잘 보세요');
+        } else {
+          phase = 'flash'; lit = seq[shown]; timer = stepSec; sfx.chime(lit);
+          display(['첫','두','세'][shown] + ' 번째  ·  ' + number(shown) + '번');
         }
-        return;
+        sync(); return;
       }
-      const hs = vision.hands();
-      PADS.forEach((P, i) => {
-        const hit = hs.some(h => Math.hypot(h.x - P.x, h.y - P.y) < 94);
-        if (hit) {
-          hovers[i] += dt;
-          if (hovers[i] >= 0.62) { pickPad(i); return; }
-        } else hovers[i] = Math.max(0, hovers[i] - dt * 1.5);
-      });
-      syncOrbs();
+      idle += dt;
+      if (idle > 6 && !hinted) hint();
+      for (let i = 0; i < over.length; i++) {
+        holds[i] = over[i] && !blocked.has(i) ? holds[i] + dt : 0;
+        if (holds[i] >= HOLD) {
+
+          over.forEach((hit,j) => { if (hit) blocked.add(j); });
+          pick(i); return;
+        }
+      }
+      sync();
     },
     drawFx() {},
-    result() { return { summary: `기억의 불빛 ${STAGES.length}단계 순서 기억 완료` }; }
+    result() { return { summary: '기억의 불빛 ' + cleared + '단계 완료 · ' + (STAGES.length - cleared) + '단계 건너뜀' }; }
   };
 }
 

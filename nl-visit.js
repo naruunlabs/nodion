@@ -24,6 +24,8 @@
     if (localStorage.getItem('naruunlabs_ga_optout') === '1') return;
 
     var page = location.pathname.replace(/^\/+/, '').replace(/\.html$/, '').replace(/\/+$/, '') || 'index';
+    /* 새 주소도 서버와 관리자에는 예전 이름으로 센다(기록이 이어지게) */
+    page = page.replace(/^sports(kick|jump|poomsae)$/, '$1master');
     if (PAGES.indexOf(page) < 0) return;
 
     var KEY = 'naruunlabs_vid';

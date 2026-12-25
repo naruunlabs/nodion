@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>노디온으로 옮기는 중</title>
+<style>html{background:#071C49;color:#fff;font:18px/1.6 "Noto Sans KR",system-ui,sans-serif}body{min-height:100vh;margin:0;display:grid;place-items:center;text-align:center}a{color:#fff}</style>
+<script>
+
+(function(){
+  var raw=location.hash.slice(1), to='/';
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+  try{
+    var s=raw.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='=';
+    var bin=atob(s), u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+    var d=JSON.parse(new TextDecoder().decode(u));
+    if(typeof d.to==='string' && /^\/(?!\/)[A-Za-z0-9\/._~%?=&#+,:;@!()*-]*$/.test(d.to)) to=d.to;
+    var P=[{a:'akm_license_v1',r:/^(akm_|tkd_difficulty$)/},{a:'jmp_license_v1',r:/^(jmp_|jm_)/},{a:'psm_lab_auth_v1',r:/^psm_/},
+      {a:'npl_auth_v1',r:/^(npl_|naruunplay\.)/},{a:'',r:/^(nl_theme_off|naruunlabs_ga_optout)$/}];
+    var has=P.map(function(p){ return !!(p.a && localStorage.getItem(p.a)); });
+    var v=d.v&&typeof d.v==='object'?d.v:{};
+    Object.keys(v).forEach(function(k){
+      if(typeof v[k]!=='string' || v[k].length>8000 || /[<>]/.test(v[k])) return;
+      for(var i=0;i<P.length;i++) if(P[i].r.test(k)){ if(!has[i]) localStorage.setItem(k,v[k]); return; }
+    });
+  }catch(e){}
+  location.replace(to);
+})();
+</script></head>
+<body><p>노디온으로 옮기는 중입니다.<br><noscript><a href="/">노디온 홈페이지 열기</a></noscript></p></body></html>
