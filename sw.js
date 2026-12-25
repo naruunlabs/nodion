@@ -17,7 +17,7 @@
 //    그러면 예전 캐시가 통째로 비워집니다.
 // =========================================================
 
-const CACHE_NAME = 'nodion-2026-12-25-name3';
+const CACHE_NAME = 'nodion-2026-12-25-play1';
 
 const APP_SHELL = [
   './',

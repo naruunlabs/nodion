@@ -276,8 +276,8 @@ tr.row-expired td{background:#fdecec}
 #mBranch{cursor:pointer}
 .product-notice{margin:0 0 14px;padding:12px 14px;border:1px solid #EAD49A;border-radius:9px;background:#FFF9E8;color:#785314;font-size:12px;line-height:1.6}
 .product-notice[hidden]{display:none}
-#license-subtab-poomsae-btn,#license-subtab-play-btn{background:#f3f4f6;color:var(--muted)}
-#license-subtab-poomsae-btn.active,#license-subtab-play-btn.active{background:var(--ink);color:#fff}
+#license-subtab-poomsae-btn,[id^="license-subtab-play"]{background:#f3f4f6;color:var(--muted)}
+#license-subtab-poomsae-btn.active,[id^="license-subtab-play"].active{background:var(--ink);color:#fff}
 </style>
 
 <style id="naruun-admin-v2-final">
@@ -712,7 +712,9 @@ table.cg tfoot td.num{text-align:right}
       <button class="home-subtab-btn active" aria-pressed="true" id="license-subtab-kick-btn" onclick="switchLicenseSubtab('kick')">노디온스포츠 킥 라이선스</button>
       <button class="home-subtab-btn" aria-pressed="false" id="license-subtab-jump-btn" onclick="switchLicenseSubtab('jump')">노디온스포츠 점프 라이선스</button>
       <button class="home-subtab-btn" aria-pressed="false" id="license-subtab-poomsae-btn" onclick="switchLicenseSubtab('poomsae')">노디온스포츠 품새 라이선스</button>
-      <button class="home-subtab-btn" aria-pressed="false" id="license-subtab-play-btn" onclick="switchLicenseSubtab('play')">노디온플레이 라이선스</button>
+      <button class="home-subtab-btn" aria-pressed="false" id="license-subtab-play-btn" onclick="switchLicenseSubtab('play')">노디온플레이 펀 라이선스</button>
+      <button class="home-subtab-btn" aria-pressed="false" id="license-subtab-playkids-btn" onclick="switchLicenseSubtab('playkids')">노디온플레이 키즈 라이선스</button>
+      <button class="home-subtab-btn" aria-pressed="false" id="license-subtab-playsilver-btn" onclick="switchLicenseSubtab('playsilver')">노디온플레이 실버 라이선스</button>
       </div>
       <div class="license-actions">
       <button class="btn-add btn-ghost" onclick="loadLicenses()">↻ 새로고침</button>
@@ -1305,8 +1307,9 @@ const ADMIN_EDGE_URL = 'https://ebgoolsymyzkftvavpyj.supabase.co/functions/v1/cl
 const KICK_LOGIN_URL = 'https://nodion.kr/sportskick-pro';
 const JUMP_LOGIN_URL = 'https://nodion.kr/sportsjump-pro';
 const POOMSAE_LOGIN_URL = 'https://nodion.kr/sportspoomsae-pro';
-
 const PLAY_LOGIN_URL = 'https://nodion.kr/playfun-pro';
+const PLAYKIDS_LOGIN_URL = 'https://nodion.kr/playkids-pro';
+const PLAYSILVER_LOGIN_URL = 'https://nodion.kr/playsilver-pro';
 
 const withEul = n => { const c = n.charCodeAt(n.length-1) - 0xAC00; return n + (c >= 0 && c < 11172 && c % 28 ? '을' : '를'); };
 const PRODUCTS = {
@@ -1317,13 +1320,17 @@ const PRODUCTS = {
   poomsae:{ key:'poomsae', prefix:'NSP-', prefixes:['NSP-','PMS-'], gen:'NSP', name:'노디온스포츠 품새',
             short:'노디온스포츠 품새', price:299000, url:POOMSAE_LOGIN_URL },  
 
-  play:   { key:'play', prefix:'NPF-', prefixes:['NPF-','NPL-'], gen:'NPF', name:'NODION PLAY',
-            short:'노디온플레이', price:null, url:PLAY_LOGIN_URL, honor:'담당자님' },
+  play:   { key:'play', prefix:'NPF-', prefixes:['NPF-','NPL-'], gen:'NPF', name:'노디온플레이 펀',
+            short:'노디온플레이 펀', price:null, url:PLAY_LOGIN_URL, honor:'담당자님' },
+  playkids:{ key:'playkids', prefix:'NPK-', prefixes:['NPK-'], gen:'NPK', name:'노디온플레이 키즈',
+            short:'노디온플레이 키즈', price:null, url:PLAYKIDS_LOGIN_URL, honor:'담당자님' },
+  playsilver:{ key:'playsilver', prefix:'NPS-', prefixes:['NPS-'], gen:'NPS', name:'노디온플레이 실버',
+            short:'노디온플레이 실버', price:null, url:PLAYSILVER_LOGIN_URL, honor:'담당자님' },
 
   ended:  { key:'ended', prefix:null, prefixes:[], gen:null, name:'종료된 제품', short:'종료된 제품', price:null, url:'' }
 };
 
-const PRODUCT_ORDER = ['kick','jump','poomsae','play'];
+const PRODUCT_ORDER = ['kick','jump','poomsae','play','playkids','playsilver'];
 
 function productOfKey(licenseKey){
   const k = String(licenseKey||'');
@@ -2650,7 +2657,7 @@ function renderConsent(d){
   box.innerHTML='수집: <b>'+(collecting?'켜짐':'꺼짐')+'</b>'
     +(d.data_consent_enabled && !d.data_consent?'<br>기존 설정: 고객 동의 대기 중':'')
     +(d.data_consent?'<br>확인 방식: <b>'+(external?'관리자 별도 동의 확인':'프로그램에서 동의')+'</b><br>설정 시각: '+escapeHtml(at):'')
-    +(play==='auto'?'<br>노디온플레이는 이용 기록이 자동으로 쌓입니다(영상·사진·이름 없음).':play==='soon'&&!collecting?'<br>12월 19일부터 자동으로 켜집니다.':'')
+    +(play==='auto'?'<br>노디온플레이 펀은 이용 기록이 자동으로 쌓입니다(영상·사진·이름 없음).':play==='soon'&&!collecting?'<br>12월 19일부터 자동으로 켜집니다.':'')
     +(external&&play!=='off'?'<br>확인 메모: '+escapeHtml(source.slice(6)||'별도 동의 확인'):'')
     +(d.is_beta?'<br><span style="color:var(--muted)">마스터 라이선스는 별도 연구 권한으로 자동 기록합니다. 이 설정으로 중지되지 않습니다.</span>':'');
   const memo=document.getElementById('consentEvidence');
@@ -4126,7 +4133,7 @@ async function copyPickedMsg(){
   catch { const t = document.getElementById('msgText'); t.focus(); t.select(); showToast('자동 복사가 막혔습니다. 선택된 글을 Ctrl+C 로 복사하세요.'); }
 }
 
-const PRODUCT_TAG = { kick:'K', jump:'J', poomsae:'P', play:'N', ended:'−' };
+const PRODUCT_TAG = { kick:'K', jump:'J', poomsae:'P', play:'펀', playkids:'키', playsilver:'실', ended:'−' };
 function custBadges(c){
   
   const own = new Map();
@@ -4367,7 +4374,7 @@ tr.cg-row.flash td{background:#FFF3CC !important;transition:background .5s}
 .today-row:first-of-type{border-top:0}
 .today-row b{font-weight:900;white-space:nowrap}
 .today-row em{font-style:normal;font-size:10.5px;font-weight:900;padding:2px 6px;border-radius:6px;background:#EDF0F4;color:#475467;white-space:nowrap}
-.today-row em.p-kick{background:#FDEAEC;color:#E3172E}.today-row em.p-jump{background:#E0F7F4;color:#0F9384}.today-row em.p-poomsae{background:#FFF3CB;color:#805400}.today-row em.p-play{background:#FBE7FC;color:#A21CAF}
+.today-row em.p-kick{background:#FDEAEC;color:#E3172E}.today-row em.p-jump{background:#E0F7F4;color:#0F9384}.today-row em.p-poomsae{background:#FFF3CB;color:#805400}.today-row em.p-play{background:#FBE7FC;color:#A21CAF}.today-row em.p-playkids{background:#FFEBD9;color:#B45309}.today-row em.p-playsilver{background:#DCFCE7;color:#15803D}
 .today-why{flex:1;min-width:0;color:#667085;font-weight:700;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .today-row .btn-sm{flex:none;white-space:nowrap}
 @media(max-width:700px){.today-body{grid-template-columns:1fr}.today-sub{display:none}.today-row{flex-wrap:wrap}.today-why{flex-basis:100%;order:5;white-space:normal}}
@@ -4414,7 +4421,7 @@ tr.cg-row.flash td{background:#FFF3CC !important;transition:background .5s}
 .cg-name-open:hover,.cg-name-open:focus-visible{color:#0757D8;text-decoration:underline;text-underline-offset:3px}
 .cg-badges{display:flex;gap:3px;padding-right:6px;flex:none}
 .pb{font-style:normal;width:17px;height:17px;border-radius:5px;display:grid;place-items:center;font-size:10px;font-weight:900;color:#fff;font-family:ui-monospace,monospace}
-.pb.p-kick{background:#E3172E}.pb.p-jump{background:#14B8A6}.pb.p-ended{background:#9CA3AF}.pb.p-poomsae{background:#F5B829;color:#332300}.pb.p-play{background:#DF33EB}
+.pb.p-kick{background:#E3172E}.pb.p-jump{background:#14B8A6}.pb.p-ended{background:#9CA3AF}.pb.p-poomsae{background:#F5B829;color:#332300}.pb.p-play{background:#DF33EB}.pb.p-playkids{background:#D95F00}.pb.p-playsilver{background:#15803D}
 .pb.trial{opacity:.5}
 #cgArchiveBtn.on{background:#eef0f4;color:#475467;border-color:#cbd5e1}
 .due-chip{font-style:normal;font-size:10px;font-weight:900;color:#fff;background:#DC2626;border-radius:5px;padding:2px 5px;margin-right:2px}
@@ -5383,6 +5390,6 @@ table.cg tbody td{border-bottom-color:#edf1f6}
     </div>
   </div>
 </div>
-<script src="admin-clients.js?v=20261220"></script>
+<script src="admin-clients.js?v=20261225"></script>
 </body>
 </html>

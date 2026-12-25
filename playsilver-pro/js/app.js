@@ -2,6 +2,7 @@
 import { SILVER_GAMES, createSilverGame } from './games.js?v=1224d';
 import { SilverVision, W, H } from './vision.js?v=1224c';
 import { speak, sfx, setVoice, voiceOn, unlock } from './voice.js';
+import { startLicense } from './license.js?v=1225a';
 
 const STORE_KEY = 'naruunplay.silver.v3';
 const state = {
@@ -326,6 +327,7 @@ $('clearLogBtn').onclick = () => { state.logs = []; save(); renderDrawer(); toas
 $('fsBtn').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.(); };
 
 addEventListener('keydown', e => {
+  if (locked) return;
   if ($('drawerBg').classList.contains('on')) return;
   if (e.code === 'Space' && app.phase === 'play') { e.preventDefault(); $('dkPause').click(); }
   else if (e.key === 'h' || e.key === 'H') $('dkHint').click();
@@ -337,6 +339,7 @@ addEventListener('keydown', e => {
 let last = performance.now();
 function frame(now) {
   const t = now / 1000, dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; app.t = t;
+  if (locked) { requestAnimationFrame(frame); return; }
   vision.update(now);
   update(dt, t);
   drawFx(t);
@@ -346,5 +349,28 @@ function frame(now) {
 buildSelectCards();
 go('attract');
 renderDrawer();
-vision.startCamera().then(renderDrawer).catch(() => { renderDrawer(); toast(vision.err || '카메라를 허용해 주세요'); });
-requestAnimationFrame(frame);
+
+let locked = true, looping = false;
+function setLocked(on) {
+  locked = on; $('boot').hidden = !on;
+  for (const el of document.querySelectorAll('body > :not(#boot):not(script)')) el.inert = on;
+}
+function lockScreen(title, msg) {
+  $('bootTitle').textContent = title; $('bootMsg').textContent = msg;
+  if (locked) return;
+  $('drawerBg').classList.remove('on'); vision.stopCamera(); go('attract');
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  setLocked(true);
+}
+setLocked(true);
+startLicense({
+  gate: { box: $('gate'), input: $('gateKey'), button: $('gateBtn'), err: $('gateErr') },
+  busy: () => !locked && !app.paused && (app.phase === 'count' || app.phase === 'play'),
+  onNeedKey: () => { $('bootTitle').textContent = '라이선스 키를 입력해 주세요'; $('bootMsg').textContent = '처음 한 번만 입력하면 다음부터는 저절로 시작됩니다.'; },
+  onLock: () => lockScreen('지금은 이용할 수 없어요', '아래 안내를 확인해 주세요.'),
+  onGrant: () => {
+    setLocked(false);
+    vision.startCamera().then(() => { if (locked) vision.stopCamera(); renderDrawer(); }).catch(() => { renderDrawer(); toast(vision.err || '카메라를 허용해 주세요'); });
+    if (!looping) { looping = true; last = performance.now(); requestAnimationFrame(frame); }
+  }
+});

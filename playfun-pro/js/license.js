@@ -63,7 +63,7 @@ export function startLicense(o) {
   }
   async function login() {
     const key = o.gate.input.value.trim().toUpperCase(), btn = o.gate.button, err = o.gate.err;
-    if (!/^(NPL|NPF)-/.test(key)) { err.textContent = '노디온플레이 라이선스 키(NPF- 또는 NPL-)를 입력해 주세요.'; return; }
+    if (!/^(NPL|NPF)-/.test(key)) { err.textContent = /^NP[KS]-/.test(key) ? '노디온플레이 ' + (key[2] === 'K' ? '키즈' : '실버') + ' 라이선스 키입니다. 펀 라이선스 키를 입력해 주세요.' : '노디온플레이 펀 라이선스 키(NPF- 또는 NPL-)를 입력해 주세요.'; return; }
     btn.disabled = true; btn.textContent = '인증 중…'; err.textContent = '';
     try {
       const res = await verifyOnline(key);

@@ -7,9 +7,10 @@
 /* ── 공통 ─────────────────────────────────────────── */
 const $ = id => document.getElementById(id);
 const esc = v => escapeHtml(v);
-const SHOW_ORDER = ['kick','poomsae','jump','play','ended'];   // 화면에 보이는 제품 순서 (킥 → 품새 → 점프 → 노디온플레이)
-const ISSUE_ORDER = ['kick','poomsae','jump','play'];            // 발급 창에서 고르는 제품
-const PCOLOR = { kick:'#E3172E', poomsae:'#F5B829', jump:'#14B8A6', play:'#DF33EB', ended:'#9CA3AF' };   // play = 노디온플레이 로고 자주(12-08)
+const SHOW_ORDER = ['kick','poomsae','jump','play','playkids','playsilver','ended'];   // 화면에 보이는 제품 순서 (킥 → 품새 → 점프 → 플레이 펀·키즈·실버)
+const ISSUE_ORDER = ['kick','poomsae','jump','play','playkids','playsilver'];            // 발급 창에서 고르는 제품
+const PCOLOR = { kick:'#E3172E', poomsae:'#F5B829', jump:'#14B8A6', play:'#DF33EB', playkids:'#D95F00', playsilver:'#15803D', ended:'#9CA3AF' };   // 플레이 펀 자주 · 키즈 주황 · 실버 초록(흰 글자가 읽히게 로고보다 진하게)
+const isPlay = k => k === 'play' || k === 'playkids' || k === 'playsilver';   // 담당자님이라고 부르는 놀이·돌봄 시설 제품
 const STAGE = {
   cust:  { t:'정식 고객', c:'var(--st-live)',  bg:'var(--st-live-bg)' },
   trial: { t:'체험',      c:'var(--st-trial)', bg:'var(--st-trial-bg)' },
@@ -36,7 +37,7 @@ function stageOf(c){
 }
 function clientHonor(c, ls){
   const list = ls || (c ? licensesOfCustomer(c) : []);
-  if (list.length && list.every(l => pkey(l) === 'play')) return '담당자님';
+  if (list.length && list.every(l => isPlay(pkey(l)))) return '담당자님';
   return '관장님';
 }
 function lastUse(ls){ return ls.map(l => l.last_verified_at).filter(Boolean).sort().pop() || null; }
@@ -1018,7 +1019,7 @@ function renderIssueSms(life, prods){
   }
   box.hidden = !life || !prods.length;
   if (box.hidden) { cb.checked = false; return; }
-  const hasPlay = prods.includes('play'), hasDojang = prods.some(k => k !== 'play');
+  const hasPlay = prods.some(isPlay), hasDojang = prods.some(k => !isPlay(k));
   if (hon) hon.textContent = (hasPlay && !hasDojang) ? '담당자님' : '관장님';
   if (hasPlay && hasDojang) {
     cb.checked = false; cb.disabled = true;
