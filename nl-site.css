@@ -71,7 +71,7 @@ p{margin:0}
 .hd-logo{display:flex;align-items:center;flex:none}
 /* 2026-09-25 새 로고는 SVG 안 위아래 여백이 커서 26px 이면 글자가 작게 보였다 → 키움 */
 .hd-logo img{height:36px;width:auto}
-.hd-logo.brand img{height:34px}
+.hd-logo.brand img{height:26px}
 .switch{display:flex;gap:6px;margin:0 auto;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
 .switch :is(a,.switch-pending){display:flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;color:#AEB8CC;font-size:13.5px;font-weight:800;letter-spacing:-.01em;transition:background .2s,color .2s}
 .switch :is(a,.switch-pending) i{font-style:normal;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;font-family:var(--mono);font-size:11px;font-weight:700;color:#fff;background:var(--sc)}
@@ -82,13 +82,13 @@ p{margin:0}
 .hd-act{display:flex;gap:8px;align-items:center}
 .hd-act .btn{min-height:40px;padding:0 16px;font-size:13.5px}
 .hd-run{color:#fff;border-color:rgba(255,255,255,.28)}
-@media (max-width:1180px){ .hd-logo img{height:32px} .hd-logo.brand img{height:32px} }
+@media (max-width:1180px){ .hd-logo img{height:32px} .hd-logo.brand img{height:26px} }
 @media (max-width:960px){ .switch :is(a,.switch-pending) span{display:none} .switch :is(a,.switch-pending){padding:0 10px} }
 @media (max-width:680px){
   .p-brand{--wrap:calc(100% - 32px)}
   .hd-in{height:58px;gap:10px}
   .hd-logo img{height:28px}
-  .hd-logo.brand img{height:28px}
+  .hd-logo.brand img{height:24px}
   .hd-act .hd-talk{display:none}
   .switch{padding:3px;gap:3px}
   .switch :is(a,.switch-pending){height:30px;padding:0 8px}
@@ -96,7 +96,7 @@ p{margin:0}
 }
 
 /* 2026-09-25 아주 좁은 폰: 로고를 키운 대신 K·J·S 전환 알약은 숨김 (밝은 페이지는 520px 부터 이미 숨김) */
-@media (max-width:430px){ .switch{display:none} .hd-logo{margin-right:auto} .hd-logo img{height:26px} .hd-logo.brand img{height:27px} }
+@media (max-width:430px){ .switch{display:none} .hd-logo{margin-right:auto} .hd-logo img{height:26px} .hd-logo.brand img{height:23px} }
 
 /* ---------- mobile bottom bar ---------- */
 .mbar{display:none}
