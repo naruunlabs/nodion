@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>나른플레이 실버 · NARUUN PLAY SILVER</title>
+<title>노디온플레이 실버 · NODION PLAY SILVER</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap">
 <style>
@@ -91,6 +91,9 @@ html,body{margin:0;width:100%;height:100%;background:#DCE4EC;overflow:hidden;fon
 }
 .select-top.on{display:flex}
 .brand-word{font:800 18px 'Archivo',sans-serif;letter-spacing:.5px;color:var(--txt)}
+.brand-word img{display:block;height:28px;width:auto}
+.brand-word .bw-d,html[data-theme="dark"] .brand-word .bw-l{display:none}
+html[data-theme="dark"] .brand-word .bw-d{display:block}
 .brand-word span{font-weight:700;color:var(--txt-muted);margin-left:5px}
 .ai-pill{
   display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
@@ -410,14 +413,14 @@ body:has(.play-wrap.on #fOrb) .play-top{display:none}
   <div id="uiLayer">
     
     <header class="select-top glass on" id="selectTop">
-      <div class="brand-word">NARUUN PLAY<span>SILVER</span></div>
+      <div class="brand-word"><img class="bw-l" src="./img/nodionplay-silver-line.svg" alt="NODION PLAY SILVER" width="802" height="82"><img class="bw-d" src="./img/nodionplay-silver-line-w.svg" alt="" width="802" height="82"></div>
       <div class="ai-pill"><span class="live-dot"></span><span id="aiBadgeTxt">AI 자세 인식 중</span></div>
       <div class="top-prompt" id="selectPrompt">손을 올려 프로그램을 선택하세요</div>
     </header>
 
     <header class="play-top glass" id="playTop">
       <div class="pt-left">
-        <div class="brand-word">NARUUN PLAY<span>· SILVER</span></div>
+        <div class="brand-word"><img class="bw-l" src="./img/nodionplay-silver-line.svg" alt="NODION PLAY SILVER" width="802" height="82"><img class="bw-d" src="./img/nodionplay-silver-line-w.svg" alt="" width="802" height="82"></div>
         <div class="pt-ai"><span class="live-dot"></span><span id="playAiTxt">AI 모션 추적</span></div>
       </div>
       <div class="pt-center">
@@ -537,7 +540,7 @@ body:has(.play-wrap.on #fOrb) .play-top{display:none}
         <button class="fbtn" id="clearLogBtn" type="button">비우기</button>
       </div>
       <div style="font-size:12px;color:var(--txt-sub);margin-bottom:6px">
-        기관명: <b id="repCenter">나른 데이케어센터</b> · 작성일: <b id="repDate"></b>
+        기관명: <b id="repCenter">노디온 데이케어센터</b> · 작성일: <b id="repDate"></b>
       </div>
       <table class="logtbl">
         <thead><tr><th>시각</th><th>참여</th><th>프로그램</th><th>수행 내용</th></tr></thead>

@@ -1,5 +1,5 @@
 /* =====================================================================
-   NARUUN LABS  site v4  -  common script
+   NODION  site v4  -  common script
    1) contact links from admin (kakao / phone)
    2) reveal on scroll
    3) mode tabs + lazy videos
@@ -31,10 +31,12 @@
       else if(a.dataset.tel==='num') a.textContent=phone;
     });
   }
+  /* 2026-12-25 · 관리자에 저장된 문구에 옛 이름이 있어도 새 이름으로 보인다 */
+  function newName(t){ return t.replace(/나른랩스|NARUUN LABS/g,function(m){return m==='나른랩스'?'노디온':'NODION';}).replace(/(노디온|NODION)([는가를와])(?![가-힣])/g,function(m,n,j){return n+{'는':'은','가':'이','를':'을','와':'과'}[j];}).replace(/나른스포츠/g,'노디온스포츠').replace(/나른플레이/g,'노디온플레이').replace(/NARUUN/g,'NODION'); }
   window.NL_HOME = fetch(EDGE,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({action:'GET_HOME_DATA',payload:{target:'index'}})})
     .then(function(r){return r.json();})
-    .then(function(res){ var d=res&&res.data; if(d) applyContact(d); return d||null; })
+    .then(function(res){ var d=res&&res.data; if(d){ for(var k in d) if(typeof d[k]==='string' && !/url/.test(k)) d[k]=newName(d[k]); applyContact(d); } return d||null; })
     .catch(function(){ return null; });
 
   /* ---------- 2. reveal ---------- */
@@ -267,7 +269,7 @@
   var JOINTS=[0,11,12,13,14,15,16,23,24,25,26,27,28,31,32];
 
   function buildTrial(){
-    var name=B.dataset.product||'NARUUN LABS';
+    var name=B.dataset.product||'NODION';
     var next=B.dataset.trialNext||'실제 프로그램에서는 이 다음부터 동작을 세고 점수와 대결이 시작됩니다.';
     var el=document.createElement('div'); el.className='tr'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label',name+' 체험');
     var C=(2*Math.PI*46).toFixed(1);

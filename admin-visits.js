@@ -5,9 +5,9 @@ var VS_DATA = { daily: [], sources: [], hours: [], pageSources: [] };
 var VS_LOADED_DAYS = 0;
 var VS_PAGES = [
   ['index', '메인', '/'],
-  ['kickmaster', '나른스포츠 킥', '/sportskick'],
-  ['jumpmaster', '나른스포츠 점프', '/sportsjump'],
-  ['poomsaemaster', '나른스포츠 품새', '/sportspoomsae'],
+  ['kickmaster', '노디온스포츠 킥', '/sportskick'],
+  ['jumpmaster', '노디온스포츠 점프', '/sportsjump'],
+  ['poomsaemaster', '노디온스포츠 품새', '/sportspoomsae'],
   ['academyweb', '아카데미웹', '/academyweb'],
   ['terms', '이용약관', '/terms'],
   ['privacy', '개인정보처리방침', '/privacy'],

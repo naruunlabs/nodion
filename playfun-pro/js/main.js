@@ -35,7 +35,7 @@ const colOf = G => CARD_COL[G.id] || C.lit;
 const Q = new URLSearchParams(location.search);
 
 const STORE = { name: (LOCAL && Q.get('store')) || '', lic: (LOCAL && Q.get('lic')) || 'beta', logo: Q.get('logo') || null };
-const imgPlay = new Image(); imgPlay.src = './img/naruunplay-w.png';
+const imgPlay = new Image(); imgPlay.src = './img/nodionplay-fun-w.png';
 const imgStore = STORE.logo ? Object.assign(new Image(), { src: STORE.logo }) : null;
 
 const cv = document.getElementById('cv');
@@ -225,14 +225,14 @@ function titleBlock() {
     g.drawImage(imgStore, x, y, w, 40); x += w + 12;
   }
 
-  const name = STORE.name && STORE.name !== '나른플레이' ? STORE.name : '';
+  const name = STORE.name && STORE.name !== '노디온플레이' ? STORE.name : '';
   if (name) txt(g, clip(name, 24, 400 - (x - 60)), x, y + 21, { size: 24, base: 'middle' });
   const ly = name ? y + 50 : y;
   if (imgPlay.complete && imgPlay.naturalWidth) {
     const w = 20 * imgPlay.naturalWidth / imgPlay.naturalHeight;
     g.drawImage(imgPlay, 58, ly, w, 20);
     txt(g, 'v' + VERSION, 58 + w + 8, ly + 16, { size: 14, w: 700, num: true, color: C.muted });
-  } else txt(g, 'NARUUN PLAY v' + VERSION, 60, ly + 16, { size: 14, w: 700, num: true, color: C.muted });
+  } else txt(g, 'NODION PLAY v' + VERSION, 60, ly + 16, { size: 14, w: 700, num: true, color: C.muted });
 }
 
 function wrap(s, size, maxW) {

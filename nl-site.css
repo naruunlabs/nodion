@@ -1,5 +1,5 @@
 /* =====================================================================
-   NARUUN LABS  site v4  -  common style
+   NODION  site v4  -  common style
    index / kickmaster / jumpmaster / academyweb
    Layout rule (C plan): top = dark program screen, bottom = light brand tone.
    Product colors are fixed by the brand guide. Do not change.
@@ -625,7 +625,7 @@ p{margin:0}
 .hd.light .switch a:not([aria-current="page"]):focus-visible{color:var(--ink);background:color-mix(in srgb,var(--sc) 14%,#fff)}
 .switch a:active{transform:translateY(0) scale(.97)}
 
-/* 2026-10-20 · 제품 페이지 → 나른랩스 메인으로 가는 집 모양 버튼 (완수님: 각 페이지에서 나른랩스로 가는 버튼) — 로고 왼쪽에 작게 */
+/* 2026-10-20 · 제품 페이지 → 노디온 메인으로 가는 집 모양 버튼 (완수님: 각 페이지에서 노디온으로 가는 버튼) — 로고 왼쪽에 작게 */
 .hd-home{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:#AEB8CC;border:1px solid rgba(255,255,255,.14);
   transition:color .18s,background .18s,border-color .18s,transform .18s}
 .hd-home svg{width:18px;height:18px}

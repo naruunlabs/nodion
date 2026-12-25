@@ -6,7 +6,7 @@
 
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="theme-color" content="#071C49">
-<title>NARUUN LABS · 관리자</title>
+<title>NODION · 관리자</title>
 <link rel="manifest" href="manifest-admin.json?v=20261120">
 <link rel="icon" type="image/x-icon" href="favicon-admin.ico?v=20261120">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-admin-192.png?v=20261120">
@@ -267,7 +267,7 @@ tr.row-expired td{background:#fdecec}
 }
 
 .admin-company-logo{display:block;object-fit:contain;object-position:left center}
-.login-box .admin-company-logo{width:320px;height:80px;margin-bottom:4px}
+.login-box .admin-company-logo{width:320px;max-width:100%;height:80px;margin-bottom:4px}
 .top-logo-row .admin-company-logo{width:240px;height:56px}
 .sidebar-company-logo{width:220px;height:52px;display:block;object-fit:contain;object-position:left center;filter:brightness(0) invert(1)}
 @media(max-width:620px){.top-logo-row .admin-company-logo{width:190px;height:46px}}
@@ -603,8 +603,8 @@ table.cg tfoot td.num{text-align:right}
 
 <div id="loginWrap">
   <div class="login-box">
-    <img class="admin-company-logo" src="naruunlabs_logo.svg" alt="NARUUN LABS">
-    <p>NARUUN LABS 통합 관리자</p>
+    <img class="admin-company-logo" src="nodion-logo.svg" alt="NODION">
+    <p>NODION 통합 관리자</p>
     <div class="login-brand-meta">
       <div class="akm-powered">Powered by Google MediaPipe</div>
     </div>
@@ -643,7 +643,7 @@ table.cg tfoot td.num{text-align:right}
   </div>
 
   <div class="tab-bar">
-    <div class="sidebar-brand"><img class="sidebar-company-logo" src="naruunlabs_logo.svg" alt="NARUUN LABS"><span>Powered by Google MediaPipe</span></div>
+    <div class="sidebar-brand"><img class="sidebar-company-logo" src="nodion-logo.svg" alt="NODION"><span>Powered by Google MediaPipe</span></div>
     
     <button class="tab-btn active" aria-current="page" data-tab="todo" onclick="switchTab('todo')"><span class="nl-ic" data-nl-ic="todo"></span>할 일<span class="nl-cnt" id="nlNavTodo" hidden></span></button>
     <button class="tab-btn" data-tab="clients" onclick="switchTab('clients')"><span class="nl-ic" data-nl-ic="users"></span>고객 관리</button>
@@ -713,10 +713,10 @@ table.cg tfoot td.num{text-align:right}
     </div>
     <div class="license-controls">
       <div class="license-products" role="group" aria-label="라이선스 제품 선택">
-      <button class="home-subtab-btn active" aria-pressed="true" id="license-subtab-kick-btn" onclick="switchLicenseSubtab('kick')">나른스포츠 킥 라이선스</button>
-      <button class="home-subtab-btn" aria-pressed="false" id="license-subtab-jump-btn" onclick="switchLicenseSubtab('jump')">나른스포츠 점프 라이선스</button>
-      <button class="home-subtab-btn" aria-pressed="false" id="license-subtab-poomsae-btn" onclick="switchLicenseSubtab('poomsae')">나른스포츠 품새 라이선스</button>
-      <button class="home-subtab-btn" aria-pressed="false" id="license-subtab-play-btn" onclick="switchLicenseSubtab('play')">나른플레이 라이선스</button>
+      <button class="home-subtab-btn active" aria-pressed="true" id="license-subtab-kick-btn" onclick="switchLicenseSubtab('kick')">노디온스포츠 킥 라이선스</button>
+      <button class="home-subtab-btn" aria-pressed="false" id="license-subtab-jump-btn" onclick="switchLicenseSubtab('jump')">노디온스포츠 점프 라이선스</button>
+      <button class="home-subtab-btn" aria-pressed="false" id="license-subtab-poomsae-btn" onclick="switchLicenseSubtab('poomsae')">노디온스포츠 품새 라이선스</button>
+      <button class="home-subtab-btn" aria-pressed="false" id="license-subtab-play-btn" onclick="switchLicenseSubtab('play')">노디온플레이 라이선스</button>
       </div>
       <div class="license-actions">
       <button class="btn-add btn-ghost" onclick="loadLicenses()">↻ 새로고침</button>
@@ -876,7 +876,7 @@ table.cg tfoot td.num{text-align:right}
       <div class="cg-top">
         <div class="cg-title">프로그램 오류 기록</div><div class="cg-sub" id="erSub">불러오는 중…</div>
         <select class="cg-search er-sel" id="erProduct" onchange="renderErrors()" aria-label="제품 고르기">
-          <option value="">전체 제품</option><option value="K">나른스포츠 킥</option><option value="J">나른스포츠 점프</option><option value="P">나른스포츠 품새</option>
+          <option value="">전체 제품</option><option value="K">노디온스포츠 킥</option><option value="J">노디온스포츠 점프</option><option value="P">노디온스포츠 품새</option>
         </select>
         <input class="cg-search" id="erSearch" aria-label="오류 검색" placeholder="도장·오류 내용 검색" oninput="renderErrors()">
         <div class="cg-spacer"></div>
@@ -892,7 +892,7 @@ table.cg tfoot td.num{text-align:right}
     <div class="tf-head"><h2>체험 고객 관리</h2><button type="button" class="cg-btn" onclick="loadTrialFeedback()">새로고침</button></div>
     <p id="tfMessage" role="status"></p>
     <div class="tf-filters">
-      <label>제품 <select id="tfProduct" onchange="renderTrialFeedback()"><option value="kick">나른스포츠 킥</option><option value="jump">나른스포츠 점프</option><option value="poomsae">나른스포츠 품새</option><option value="">전체 제품</option></select></label>
+      <label>제품 <select id="tfProduct" onchange="renderTrialFeedback()"><option value="kick">노디온스포츠 킥</option><option value="jump">노디온스포츠 점프</option><option value="poomsae">노디온스포츠 품새</option><option value="">전체 제품</option></select></label>
       <label>대상 <select id="tfFilter" onchange="renderTrialFeedback()"><option value="ended">체험 종료</option><option value="all">전체 체험</option><option value="unanswered">미응답</option><option value="answered">응답 완료</option><option value="contact">상담 필요·구매 고려</option><option value="extra_trial">추가 체험 희망·검토</option></select></label>
       <label>구매 의향 <select id="tfIntent" onchange="renderTrialFeedback()"><option value="">전체</option><option value="consider">구매 고려</option><option value="extra_trial">추가 체험 희망</option><option value="improved">개선 후 재고려</option><option value="no_plan">구매 계획 없음</option></select></label>
       <label>고객 검색 <input id="tfSearch" type="search" placeholder="도장명·관장명·메모" oninput="renderTrialFeedback()"></label>
@@ -923,7 +923,7 @@ table.cg tfoot td.num{text-align:right}
     <div class="vs-box" style="margin-bottom:14px">
       <h3>날짜별 방문자 <small><span class="vs-period">최근 30일</span></small>
         <select id="vsChartPage" onchange="renderSiteVisits()" aria-label="그래프 페이지 고르기">
-          <option value="*">사이트 전체</option><option value="index">메인</option><option value="kickmaster">나른스포츠 킥</option><option value="jumpmaster">나른스포츠 점프</option><option value="poomsaemaster">나른스포츠 품새</option><option value="academyweb">아카데미웹</option><option value="trial">체험 신청</option><option value="trial-done">체험 키 발급</option>
+          <option value="*">사이트 전체</option><option value="index">메인</option><option value="kickmaster">노디온스포츠 킥</option><option value="jumpmaster">노디온스포츠 점프</option><option value="poomsaemaster">노디온스포츠 품새</option><option value="academyweb">아카데미웹</option><option value="trial">체험 신청</option><option value="trial-done">체험 키 발급</option>
         </select>
       </h3>
       <div class="vs-chart" id="vsChart"></div>
@@ -965,7 +965,7 @@ table.cg tfoot td.num{text-align:right}
     <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap">
       <button class="home-subtab-btn active" id="subtab-index-btn" onclick="switchHomeSubtab('index')">사이트 연락처</button>
       
-      <button class="home-subtab-btn" id="subtab-kick-btn" onclick="switchHomeSubtab('kick')" style="display:none">나른스포츠 킥</button>
+      <button class="home-subtab-btn" id="subtab-kick-btn" onclick="switchHomeSubtab('kick')" style="display:none">노디온스포츠 킥</button>
       <div style="flex:1"></div>
       <button class="btn-add btn-ghost" onclick="loadHomeFields()">불러오기</button>
       <button class="btn-add btn-gold" onclick="saveHomeData()">저장</button>
@@ -1314,15 +1314,15 @@ const PLAY_LOGIN_URL = 'https://nodion.kr/playfun-pro';
 
 const withEul = n => { const c = n.charCodeAt(n.length-1) - 0xAC00; return n + (c >= 0 && c < 11172 && c % 28 ? '을' : '를'); };
 const PRODUCTS = {
-  kick:   { key:'kick',   prefix:'NSK-', prefixes:['NSK-','AKM-'], gen:'NSK', name:'나른스포츠 킥',
-            short:'나른스포츠 킥',        price:369000, url:KICK_LOGIN_URL },
-  jump:   { key:'jump',   prefix:'NSJ-', prefixes:['NSJ-','JMP-'], gen:'NSJ', name:'나른스포츠 점프',
-            short:'나른스포츠 점프',      price:299000, url:JUMP_LOGIN_URL },
-  poomsae:{ key:'poomsae', prefix:'NSP-', prefixes:['NSP-','PMS-'], gen:'NSP', name:'나른스포츠 품새',
-            short:'나른스포츠 품새', price:299000, url:POOMSAE_LOGIN_URL },  
+  kick:   { key:'kick',   prefix:'NSK-', prefixes:['NSK-','AKM-'], gen:'NSK', name:'노디온스포츠 킥',
+            short:'노디온스포츠 킥',        price:369000, url:KICK_LOGIN_URL },
+  jump:   { key:'jump',   prefix:'NSJ-', prefixes:['NSJ-','JMP-'], gen:'NSJ', name:'노디온스포츠 점프',
+            short:'노디온스포츠 점프',      price:299000, url:JUMP_LOGIN_URL },
+  poomsae:{ key:'poomsae', prefix:'NSP-', prefixes:['NSP-','PMS-'], gen:'NSP', name:'노디온스포츠 품새',
+            short:'노디온스포츠 품새', price:299000, url:POOMSAE_LOGIN_URL },  
 
-  play:   { key:'play', prefix:'NPF-', prefixes:['NPF-','NPL-'], gen:'NPF', name:'NARUUN PLAY',
-            short:'나른플레이', price:null, url:PLAY_LOGIN_URL, honor:'담당자님' },
+  play:   { key:'play', prefix:'NPF-', prefixes:['NPF-','NPL-'], gen:'NPF', name:'NODION PLAY',
+            short:'노디온플레이', price:null, url:PLAY_LOGIN_URL, honor:'담당자님' },
 
   ended:  { key:'ended', prefix:null, prefixes:[], gen:null, name:'종료된 제품', short:'종료된 제품', price:null, url:'' }
 };
@@ -1436,7 +1436,7 @@ const PAGE_TITLES = {
   home    : ['홈페이지 관리', '사이트 카톡·전화 연락처'],
   errors  : ['오류 기록',   '고객 기기에서 난 프로그램 오류'],
   feedback: ['체험 고객 관리', '체험 후기 · 설문 발송 기록 · 후속 상담'],
-  visits  : ['방문자',      '나른랩스 사이트 페이지별 방문자 수']
+  visits  : ['방문자',      '노디온 사이트 페이지별 방문자 수']
 };
 function setPageTitle(tab) {
   const t = PAGE_TITLES[tab] || PAGE_TITLES.todo;
@@ -2318,7 +2318,7 @@ function useDayText(key, row, pre) {
 async function showUsage(licenseKey) {
   const sec = document.getElementById('usageSection');
   const box = document.getElementById('usageBox');
-  if (productOfKey(licenseKey).key === 'poomsae') { sec.style.display='block'; box.textContent='나른스포츠 품새 시험판은 일별 인증 횟수를 기록하지 않습니다. 최근 인증과 등록 기기는 회원정보에서 확인해 주세요.'; return; }
+  if (productOfKey(licenseKey).key === 'poomsae') { sec.style.display='block'; box.textContent='노디온스포츠 품새 시험판은 일별 인증 횟수를 기록하지 않습니다. 최근 인증과 등록 기기는 회원정보에서 확인해 주세요.'; return; }
   if (!sec || !box) return;
   sec.style.display = 'block';
   box.className = 'use-note';
@@ -2654,7 +2654,7 @@ function renderConsent(d){
   box.innerHTML='수집: <b>'+(collecting?'켜짐':'꺼짐')+'</b>'
     +(d.data_consent_enabled && !d.data_consent?'<br>기존 설정: 고객 동의 대기 중':'')
     +(d.data_consent?'<br>확인 방식: <b>'+(external?'관리자 별도 동의 확인':'프로그램에서 동의')+'</b><br>설정 시각: '+escapeHtml(at):'')
-    +(play==='auto'?'<br>나른플레이는 이용 기록이 자동으로 쌓입니다(영상·사진·이름 없음).':play==='soon'&&!collecting?'<br>12월 19일부터 자동으로 켜집니다.':'')
+    +(play==='auto'?'<br>노디온플레이는 이용 기록이 자동으로 쌓입니다(영상·사진·이름 없음).':play==='soon'&&!collecting?'<br>12월 19일부터 자동으로 켜집니다.':'')
     +(external&&play!=='off'?'<br>확인 메모: '+escapeHtml(source.slice(6)||'별도 동의 확인'):'')
     +(d.is_beta?'<br><span style="color:var(--muted)">마스터 라이선스는 별도 연구 권한으로 자동 기록합니다. 이 설정으로 중지되지 않습니다.</span>':'');
   const memo=document.getElementById('consentEvidence');
@@ -2882,11 +2882,11 @@ const HOME_TARGET_DEFAULTS = {
     tel_url: "tel:01076573579",
     phone: "010-7657-3579",
     hours: "도장 수업 중에는 답변이 늦어질 수 있습니다. 확인하는 대로 순차적으로 답변드리겠습니다.",
-    copyright: "© 2026 NARUUN LABS. All rights reserved.",
+    copyright: "© 2026 NODION. All rights reserved.",
     hero_eyebrow: "AI SPORTS EDUCATION PLATFORM",
     hero_title: "Learn with Joy.<br><em>Grow with AI.</em>",
-    hero_desc: "NARUUN LABS는 AI 기술로 스포츠 교육을 더 즐겁고, 더 정확하고, 더 성장하는 경험으로 만듭니다.",
-    contact_desc: "나른스포츠 킥 · 나른스포츠 점프 · 나른스포츠 품새 도입과 태권도장 홈페이지 제작을 안내해드립니다."
+    hero_desc: "NODION은 AI 기술로 스포츠 교육을 더 즐겁고, 더 정확하고, 더 성장하는 경험으로 만듭니다.",
+    contact_desc: "노디온스포츠 킥 · 노디온스포츠 점프 · 노디온스포츠 품새 도입과 태권도장 홈페이지 제작을 안내해드립니다."
   },
   kick: {
     badge: "AI 자세 인식 · 발차기 훈련 프로그램",
@@ -2979,7 +2979,7 @@ async function loadHomeFields(){
     HOME_DATA_BY_TARGET[t]={...HOME_TARGET_DEFAULTS[t],...fetched};
     Object.keys(HOME_TARGET_DEFAULTS[t]).forEach(k=>{const el=document.getElementById('f_'+t+'_'+k);if(!el)return;if(el.type==='checkbox')el.checked=!!HOME_DATA_BY_TARGET[t][k];else el.value=HOME_DATA_BY_TARGET[t][k]??'';});
   }
-  setHomeStatus('서버에서 메인과 나른스포츠 킥 데이터를 불러왔습니다.');
+  setHomeStatus('서버에서 메인과 노디온스포츠 킥 데이터를 불러왔습니다.');
 }
 async function saveHomeData(){
   const t=currentHomeSubtab;
@@ -3157,7 +3157,7 @@ function derivedCust(c, f) {
   const ls = licensesOfCustomer(c);
   if (f === '_products') {
     return Object.keys(PRODUCTS).flatMap(id => ls.filter(l => productOfKey(l.license_key).key === id))
-      .map(l => `${productOfKey(l.license_key).short.replace('나른스포츠 ','')} ${memberTypeLabel(l.license_type)}`).join(' · ');
+      .map(l => `${productOfKey(l.license_key).short.replace('노디온스포츠 ','')} ${memberTypeLabel(l.license_type)}`).join(' · ');
   }
   if (f === '_expire') {
     const dated = ls.map(l => l.license_type === 'lifetime' ? '' : (l.expire_date || '')).filter(Boolean).sort();
@@ -4085,7 +4085,7 @@ function buildMsg(kind, d){
   if (kind === 'issue') return licenseIssueMsg(d);
   
   if (kind === 'trial_end' && P.price == null) return `[${P.name} 체험 종료 안내]\n\n안녕하세요, ${name} ${HON}!\n${withEul(P.name)} 체험해 주셔서 감사합니다.\n\n아이들 반응은 어떠셨나요? 불편하셨던 점이나 궁금한 점이 있으면 편하게 말씀해 주세요.\n\n계속 사용을 원하시면 카카오톡으로 말씀해 주세요. 확인되면 바로 정식으로 전환해 드립니다.\n자세히 보기: ${P.url}`;
-  if (kind === 'nudge') return `안녕하세요, ${name} ${HON}! 나른랩스입니다.\n보내 드린 ${P.name} 체험판 키가 아직 사용 전이라 연락드렸습니다.\n\n체험 기간은 키를 받은 날이 아니라 처음 여신 날부터 ${days}일이라, 편하실 때 시작하셔도 됩니다.\n\n• 체험 키: ${d.license_key}\n• 접속: ${P.url} → [프로그램 실행] → 키 입력\n\n기기 준비나 사용 방법이 어려우시면 편하게 말씀해 주세요.`;
+  if (kind === 'nudge') return `안녕하세요, ${name} ${HON}! 노디온입니다.\n보내 드린 ${P.name} 체험판 키가 아직 사용 전이라 연락드렸습니다.\n\n체험 기간은 키를 받은 날이 아니라 처음 여신 날부터 ${days}일이라, 편하실 때 시작하셔도 됩니다.\n\n• 체험 키: ${d.license_key}\n• 접속: ${P.url} → [프로그램 실행] → 키 입력\n\n기기 준비나 사용 방법이 어려우시면 편하게 말씀해 주세요.`;
   if (kind === 'trial_end') return `[${P.name} 체험 종료 안내]\n\n안녕하세요, ${name} ${HON}!\n${withEul(P.name)} 체험해 주셔서 감사합니다.\n\n아이들 반응은 어떠셨나요? 불편하셨던 점이나 궁금한 점이 있으면 편하게 말씀해 주세요.\n\n■ 정식 구매 안내\n• 가격: ${P.price.toLocaleString('ko-KR')}원 (부가세 포함 · 1회 구매)\n• 월 구독료 없음 · 최대 2대 기기\n• 업데이트는 추가 비용 없이 자동 적용\n\n구매가 확인되면 바로 정식으로 전환해 드립니다.\n자세히 보기: ${P.url}`;
   if (kind === 'trial_extend') {
     const ends = trialEndsAt(d);
@@ -4097,7 +4097,7 @@ function buildMsg(kind, d){
     const n = daysUntil(d.expire_date);
     return `[${P.name} 사용 기간 안내]\n\n안녕하세요, ${name} ${HON}!\n${P.name} 사용 기간이 ${d.expire_date || '-'}에 끝납니다${n !== null && n >= 0 ? ` (D-${n})` : ''}.\n\n계속 사용을 원하시면 카카오톡으로 편하게 말씀해 주세요.`;
   }
-  if (kind === 'checkin') return `안녕하세요, ${name} ${HON}! 나른랩스입니다.\n${P.name} 잘 쓰고 계신지 안부 여쭙니다.\n\n요즘 사용이 뜸하신 것 같아 혹시 불편하신 점이 있으셨는지 궁금합니다.\n기기를 바꾸셨거나 설정이 어려우시면 편하게 말씀해 주세요. 바로 도와드리겠습니다.`;
+  if (kind === 'checkin') return `안녕하세요, ${name} ${HON}! 노디온입니다.\n${P.name} 잘 쓰고 계신지 안부 여쭙니다.\n\n요즘 사용이 뜸하신 것 같아 혹시 불편하신 점이 있으셨는지 궁금합니다.\n기기를 바꾸셨거나 설정이 어려우시면 편하게 말씀해 주세요. 바로 도와드리겠습니다.`;
   return '';
 }
 function suggestMsgKind(d){
@@ -4204,7 +4204,7 @@ async function downloadBackup(){
     const data = { kind:'naruunlabs-admin-backup', exported_at: new Date().toISOString(),
       counts:{ licenses:licenses.length, customers:customers.length, academy_projects:academy.length, customers_with_notes:Object.keys(notes).length },
       licenses, customers, academy_projects: academy, customer_notes: notes };
-    downloadFile(`나른랩스_백업_${todayStr()}.json`, JSON.stringify(data, null, 2), 'application/json');
+    downloadFile(`노디온_백업_${todayStr()}.json`, JSON.stringify(data, null, 2), 'application/json');
     showToast(`백업 완료 · 라이선스 ${licenses.length} · 고객 ${customers.length} · 제작 ${academy.length}건`);
   } catch(err) { showToast('백업 실패: ' + err.message); }
 }

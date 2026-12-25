@@ -7,9 +7,9 @@
 /* ── 공통 ─────────────────────────────────────────── */
 const $ = id => document.getElementById(id);
 const esc = v => escapeHtml(v);
-const SHOW_ORDER = ['kick','poomsae','jump','play','ended'];   // 화면에 보이는 제품 순서 (킥 → 품새 → 점프 → 나른플레이)
+const SHOW_ORDER = ['kick','poomsae','jump','play','ended'];   // 화면에 보이는 제품 순서 (킥 → 품새 → 점프 → 노디온플레이)
 const ISSUE_ORDER = ['kick','poomsae','jump','play'];            // 발급 창에서 고르는 제품
-const PCOLOR = { kick:'#E3172E', poomsae:'#F5B829', jump:'#14B8A6', play:'#DF33EB', ended:'#9CA3AF' };   // play = 나른플레이 로고 자주(12-08)
+const PCOLOR = { kick:'#E3172E', poomsae:'#F5B829', jump:'#14B8A6', play:'#DF33EB', ended:'#9CA3AF' };   // play = 노디온플레이 로고 자주(12-08)
 const STAGE = {
   cust:  { t:'정식 고객', c:'var(--st-live)',  bg:'var(--st-live-bg)' },
   trial: { t:'체험',      c:'var(--st-trial)', bg:'var(--st-trial-bg)' },
@@ -1022,7 +1022,7 @@ function renderIssueSms(life, prods){
   if (hon) hon.textContent = (hasPlay && !hasDojang) ? '담당자님' : '관장님';
   if (hasPlay && hasDojang) {
     cb.checked = false; cb.disabled = true;
-    to.className = 'bad'; to.textContent = '(도장·나른플레이 혼합 시 따로 발송)';
+    to.className = 'bad'; to.textContent = '(도장·노디온플레이 혼합 시 따로 발송)';
     return;
   }
   const raw = imode === 'new' ? ($('nlNPhone') || {}).value : (pick && pick.phone);

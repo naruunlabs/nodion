@@ -53,7 +53,7 @@ async function verifyOnline(key) {
 
 export function startLicense(o) {
   let claims = null, pending = '', lastCheck = 0, waitNet = false;
-  const info = c => ({ store: c.dj || '나른플레이', lic: c.bt ? 'beta' : (c.tr || c.lt === 'trial') ? 'trial' : 'lifetime' });
+  const info = c => ({ store: c.dj || '노디온플레이', lic: c.bt ? 'beta' : (c.tr || c.lt === 'trial') ? 'trial' : 'lifetime' });
   const expired = () => !!claims && ((claims.sxp && Date.now() > claims.sxp) || (claims.exp && Date.now() > claims.exp));
   const showGate = msg => { o.gate.box.hidden = false; o.gate.err.textContent = msg || ''; o.onNeedKey?.(); o.gate.input.focus?.(); };
   function lockNow(msg) {
@@ -63,7 +63,7 @@ export function startLicense(o) {
   }
   async function login() {
     const key = o.gate.input.value.trim().toUpperCase(), btn = o.gate.button, err = o.gate.err;
-    if (!/^(NPL|NPF)-/.test(key)) { err.textContent = '나른플레이 라이선스 키(NPF- 또는 NPL-)를 입력해 주세요.'; return; }
+    if (!/^(NPL|NPF)-/.test(key)) { err.textContent = '노디온플레이 라이선스 키(NPF- 또는 NPL-)를 입력해 주세요.'; return; }
     btn.disabled = true; btn.textContent = '인증 중…'; err.textContent = '';
     try {
       const res = await verifyOnline(key);

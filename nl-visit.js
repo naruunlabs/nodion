@@ -1,5 +1,5 @@
 /* =====================================================================
-   NARUUN LABS  site visit counter (2026-11-19)
+   NODION  site visit counter (2026-11-19)
    - Counts one visit per device per page per day (admin "visitors" tab).
    - Sends only: page name, a random device number made here, and where the
      visitor came from (naver / google / ...). No name, IP or browser info.

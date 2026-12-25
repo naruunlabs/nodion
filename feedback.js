@@ -26,8 +26,8 @@
     finally{button.disabled=false;button.textContent='체험 후기 보내기';}
   });
   async function init(){
-    if(!token){notice.textContent='안내받으신 고객별 설문 링크로 접속해 주세요. 링크가 없으면 나른랩스에 문의해 주세요.';return;}
-    try{const d=await call('FEEDBACK_OPEN',{token});if(d.submitted){done();return;}if(d.survey_version!=='v1')throw Error('설문 버전을 확인할 수 없습니다. 나른랩스에 문의해 주세요.');
+    if(!token){notice.textContent='안내받으신 고객별 설문 링크로 접속해 주세요. 링크가 없으면 노디온에 문의해 주세요.';return;}
+    try{const d=await call('FEEDBACK_OPEN',{token});if(d.submitted){done();return;}if(d.survey_version!=='v1')throw Error('설문 버전을 확인할 수 없습니다. 노디온에 문의해 주세요.');
       document.getElementById('intro').textContent=d.product_name+' 체험은 어떠셨나요? 짧은 의견이 제품 개선에 도움이 됩니다.';
       const root=document.getElementById('questions');for(const [name,title,multi,options]of questions){const field=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent=title;field.append(legend);for(const [value,label]of options){const wrap=document.createElement('label');wrap.className='option';const input=document.createElement('input');input.type=multi?'checkbox':'radio';input.name=name;input.value=value;input.required=!multi;wrap.append(input,document.createTextNode(label));field.append(wrap);}root.append(field);}notice.hidden=true;form.hidden=false;
     }catch(err){notice.textContent=(err.name==='AbortError'?'연결이 지연되고 있습니다. 안내받은 원래 설문 링크를 다시 열어 주세요.':err.message);}

@@ -168,7 +168,7 @@ function buildNotice() {
   const today = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
   if (!state.logs.length) return `[${state.className} · ${today}] 완료된 활동이 쌓이면 알림장 문구가 자동 정리됩니다.`;
   const gs = [...new Set(state.logs.map(l => `${l.game}(${l.nuri})`))].join(', ');
-  return `[${state.className} · ${today} 나른플레이 키즈]\n안녕하세요 학부모님! 오늘 아이들과 AI 신체놀이(${gs})를 즐겁게 진행했습니다.`;
+  return `[${state.className} · ${today} 노디온플레이 키즈]\n안녕하세요 학부모님! 오늘 아이들과 AI 신체놀이(${gs})를 즐겁게 진행했습니다.`;
 }
 function renderDrawer() {
   $('classNameInp').value = state.className;
@@ -208,7 +208,7 @@ $('dkSnap').onclick = () => {
     if (v.readyState >= 2) { c.save(); c.translate(W, 0); c.scale(-1, 1); c.drawImage(v, 0, 0, W, H); c.restore(); }
     c.drawImage(fxCv, 0, 0, W, H);
     const a = document.createElement('a');
-    a.download = `나른플레이키즈_${state.className}_${curKid()}_${new Date().toISOString().slice(0, 10)}.png`;
+    a.download = `노디온플레이키즈_${state.className}_${curKid()}_${new Date().toISOString().slice(0, 10)}.png`;
     a.href = tmp.toDataURL('image/png'); a.click();
     toast('알림장용 사진이 저장되었습니다!');
   } catch (e) { toast('사진 저장 실패'); }

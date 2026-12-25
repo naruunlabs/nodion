@@ -1,8 +1,8 @@
 {
   "id": "/admin.html",
-  "name": "나른랩스 관리자",
+  "name": "노디온 관리자",
   "short_name": "관리자",
-  "description": "나른랩스 통합 관리자",
+  "description": "노디온 통합 관리자",
   "start_url": "/admin.html",
   "scope": "/",
   "display": "standalone",

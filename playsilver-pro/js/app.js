@@ -7,7 +7,7 @@ const STORE_KEY = 'naruunplay.silver.v3';
 const state = {
   theme: 'bright',
   posture: 'seated', speed: 'slow', mode: 'auto',
-  centerName: '나른 데이케어센터',
+  centerName: '노디온 데이케어센터',
   seniors: [
     { name: '김영순 어르신', armTopY: 140 },
     { name: '박철수 어르신', armTopY: 140 },
@@ -318,7 +318,7 @@ bindSeg('postureSeg', 'posture');
 bindSeg('speedSeg', 'speed');
 bindSeg('modeSeg', 'mode');
 
-$('centerNameInp').oninput = e => { state.centerName = e.target.value.trim() || '나른 데이케어센터'; save(); renderDrawer(); };
+$('centerNameInp').oninput = e => { state.centerName = e.target.value.trim() || '노디온 데이케어센터'; save(); renderDrawer(); };
 const addSenior = () => { const v = $('addSeniorInp').value.trim(); if (!v) return; state.seniors.push({ name: v, armTopY: 140 }); $('addSeniorInp').value = ''; save(); renderDrawer(); };
 $('addSeniorBtn').onclick = addSenior; $('addSeniorInp').onkeydown = e => { if (e.key === 'Enter') addSenior(); };
 $('printLogBtn').onclick = () => window.print();
