@@ -218,11 +218,17 @@ function renderChips(sCnt, pCnt, hasFilter){
     ? (k === 'urgent' ? '<i class="nl-udot"></i>' : STAGE[k] ? `<i class="nl-bar" style="background:${STAGE[k].c}"></i>` : '')
     : (k === 'trialing' ? `<i class="nl-cdot" style="background:${ST_COLOR('trial')}"></i>` : k !== 'all' ? `<i class="nl-cdot" style="background:${ST_COLOR(k)}"></i>` : '');
   const cntTag = (m, k) => (m && m[k] != null) ? `<em>${m[k]}</em>` : '';
-  const PR = [['all','모든 제품'], ...ISSUE_ORDER.map(k => [k, PRODUCTS[k].short])];
-  $('nlChips').innerHTML = F.map(([k,t]) => `<button type="button" class="nl-chip${filt===k?' on':''}" data-nl-act="filt" data-nl-args="${esc(JSON.stringify([k]))}">${mark(k)}${esc(t)}${cntTag(sCnt, k)}</button>`).join('')
-    + '<span class="nl-chip-gap"></span>'
-    + PR.map(([k,t]) => `<button type="button" class="nl-chip${prodF===k?' on':''}" data-nl-act="prod" data-nl-args="${esc(JSON.stringify([k]))}">${esc(t)}${cntTag(pCnt, k)}</button>`).join('')
-    + (hasFilter ? '<button type="button" class="nl-chip-reset" data-nl-act="resetFilt" data-nl-args="[]">초기화</button>' : '');
+  // 2026-12-25 · 상태 줄과 제품 줄을 나눈다. 제품은 스포츠·플레이로 묶고 이름은 짧게(전체 이름은 title)
+  const chip = (on, name, k, inner, cls, title) => `<button type="button" class="nl-chip${on?' on':''}${cls||''}"${title?` title="${esc(title)}"`:''} aria-pressed="${on}" data-nl-act="${name}" data-nl-args="${esc(JSON.stringify([k]))}">${inner}</button>`;
+  const prod = k => chip(prodF===k, 'prod', k, `<i class="nl-psq" style="background:${PCOLOR[k]}"></i>${esc(PRODUCTS[k].short.split(' ').pop())}${cntTag(pCnt, k)}`, pCnt && !pCnt[k] ? ' zero' : '', PRODUCTS[k].short);
+  const group = (t, ks) => `<span class="nl-pgroup"><span class="nl-pgroup-t">${t}</span>${ks.map(prod).join('')}</span>`;
+  $('nlChips').innerHTML = '<div class="nl-frow" role="group" aria-label="상태"><span class="nl-frow-t">상태</span><div class="nl-frow-c">'
+    + F.map(([k,t]) => chip(filt===k, 'filt', k, mark(k) + esc(t) + cntTag(sCnt, k), sCnt && !sCnt[k] ? ' zero' : '')).join('')
+    + (hasFilter ? '<button type="button" class="nl-chip-reset" data-nl-act="resetFilt" data-nl-args="[]">초기화</button>' : '')
+    + '</div></div><div class="nl-frow" role="group" aria-label="제품"><span class="nl-frow-t">제품</span><div class="nl-frow-c">'
+    + chip(prodF==='all', 'prod', 'all', '전체' + cntTag(pCnt, 'all'))
+    + group('스포츠', ISSUE_ORDER.filter(k => !isPlay(k))) + group('플레이', ISSUE_ORDER.filter(isPlay))
+    + '</div></div>';
   document.querySelectorAll('#nlViewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   const sort = $('nlSort');
   if (sort && sort.dataset.view !== view) {

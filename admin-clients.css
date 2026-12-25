@@ -127,10 +127,11 @@ button.nl-stat:hover{border-color:#a9bfdf;box-shadow:0 4px 14px rgba(16,36,68,.0
 .nl-sec-h h2{font-size:16px;font-weight:750;color:#182b49;margin:0}
 .nl-sec-h .c{font-size:12.5px;color:#DC2626;font-weight:700}
 .nl-views{display:flex;gap:6px;padding:0 18px 10px;flex-wrap:wrap}
-.nl-views button{height:30px;padding:0 11px;border-radius:15px;border:1px solid #dce3ed;background:#fff;color:#526176;font-size:12.5px;font-weight:600;cursor:pointer}
-.nl-views button span{color:#8492a6;margin-left:3px}
-.nl-views button.on{background:#182b49;border-color:#182b49;color:#fff}
-.nl-views button.on span{color:#c7d3e6}
+.nl-views button{height:32px;padding:0 10px;border-radius:8px;border:0;background:none;color:#24364f;font-size:13.5px;font-weight:600;cursor:pointer}
+.nl-views button span{color:#667085;margin-left:3px}
+.nl-views button:hover{background:#f1f4f9}
+.nl-views button.on{background:#E3EDFF;color:#0B4FC4;font-weight:750}
+.nl-views button.on span{color:#0B4FC4}
 .nl-todo-gt{padding:12px 18px 6px;font-size:12px;font-weight:700;color:#526176;border-top:1px solid #eef2f7}
 .nl-todo-gt span{color:#8492a6;margin-left:3px}
 .nl-todo{display:flex;align-items:center;gap:12px;padding:11px 18px;border-top:1px solid #f1f4f8;cursor:pointer}
@@ -158,13 +159,24 @@ button.nl-stat:hover{border-color:#a9bfdf;box-shadow:0 4px 14px rgba(16,36,68,.0
 .nl-tools input[type=search]{flex:1;min-width:200px}
 .nl-tools .nl-sp{flex:1}
 .nl-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
-.nl-chip{height:30px;padding:0 11px;border-radius:15px;border:1px solid #dce3ed;background:#fff;color:#526176;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center}
-.nl-chip em{font-style:normal;margin-left:5px;font-size:11px;font-weight:700;color:#8492a6}
-.nl-chip.on{background:#182b49;border-color:#182b49;color:#fff}
-.nl-chip.on em{color:#c7d3e6}
-.nl-chip-gap{width:10px}
-.nl-chip-reset{height:30px;padding:0 10px;border-radius:15px;border:1px dashed #c8d3e3;background:transparent;color:#526176;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;margin-left:4px}
-.nl-chip-reset:hover{background:#f3f6fb;color:#182b49;border-style:solid}
+/* 2026-12-25 완수님: 타원 테두리 없음 · 글자만 두고 고른 것만 연한 파란 칸 */
+.nl-chip{height:32px;padding:0 10px;border-radius:8px;border:0;background:none;color:#24364f;font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center}
+.nl-chip em{font-style:normal;margin-left:5px;font-size:12.5px;font-weight:700;color:#667085}
+.nl-chip:hover{background:#f1f4f9}
+.nl-chip.on{background:#E3EDFF;color:#0B4FC4;font-weight:750}
+.nl-chip.on em{color:#0B4FC4}
+/* 고객 관리 거르기: 상태 줄 · 제품 줄 (2026-12-25) */
+#nlChips{display:block;background:#fff;border:1px solid #dce3ed;border-radius:12px;padding:0 14px}
+.nl-frow{display:flex;align-items:flex-start;gap:12px;padding:10px 0}
+.nl-frow+.nl-frow{border-top:1px solid #eef2f7}
+.nl-frow-t{flex:0 0 30px;line-height:32px;font-size:13px;font-weight:750;color:#182b49}
+.nl-frow-c{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.nl-chip.zero:not(.on){color:#7a879a;font-weight:500}
+.nl-psq{width:9px;height:9px;border-radius:3px;margin-right:6px;flex:0 0 9px}
+.nl-pgroup{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;margin-left:6px;padding-left:14px;border-left:1px solid #dce3ed}
+.nl-pgroup-t{font-size:12.5px;font-weight:700;color:#526176;margin-right:2px}
+.nl-chip-reset{height:32px;padding:0 8px;border:0;background:none;color:#526176;font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;display:inline-flex;align-items:center;margin-left:4px}
+.nl-chip-reset:hover{color:#182b49}
 .nl-count{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;font-size:12.5px;color:#667085;border-bottom:1px solid #eef2f7}
 .nl-legend{display:inline-flex;gap:12px;flex-wrap:wrap}
 .nl-legend span{display:inline-flex;align-items:center}
@@ -330,6 +342,8 @@ textarea.nl-in{height:auto;padding:8px 10px;resize:vertical}
   table.nl-t td.nl-empty-row{grid-column:1/-1}
 }
 @media(max-width:760px){
+  #nlChips{padding:0 12px}.nl-frow{gap:8px}
+  .nl-pgroup{flex-basis:100%;margin-left:0;padding-left:0;border-left:0}.nl-pgroup-t{flex:0 0 40px}
   .tab-btn{height:38px;min-height:38px;font-size:11.5px}
   .tab-btn .nl-ic{display:none}
   .tab-btn .nl-cnt{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;font-size:10px}
