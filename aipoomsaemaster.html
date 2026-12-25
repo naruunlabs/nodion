@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0A1628">
 <title>나른스포츠 품새 · 나른랩스</title>
-<link rel="canonical" href="https://naruunlabs.kr/aipoomsaemaster">
+<link rel="canonical" href="https://nodion.kr/sportspoomsae-pro">
 
 <link rel="manifest" href="manifest-poomsaemaster.json">
 <link rel="icon" href="icon-poomsaemaster.svg" type="image/svg+xml">
@@ -587,7 +587,7 @@ body.group-running #groupLesson{display:block}
 <script id="psm-core">
 
 var PSM = (function(){
-  var VERSION = '2.1.6';   
+  var VERSION = '2.1.7';   
 
   var DEFAULT_CFG = {
     SMOOTH: 0.5,        
@@ -1905,7 +1905,7 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     $('volRange').addEventListener('input', function(){ pref.vol=Math.max(0,Math.min(1,this.value/100)); lsSet(LS_PREF,pref); applyVol(); syncVolUi(); });
     $('volRange').addEventListener('change', function(){ beep(880,90,0.25); });
     $('btnLogout').addEventListener('click', function(){ lsSet(LS_AUTH,null); location.reload(); });
-    $('btnHome').addEventListener('click', function(){ location.href='./poomsaemaster.html'; });
+    $('btnHome').addEventListener('click', function(){ location.href='./sportspoomsae.html'; });
     
     ['mPick','mSet'].forEach(function(id){ $(id).addEventListener('click', function(e){ if(e.target===this || (e.target.dataset && e.target.dataset.close===id)) this.hidden=true; }); });
 
@@ -3663,5 +3663,15 @@ if('serviceWorker' in navigator){ window.addEventListener('load', function(){ na
 </script>
 
 <script src="nl-theme.js?v=2" data-app="poomsae" defer></script>
+<script id="nl-address">
+
+(function(){
+  try{
+    if(!/(^|\.)nodion\.kr$/.test(location.hostname)) return;
+    var m=/^\/ai(kick|jump|poomsae)master(?:\.html)?\/?$/.exec(location.pathname);
+    if(m) history.replaceState(history.state,'','/sports'+m[1]+'-pro'+location.search+location.hash);
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
