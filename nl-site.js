@@ -270,11 +270,12 @@
 
   function buildTrial(){
     var name=B.dataset.product||'NODION';
+    var mk=B.className.match(/\bp-(kick|jump|poomsae)\b/), mark=mk?'nodionsports-'+mk[1]+'-line-w.svg':'';
     var next=B.dataset.trialNext||'실제 프로그램에서는 이 다음부터 동작을 세고 점수와 대결이 시작됩니다.';
     var el=document.createElement('div'); el.className='tr'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label',name+' 체험');
     var C=(2*Math.PI*46).toFixed(1);
     el.innerHTML=
-      '<div class="tr-top"><b>'+name+'<small>BROWSER TRIAL</small></b><button class="tr-x" type="button" aria-label="체험 닫기">✕</button></div>'+
+      '<div class="tr-top"><b>'+(mark?'<img src="'+mark+'" alt="'+name+'">':name)+'<small>BROWSER TRIAL</small></b><button class="tr-x" type="button" aria-label="체험 닫기">✕</button></div>'+
       '<div class="tr-stage">'+
         '<video playsinline muted></video><canvas></canvas>'+
         '<div class="holo"><div class="tag">HAND SIGNAL</div><div class="ring"><svg viewBox="0 0 148 148">'+

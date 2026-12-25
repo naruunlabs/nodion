@@ -70,8 +70,8 @@ p{margin:0}
 .hd-in{width:var(--wrap);margin:0 auto;height:68px;display:flex;align-items:center;gap:18px}
 .hd-logo{display:flex;align-items:center;flex:none}
 /* 2026-09-25 새 로고는 SVG 안 위아래 여백이 커서 26px 이면 글자가 작게 보였다 → 키움 */
-.hd-logo img{height:46px;width:auto}
-.hd-logo.brand img{height:48px}
+.hd-logo img{height:36px;width:auto}
+.hd-logo.brand img{height:34px}
 .switch{display:flex;gap:6px;margin:0 auto;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
 .switch :is(a,.switch-pending){display:flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;color:#AEB8CC;font-size:13.5px;font-weight:800;letter-spacing:-.01em;transition:background .2s,color .2s}
 .switch :is(a,.switch-pending) i{font-style:normal;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;font-family:var(--mono);font-size:11px;font-weight:700;color:#fff;background:var(--sc)}
@@ -82,13 +82,13 @@ p{margin:0}
 .hd-act{display:flex;gap:8px;align-items:center}
 .hd-act .btn{min-height:40px;padding:0 16px;font-size:13.5px}
 .hd-run{color:#fff;border-color:rgba(255,255,255,.28)}
-@media (max-width:1180px){ .hd-logo img{height:38px} .hd-logo.brand img{height:42px} }
+@media (max-width:1180px){ .hd-logo img{height:32px} .hd-logo.brand img{height:32px} }
 @media (max-width:960px){ .switch :is(a,.switch-pending) span{display:none} .switch :is(a,.switch-pending){padding:0 10px} }
 @media (max-width:680px){
   .p-brand{--wrap:calc(100% - 32px)}
   .hd-in{height:58px;gap:10px}
   .hd-logo img{height:28px}
-  .hd-logo.brand img{height:32px}
+  .hd-logo.brand img{height:28px}
   .hd-act .hd-talk{display:none}
   .switch{padding:3px;gap:3px}
   .switch :is(a,.switch-pending){height:30px;padding:0 8px}
@@ -96,7 +96,7 @@ p{margin:0}
 }
 
 /* 2026-09-25 아주 좁은 폰: 로고를 키운 대신 K·J·S 전환 알약은 숨김 (밝은 페이지는 520px 부터 이미 숨김) */
-@media (max-width:430px){ .switch{display:none} .hd-logo{margin-right:auto} .hd-logo img{height:26px} .hd-logo.brand img{height:30px} }
+@media (max-width:430px){ .switch{display:none} .hd-logo{margin-right:auto} .hd-logo img{height:26px} .hd-logo.brand img{height:27px} }
 
 /* ---------- mobile bottom bar ---------- */
 .mbar{display:none}
@@ -304,6 +304,8 @@ p{margin:0}
 .ft b{color:#E6EAF2;font-size:14px}
 .ft a:hover{color:#fff}
 .ft-links{display:flex;flex-wrap:wrap;gap:6px 16px}
+.ft-links img{display:block;height:21px;width:auto;opacity:.86}
+.ft-links a:hover img{opacity:1}
 .ft-biz{display:grid;gap:2px}
 .ft-copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.08);padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 @media (max-width:820px){ .ft-in{grid-template-columns:1fr} }
@@ -457,6 +459,11 @@ p{margin:0}
 .chips-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .chips-row a{font-size:13.5px;font-weight:800;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:#DDE3EE}
 .chips-row a:hover{border-color:#fff}
+.chips-row img{display:block;height:22px;width:auto}
+.final-logo{display:block;height:40px;width:auto;max-width:100%;object-fit:contain;margin:0 auto 14px}
+.disclaimer .nm{display:inline-flex;align-items:center;gap:6px}
+.disclaimer .nm img{height:20px;width:auto}
+.tr-top b img{display:block;height:28px;width:auto;margin-bottom:2px}
 
 /* academyweb */
 .w-hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#EEF5FF,#fff 80%);padding:64px 0 80px}
@@ -663,7 +670,7 @@ a[href^="/trial"]:not(.btn){color:var(--ink);font-weight:700;text-decoration:und
   }
   .hd-product .hd-home{grid-area:home;width:38px;height:40px;border-radius:12px}
   .hd-product .hd-in > .hd-home + .hd-logo{grid-area:logo;min-width:0;margin:0}
-  .hd-product .hd-logo img{width:auto;height:34px;max-width:100%;object-fit:contain;object-position:left center}
+  .hd-product .hd-logo img{width:auto;height:30px;max-width:100%;object-fit:contain;object-position:left center}
   .hd-product .hd-act{grid-area:actions;gap:6px}
   .hd-product .hd-act .btn{min-height:40px;font-size:13px}
   .hd-product .hd-act .hd-trial{font-size:14px;padding-inline:20px}
