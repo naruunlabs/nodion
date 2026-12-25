@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0A1628">
-<title>나른스포츠 품새 · 나른랩스</title>
+<title>노디온스포츠 품새</title>
 <link rel="canonical" href="https://nodion.kr/sportspoomsae-pro">
 
 <link rel="manifest" href="manifest-poomsaemaster.json">
@@ -38,9 +38,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;
   background:radial-gradient(1200px 600px at 20% -10%,rgba(245,184,41,.18),transparent 60%),var(--navy-deep)}
 .gate-box{width:min(440px,100%);background:var(--box);border:1px solid var(--line);border-radius:18px;padding:28px 24px}
-.gate-logo{display:block;width:100%;max-width:350px;height:auto;margin:0 auto 22px}
+.gate-logo{display:block;width:auto;max-width:100%;height:40px;object-fit:contain;margin:0 auto 14px}
 .gate-title{font-size:26px;font-weight:900;margin:6px 0 4px}
-.gate-sub{font-size:14px;color:var(--muted);line-height:1.55;margin:0 0 18px}
+.gate-sub{font-size:14px;color:var(--muted);line-height:1.55;margin:0 0 18px;text-align:center}
 .gate-box input{width:100%;padding:14px 14px;border-radius:12px;border:1px solid #2b4560;background:#071526;font-family:var(--num);font-size:18px;letter-spacing:.04em;text-transform:uppercase}
 .gate-btn{width:100%;margin-top:12px;padding:14px;border-radius:12px;background:var(--gold);color:#2A1C00;font-weight:900;font-size:17px}
 .gate-btn:disabled{opacity:.6}
@@ -390,8 +390,8 @@ body.group-running #groupLesson{display:block}
 
 <div id="gate">
   <div class="gate-box">
-    <img class="gate-logo" src="naruunsports-poomsae-stack-w.svg" alt="나른스포츠 품새">
-    <p class="gate-sub">나른스포츠 품새 라이선스 키를 입력해 주세요.</p>
+    <img class="gate-logo" src="nodionsports-poomsae-line-w.svg" alt="노디온스포츠 품새">
+    <p class="gate-sub">라이선스 키를 입력해 주세요.</p>
     <input id="gateKey" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NSP-0000-XXXX-0000" aria-label="라이선스 키">
     <button class="gate-btn" id="gateBtn" type="button">인증하기</button>
     <div class="gate-err" id="gateErr" role="alert"></div>
@@ -405,9 +405,9 @@ body.group-running #groupLesson{display:block}
 </div>
 
 <div class="title-block">
-  <div class="tb-dojang" id="tbDojang">나른스포츠 품새</div>
+  <div class="tb-dojang" id="tbDojang">NODION SPORTS POOMSAE</div>
   <div class="tb-auth" id="tbAuth">● 정품 인증됨</div>
-  <div class="tb-meta" id="tbVer">나른스포츠 품새</div>
+  <div class="tb-meta" id="tbVer"></div>
   <div class="tb-meta">Powered by Google MediaPipe</div>
   <div class="tb-btns">
     <button class="tb-btn" type="button" id="btnSet">설정</button>
@@ -587,7 +587,7 @@ body.group-running #groupLesson{display:block}
 <script id="psm-core">
 
 var PSM = (function(){
-  var VERSION = '2.1.7';   
+  var VERSION = '2.1.8';   
 
   var DEFAULT_CFG = {
     SMOOTH: 0.5,        
@@ -1570,7 +1570,7 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     if(!isMaster && !TEST){ cfg=Object.assign({}, PSM.DEFAULT_CFG); ['btnKey','btnCfg'].forEach(function(id){ var b=$(id); if(b) b.hidden=true; }); }
     refreshCollection();
     $('gate').hidden=true;
-    $('tbDojang').textContent=auth.dojang||'나른스포츠 품새';
+    $('tbDojang').textContent=auth.dojang||'NODION SPORTS POOMSAE';
     $('tbAuth').textContent='● 정품 인증됨';
     boot();
   }
@@ -1899,7 +1899,7 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     function syncVolUi(){ $('volRange').value=String(Math.round(pref.vol*100)); $('volOut').textContent=Math.round(pref.vol*100)+'%'; }
     $('btnSet').addEventListener('click', function(){
       syncVolUi();
-      $('setInfo').innerHTML='<b>'+esc($('tbDojang').textContent)+'</b><br>'+esc($('tbAuth').textContent.replace(/^●\s*/,''))+' · 나른스포츠 품새 v'+esc(PSM.VERSION);
+      $('setInfo').innerHTML='<b>'+esc($('tbDojang').textContent)+'</b><br>'+esc($('tbAuth').textContent.replace(/^●\s*/,''))+' · NODION SPORTS POOMSAE v'+esc(PSM.VERSION);
       $('mSet').hidden=false;
     });
     $('volRange').addEventListener('input', function(){ pref.vol=Math.max(0,Math.min(1,this.value/100)); lsSet(LS_PREF,pref); applyVol(); syncVolUi(); });
