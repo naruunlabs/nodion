@@ -263,7 +263,7 @@ setLocked(true);
 startLicense({
   gate: { box: $('gate'), input: $('gateKey'), button: $('gateBtn'), err: $('gateErr') },
   busy: () => !locked && !app.paused && (app.phase === 'count' || app.phase === 'play'),
-  onNeedKey: () => { $('bootTitle').textContent = '라이선스 키를 입력해 주세요'; $('bootMsg').textContent = '처음 한 번만 입력하면 다음부터는 저절로 시작됩니다.'; },
+  onNeedKey: () => { $('bootTitle').textContent = '라이선스 키를 입력해 주세요'; $('bootMsg').textContent = '처음 한 번만 입력하면 다음부터는 바로 시작됩니다.'; },
   onLock: () => lockScreen('지금은 이용할 수 없어요', '아래 안내를 확인해 주세요.'),
   onGrant: () => {
     setLocked(false);

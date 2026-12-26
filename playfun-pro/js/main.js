@@ -25,7 +25,7 @@ const MUSIC_MAP = { bubble: 'jumprace', keeper: 'break' };
 
 const GAMES = GAME_IDS ? GAME_IDS.map(id => ALL_GAMES.find(G => G.id === id)).filter(Boolean) : ALL_GAMES;
 const ANIMALS = ['호랑이', '토끼', '곰', '용', '여우', '펭귄', '사자', '고래', '부엉이', '치타'];
-const VERSION = '0.2.6';
+const VERSION = '0.2.7';
 const RESULT_S = 5;
 const SPIN_S = 2.6;
 
@@ -895,7 +895,7 @@ function bootSay(state, title, msg) {
   boot.dataset.s = state; boot.style.display = '';
   document.getElementById('bootTitle').textContent = title; bootMsg.textContent = msg;
 }
-const KEY_SAY = ['key', '라이선스 인증', '받으신 라이선스 키를 넣어 주세요. 한 번만 인증하면 다음부터는 바로 시작됩니다.'];
+const KEY_SAY = ['key', '라이선스 키를 입력해 주세요', '처음 한 번만 입력하면 다음부터는 바로 시작됩니다.'];
 document.getElementById('bootVer').textContent = 'v' + VERSION;
 function run() {
   let last = performance.now(), errs = 0;
