@@ -615,29 +615,8 @@ table.cg tfoot td.num{text-align:right}
 
 <div id="dashboard">
 
-  <div class="top-bar">
-    <div class="top-title">
-      <h1 id="pageTitle">할 일</h1>
-      <span id="pageSub">챙길 일 · 숫자 · 최근 일</span>
-    </div>
-    <div class="nl-qwrap" id="nlQuickWrap">
-      <input type="search" id="nlQuickSearch" class="nl-qin" placeholder="빠른 도장 검색 (Ctrl+K)" autocomplete="off" aria-label="빠른 도장 검색">
-      <div class="nl-qdrop" id="nlQuickDrop" hidden></div>
-    </div>
-    <div class="top-actions">
-      <button class="btn-sm-act btn-ghost" onclick="downloadBackup()" title="라이선스·고객 장부·상담 이력·아카데미웹을 한 파일로 받습니다 (읽기만 합니다)">백업 받기</button>
-      <button class="btn-sm-act btn-ghost" onclick="window.open('/','_blank')">사이트 보기</button>
-      <details class="nl-gear" id="nlSettingsMenu">
-        <summary class="btn-sm-act btn-ghost" title="설정 (비밀번호 변경 등)" aria-label="설정">설정</summary>
-        <div class="nl-gear-menu">
-          <button type="button" class="nl-mi" onclick="document.getElementById('nlSettingsMenu').open=false;openPwModal()">비밀번호 변경</button>
-          <button type="button" class="nl-mi" onclick="document.getElementById('nlSettingsMenu').open=false;downloadBackup()">전체 데이터 백업</button>
-        </div>
-      </details>
-      <button class="btn-sm-act btn-danger-soft" onclick="logoutAdmin()">로그아웃</button>
-    </div>
-  </div>
-
+<div class="nd-head">
+  
   <div class="tab-bar">
     <div class="sidebar-brand"><img class="sidebar-company-logo" src="nodion-logo-w.svg" alt="NODION"><span>Powered by Google MediaPipe</span></div>
     
@@ -649,24 +628,58 @@ table.cg tfoot td.num{text-align:right}
     <div class="nl-side-sep">예전 화면</div>
     <button class="tab-btn nl-old" data-tab="license" onclick="switchTab('license')"><span class="nl-ic" data-nl-ic="list"></span>라이선스 목록</button>
     <button class="tab-btn nl-old" data-tab="customer" onclick="switchTab('customer')"><span class="nl-ic" data-nl-ic="table"></span>고객 장부 표</button>
-    
+  </div>
+  <div class="top-bar">
+    <div class="top-title">
+      <h1 id="pageTitle">할 일</h1>
+      <span id="pageSub">챙길 일 · 숫자 · 최근 일</span>
+    </div>
+    <div class="nl-qwrap" id="nlQuickWrap">
+      <input type="search" id="nlQuickSearch" class="nl-qin" placeholder="빠른 검색 (Ctrl+K)" autocomplete="off" aria-label="빠른 도장 검색">
+      <div class="nl-qdrop" id="nlQuickDrop" hidden></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn-sm-act btn-ghost" onclick="downloadBackup()" title="라이선스·고객 장부·상담 이력·아카데미웹을 한 파일로 받습니다 (읽기만 합니다)">백업 받기</button>
+      <button class="btn-sm-act btn-ghost" onclick="window.open('/','_blank')">사이트 보기</button>
+      <details class="nl-gear" id="nlSettingsMenu">
+        <summary class="btn-sm-act btn-ghost" title="설정 (비밀번호 변경 등)" aria-label="설정">설정</summary>
+        <div class="nl-gear-menu">
+          <button type="button" class="nl-mi" onclick="document.getElementById('nlSettingsMenu').open=false;openPwModal()">비밀번호 변경</button>
+          <button type="button" class="nl-mi" onclick="document.getElementById('nlSettingsMenu').open=false;downloadBackup()">전체 데이터 백업</button>
     <div class="sidebar-foot">
       <div class="sf-row"><span>자동 로그아웃</span><b id="sideExpiry">—</b></div>
       <div class="sf-row"><span>마지막 불러오기</span><b id="sideSync">—</b></div>
     </div>
+        </div>
+      </details>
+      <button class="btn-sm-act btn-danger-soft" onclick="logoutAdmin()">로그아웃</button>
+    </div>
   </div>
 
+</div>
+  
   <div class="tab-content active" id="tab-todo">
-    <div class="nl-stats" id="nlStats"></div>
-    <div class="nl-rev" id="nlRevStrip" hidden></div>
+    <div class="nd-overview">
+      <div class="nd-title"><div><h2>운영 현황</h2><span id="ndDate"></span></div><button type="button" class="nl-btn pri nd-issue" onclick="nlOpenIssue(null,'','old')">+ 라이선스 발급</button></div>
+      <div class="nd-grid">
+        <section class="nd-sales" aria-label="월별 매출 추이">
+          <div class="nd-amount"><div><span>이번 달 매출</span><div><strong id="ndMoney">—</strong><span id="ndDelta"></span></div></div>
+          <select aria-label="매출 추이 기간" id="ndPeriod"><option value="3">최근 3개월</option><option selected value="6">최근 6개월</option><option value="12">최근 12개월</option></select></div>
+          <div id="ndChart"></div>
+          <div class="nd-totals"><span>지난달 매출 <b id="ndLast">—</b></span><span>누적 매출 <b id="ndTotal">—</b></span></div>
+        </section>
+        <div class="nl-stats" id="nlStats"></div>
+      </div>
+      <details class="nd-breakdown"><summary>제품별 누적 매출</summary>
+    <div class="nl-rev" id="nlRevStrip" hidden></div></details></div>
     <div class="nl-todo-grid">
       <div class="nl-card">
-        <div class="nl-sec-h"><h2>챙길 일</h2><span class="c" id="nlTodoCnt"></span><span style="flex:1"></span><button type="button" class="nl-btn sm pri" onclick="nlOpenIssue(null,'','old')">+ 라이선스 발급</button></div>
+        <div class="nl-sec-h"><h2>오늘의 할 일</h2><span class="c" id="nlTodoCnt"></span><span style="flex:1"></span></div>
         <div class="nl-views" id="nlTodoViews"></div>
         <div id="nlTodoList"><div class="nl-empty">불러오는 중…</div></div>
       </div>
       <div class="nl-card">
-        <div class="nl-sec-h"><h2>최근 일</h2><span class="nl-mut" style="font-size:12px">최근 7일</span></div>
+        <div class="nl-sec-h"><h2>최근 활동</h2><span class="nl-mut" style="font-size:12px">최근 7일</span></div>
         <ul class="nl-feed" id="nlFeed"></ul>
       </div>
     </div>
@@ -5333,7 +5346,7 @@ table.cg tbody td{border-bottom-color:#edf1f6}
 <script src="admin-feedback.js"></script>
 <link rel="stylesheet" href="admin-visits.css?v=20261220b">
 <script src="admin-visits.js?v=20261220b"></script>
-<link rel="stylesheet" href="admin-clients.css?v=20261225c">
+<link rel="stylesheet" href="admin-clients.css?v=20261226r70">
 <div class="nl-shade" id="nlShade"></div>
 <aside class="nl-drawer" id="nlDrawer" aria-hidden="true" aria-label="도장 자세히">
   <div class="nl-d-head">
@@ -5393,6 +5406,6 @@ table.cg tbody td{border-bottom-color:#edf1f6}
     </div>
   </div>
 </div>
-<script src="admin-clients.js?v=20261225c"></script>
+<script src="admin-clients.js?v=20261226r70"></script>
 </body>
 </html>

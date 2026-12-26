@@ -78,6 +78,45 @@ function urgentCustomerIds(){
 let todoView = 'urgent';
 const GROUP_COLOR = { ledger:'expired', ended:'expired', ending:'soon', expire:'soon', nudge:'trial', cold:'off' };
 
+/* 기존 월 매출 기준으로 결제와 추가 결제를 각각 해당 월에 합산한다. */
+function renderTrend(rows, date, month, last, total) {
+  const period = $('ndPeriod'), target = $('ndChart');
+  if (!period || !target) return;
+  $('ndDate').textContent = date.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  $('ndMoney').textContent = won(month);
+  $('ndLast').textContent = won(last);
+  $('ndTotal').textContent = won(total);
+  const diff = last > 0 ? Math.round((month-last)/last*1000)/10 : null;
+  const delta = $('ndDelta');
+  delta.hidden = diff === null;
+  delta.textContent = diff === null ? '' : (diff > 0 ? '+' : '') + diff + '%';
+  delta.title = '지난달 전체 매출 대비';
+  delta.classList.toggle('negative',diff<0);
+  const series = Array.from({length:12},(_,i)=>{
+    const d=new Date(date.getFullYear(),date.getMonth()-11+i,1);
+    return {key:ymdLocal(d).slice(0,7),label:(d.getMonth()+1)+'월',value:0};
+  });
+  const months=new Map(series.map(s=>[s.key,s]));
+  for(const l of rows){
+    for (const [at,amount] of [[l.pay_date,l.pay_amount],[l.extra_at,l.extra_amount]]){
+      const entry=months.get(String(at||'').slice(0,7));
+      if(entry && Number.isFinite(Number(amount))) entry.value+=Number(amount);
+    }
+  }
+  function draw(){
+    const list=series.slice(-Number(period.value));
+    const max=Math.max(1,...list.map(x=>x.value)),min=Math.min(0,...list.map(x=>x.value));
+    const points=list.map((s,i)=>[4+92*i/(list.length-1),94-84*(s.value-min)/(max-min)]);
+    const path=points.map(([x,y])=>x*7+','+y).join(' ');
+    target.innerHTML='<svg viewBox="0 0 700 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ndFade" x2="0" y2="1"><stop stop-color="#baff53" stop-opacity=".27"/><stop offset="1" stop-color="#baff53" stop-opacity=".01"/></linearGradient></defs>'+
+      [10,38,66,94].map(y=>'<path stroke="#afcbc028" stroke-width="1" stroke-dasharray="4 5" d="M0 '+y+'h700"/>').join('')+
+      '<polygon fill="url(#ndFade)" points="28,100 '+path+' 672,100"/><polyline fill="none" vector-effect="non-scaling-stroke" stroke="#cafa62" stroke-width="3" stroke-linejoin="round" points="'+path+'"/></svg>'+
+      points.map(([x,y],i)=>'<button type="button" class="nd-point" style="left:'+x+'%;--y:'+y+'%" aria-label="'+esc(list[i].key+' '+won(list[i].value))+'"><i></i><b>'+esc(won(list[i].value))+'</b><span>'+list[i].label+'</span></button>').join('');
+  }
+  period.onchange=draw;
+  draw();
+}
+
 function renderTodo(){
   const box = $('nlTodoList'); if (!box) return;
   const T = taskList();
@@ -138,6 +177,7 @@ function renderTodo(){
     }
   }
 
+  renderTrend(L, nowD, month, lastM, totalRev);
   /* 챙길 일 */
   const tot = { urgent:T.urgent.length, watch:T.watch.length, saved:T.saved.length };
   $('nlTodoViews').innerHTML = [['urgent','처리 필요'],['watch','계속 확인'],['saved','완료·미룸']].map(([k,t]) =>
