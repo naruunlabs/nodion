@@ -3027,72 +3027,6 @@ body.hud-v21.auto-drill-selected .mode-row.hud-kick-row .drill-btn.active{
 
 <style>
 
-#loginScreen {
-  position: fixed; inset: 0; z-index: 9999;
-  
-  background: radial-gradient(circle at top, #241c17 0, var(--navy) 46%, #050505 100%);
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--kr);
-}
-#loginScreen.hidden { display: none; }
-
-.login-box {
-  background: rgba(255,255,255,0.03);
-  border: 1px solid var(--s-line);
-  border-radius: 24px;
-  padding: 48px 44px 40px;
-  width: 400px;
-  max-width: 92vw;
-  box-shadow: 0 8px 48px rgba(0,0,0,0.5);
-  text-align: center;
-}
-.login-logo {
-  font-size: 28px; font-weight: 900; color: #fff;
-  letter-spacing: -0.5px; margin-bottom: 4px;
-}
-.login-logo span { color: var(--gold); }
-.login-sub {
-  font-size: 12px; color: var(--s-dim); margin-bottom: 10px; font-weight: 500;
-}
-.login-key-label {
-  font-size: 12px; color: var(--s-txt); font-weight: 500;
-  text-align: left; display: block; margin-bottom: 8px; margin-top: 20px;
-}
-.login-key-help {
-  font-size: 11.5px; color: var(--s-dim); margin-bottom: 20px; line-height: 1.55;
-}
-.login-field {
-  width: 100%; margin-bottom: 14px;
-  background: var(--s-tile);
-  border: 1px solid transparent;
-  border-radius: 12px;
-  padding: 14px 18px;
-  color: var(--s-txt); font-size: 15px; font-weight: 500;
-  outline: none; box-sizing: border-box;
-  transition: border-color 0.2s, background 0.2s;
-  letter-spacing: 1px; text-align: center;
-}
-.login-field:focus { border-color: var(--gold); background: var(--s-tile-hi); }
-.login-field::placeholder { color: #6b6259; letter-spacing: 0; }
-
-.login-btn {
-  width: 100%; padding: 15px;
-  background: var(--gold);
-  border: none; border-radius: 12px;
-  color: var(--s-on); font-size: 16px; font-weight: 700;
-  cursor: pointer; margin-top: 6px;
-  transition: filter 0.2s, transform 0.1s;
-}
-.login-btn:hover { filter: brightness(1.08); }
-.login-btn:active { transform: scale(0.98); }
-.login-error {
-  color: var(--red); font-size: 13px; font-weight: 700;
-  margin-top: 14px; min-height: 20px;
-}
-.login-footer {
-  font-size: 11px; color: #6b6259; margin-top: 24px; line-height: 1.6;
-}
-
 #trialExpiredBox { display: none; }
 #trialExpiredBox.show { display: block; }
 .te-icon { font-size: 34px; margin-bottom: 10px; }
@@ -3100,17 +3034,17 @@ body.hud-v21.auto-drill-selected .mode-row.hud-kick-row .drill-btn.active{
 .te-icon:empty { display: none; }
 #drillResultIcon:empty { display: none; }
 .te-title {
-  color: var(--s-txt); font-size: 19px; font-weight: 700; letter-spacing: -0.4px;
+  color: var(--s-txt); font-size: 26px; font-weight: 900; letter-spacing: -0.4px;
 }
 .te-desc {
-  color: var(--s-dim); font-size: 13px; line-height: 1.7; margin-top: 10px;
+  color: #C3CCE0; font-size: 16px; line-height: 1.6; margin-top: 10px;
 }
-.te-desc b { color: var(--gold); }
+.te-desc b { color: #fff; }
 .te-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 22px; }
 .te-btn {
   display: block; width: 100%; padding: 14px;
   border: none; border-radius: 12px;
-  font-size: 15px; font-weight: 900; text-decoration: none;
+  font-size: 17px; font-weight: 900; text-decoration: none; text-align: center;
   cursor: pointer; box-sizing: border-box;
   transition: opacity 0.2s, transform 0.1s;
 }
@@ -3124,13 +3058,14 @@ body.hud-v21.auto-drill-selected .mode-row.hud-kick-row .drill-btn.active{
 .te-btn-ghost:hover { background: var(--s-tile-hi); }
 .te-again {
   margin-top: 16px; background: none; border: none;
-  color: #6b6259; font-size: 12px; font-weight: 500;
+  color: #C3CCE0; font-size: 15px; font-weight: 500; padding: 6px 0;
   cursor: pointer; text-decoration: underline; font-family: inherit;
 }
-.te-again:hover { color: var(--s-dim); }
+.te-again:hover { color: #fff; }
 
-.login-box.trial-over .login-key-label,
-.login-box.trial-over .login-key-help,
+.login-box.trial-over .ng-title,
+.login-box.trial-over .ng-help,
+.login-box.trial-over .ng-ask,
 .login-box.trial-over #licenseKeyInput,
 .login-box.trial-over .login-btn,
 .login-box.trial-over .login-error { display: none; }
@@ -3218,6 +3153,52 @@ body.two-player-mode .kt-wing{display:none}body.two-player-mode .kt-duo{display:
 body.akm-lite-fx .kt-wing{filter:none}body.akm-lite-fx .kt-bars i,body.akm-lite-fx .kt-duo .axis i{box-shadow:none}
 @media (max-width:700px),(max-height:520px){.kt-wing{transform:scale(.8)}.kt-wing.left{transform-origin:right top}.kt-wing.right{transform-origin:left top}}
 
+.ng{--c:#E3172E;--t:#fff;position:fixed;inset:0;z-index:9999;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:20px;box-sizing:border-box;color:#fff;background:#040714 url(assets/gate/stage.webp) center/cover no-repeat;font-family:'Noto Sans KR',sans-serif;text-align:left;word-break:keep-all}
+.ng *{box-sizing:border-box}
+.ng[hidden],.ng.hidden,.ng [hidden]{display:none}
+.ng::before,.ng::after{content:"";margin:auto}
+.ng-kick .ng-photo{background-image:url(assets/gate/kick.webp)}
+.ng-jump{--c:#14B8A6;--t:#04121A}.ng-jump .ng-photo{background-image:url(assets/gate/jump.webp)}
+.ng-poomsae{--c:#F5B829;--t:#1A1200}.ng-poomsae .ng-photo{background-image:url(assets/gate/poomsae.webp)}
+.ng-fun{--c:#DF33EB;--t:#12001A}.ng-fun .ng-photo{background-image:url(assets/gate/fun.webp)}
+.ng-kids{--c:#FF7A00;--t:#1A0B00}.ng-kids .ng-photo{background-image:url(assets/gate/kids.webp)}
+.ng-silver{--c:#22C55E;--t:#00140A}.ng-silver .ng-photo{background-image:url(assets/gate/silver.webp)}
+.ng .ng-card{flex:none;display:grid;grid-template-columns:348px minmax(0,1fr);width:min(940px,100%);background:#0A1024;border:1px solid rgba(255,255,255,.16);border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.ng .ng-photo{position:relative;min-height:510px;background-size:cover;background-position:center}
+.ng .ng-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 88%,#0A1024)}
+.ng .ng-form{padding:40px 44px 32px 36px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.ng .ng-logo{display:block;height:42px;width:auto;max-width:100%;margin:0;object-fit:contain;object-position:left;align-self:flex-start;filter:none}
+.ng .ng-tag{margin:8px 0 28px;font-size:17px;line-height:1.5;font-weight:400;color:#C3CCE0}
+.ng .ng-title{margin:0;font-size:28px;line-height:1.4;font-weight:900;letter-spacing:-.02em;color:inherit}
+.ng .ng-help{margin:8px 0 18px;font-size:17px;line-height:1.5;font-weight:400;color:#C3CCE0}
+.ng .ng-input{display:block;width:100%;height:64px;margin:0;padding:0 12px;border-radius:12px;border:2px solid #56617F;background:#050918;color:#fff;font:700 22px 'Noto Sans KR',sans-serif;letter-spacing:.04em;text-align:center;text-transform:uppercase;outline:0;user-select:text;-webkit-user-select:text}
+.ng .ng-input::placeholder{color:#7C88A6;font-weight:400;letter-spacing:.04em}
+.ng .ng-input:focus{border-color:var(--c);box-shadow:0 0 0 4px rgba(150,170,210,.3)}
+.ng .ng-err{margin:10px 0 0;min-height:0;font-size:16px;line-height:1.45;font-weight:700;color:#FFB4B4}
+.ng .ng-err:empty{display:none}
+.ng .ng-form:has(.ng-err:not(:empty)) .ng-input{border-color:#FF6B6B}
+.ng .ng-go{display:block;width:100%;min-height:64px;margin:14px 0 0;padding:8px 16px;border:0;border-radius:12px;background:var(--c);color:var(--t);font:900 21px 'Noto Sans KR',sans-serif;cursor:pointer}
+.ng .ng-go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ng .ng-go:disabled{opacity:.65;cursor:wait}
+.ng .ng-ask{margin:20px 0 0;font-size:16px;line-height:1.5;color:#C3CCE0}
+.ng .ng-ask b{color:#fff;white-space:nowrap}
+.ng .ng-biz{flex:none;margin:18px 0 0;max-width:940px;text-align:center;font-size:12.5px;line-height:1.6;color:#A9B4CC}
+.ng-light{color:#14203A;background:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)),#EEF6FF url(assets/gate/stage-light.webp) center/cover no-repeat}
+.ng-fun{background:linear-gradient(rgba(223,51,235,.15),transparent 45%,rgba(223,51,235,.11)),#F6F0FF url(assets/gate/stage-light.webp) center/cover no-repeat}
+.ng-kids{background:linear-gradient(rgba(255,122,0,.15),transparent 45%,rgba(255,122,0,.11)),#FFF6EC url(assets/gate/stage-light.webp) center/cover no-repeat}
+.ng-silver{background:linear-gradient(rgba(34,197,94,.15),transparent 45%,rgba(34,197,94,.11)),#EEFBF3 url(assets/gate/stage-light.webp) center/cover no-repeat}
+.ng-light .ng-card{background:#fff;border-color:#D5DFEE;box-shadow:0 26px 70px rgba(40,70,120,.22)}
+.ng-light .ng-photo::after{background:linear-gradient(90deg,transparent 88%,#fff)}
+.ng-light .ng-tag,.ng-light .ng-help,.ng-light .ng-ask,.ng-light .ng-biz{color:#46536E}
+.ng-light .ng-ask b{color:#14203A}
+.ng-light .ng-input{background:#F6F9FE;border-color:#8391AD;color:#14203A}
+.ng-light .ng-input::placeholder{color:#6B7893}
+.ng-light .ng-err{color:#B91C1C}
+.ng-light .ng-form:has(.ng-err:not(:empty)) .ng-input{border-color:#DC2626}
+.ng-light .ng-go:focus-visible{outline-color:#14203A}
+@media (max-width:760px){.ng .ng-card{grid-template-columns:minmax(0,1fr);max-width:460px}.ng .ng-photo{min-height:0;height:190px;background-position:center 18%}.ng-jump .ng-photo,.ng-fun .ng-photo,.ng-silver .ng-photo{background-position:center 3%}.ng .ng-photo::after{background:linear-gradient(transparent 50%,#0A1024)}.ng-light .ng-photo::after{background:linear-gradient(transparent 70%,#fff)}.ng .ng-form{padding:14px 22px 24px}.ng .ng-logo{height:auto;width:min(100%,270px)}.ng .ng-tag{margin:6px 0 18px;font-size:15px}.ng .ng-title{font-size:23px}.ng .ng-help{font-size:15.5px}.ng .ng-input{font-size:18px}}
+
+@media (max-height:540px) and (min-width:600px){.ng{padding:8px}.ng .ng-card{grid-template-columns:min(30vw,300px) minmax(0,1fr)}.ng .ng-photo{min-height:0;height:auto;background-position:center 12%}.ng .ng-form{padding:14px 28px}.ng .ng-tag,.ng .ng-ask,.ng .ng-biz{display:none}.ng .ng-logo{height:30px;width:auto;margin-bottom:6px}.ng .ng-title{font-size:20px}.ng .ng-help{font-size:14px;margin:2px 0 8px}.ng .ng-input,.ng .ng-go{height:50px;min-height:50px}.ng .ng-go{margin-top:10px}.ng .ng-err{font-size:14px;margin-top:6px}}
 </style>
 <style>body.training-held .stage *,body.training-held #camWrap *{animation-play-state:paused!important}
 #autoNextBtn1,#autoNextBtn2{display:none!important}
@@ -3252,19 +3233,15 @@ body.akm-group-open.akm-group-running .stage>.panel>.mode-row *{visibility:hidde
 </head>
 <body class="hud-v21 akm-ui">
 
-<div id="loginScreen">
-  <div class="login-box">
-    
-    <div class="login-logo"><img class="app-login-product-logo" src="nodionsports-kick-line-w.svg" alt="노디온스포츠 킥"></div>
-    <div class="login-sub">태권도 AI 발차기 훈련 시스템</div>
-    <div class="login-brand-meta">
-      <div class="akm-powered">Powered by Google MediaPipe</div>
-    </div>
-    <label class="login-key-label">라이선스 키</label>
-    <div class="login-key-help">구매 후 전달받은 라이선스 키를 입력하세요.<br>최초 1회 입력 후 자동으로 인증됩니다.</div>
-    <input id="licenseKeyInput" class="login-field" type="text" placeholder="NSK-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" />
-    <button class="login-btn" onclick="doLicenseActivate()">인증하기</button>
-    <div class="login-error" id="loginError"></div>
+<div id="loginScreen" class="ng ng-kick">
+  <div class="login-box ng-card"><div class="ng-photo"></div><div class="ng-form">
+    <img class="ng-logo" src="nodionsports-kick-line-w.svg" alt="노디온스포츠 킥">
+    <p class="ng-tag">태권도 AI 발차기 훈련</p>
+    <h1 class="ng-title">라이선스 키를 입력해 주세요</h1>
+    <p class="ng-help">처음 한 번만 입력하면 다음부터는 바로 시작됩니다.</p>
+    <input id="licenseKeyInput" class="login-field ng-input" type="text" placeholder="NSK-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="라이선스 키" />
+    <div class="login-error ng-err" id="loginError" role="alert"></div>
+    <button class="login-btn ng-go" onclick="doLicenseActivate()">인증하고 시작하기</button>
 
     <div id="trialExpiredBox">
       
@@ -3282,8 +3259,9 @@ body.akm-group-open.akm-group-running .stage>.panel>.mode-row *{visibility:hidde
       <button class="te-again" onclick="showKeyInput()">다른 라이선스 키 입력하기</button>
     </div>
 
-    <div class="login-footer">© NODION SPORTS KICK · <a href="https://nodion.kr/sportskick" style="color:inherit;text-decoration:underline;text-underline-offset:2px">nodion.kr/sportskick</a><br>구매 및 문의는 카카오톡으로 연락해주세요.<br><br><span style="opacity:.72">노디온(상호 나른랩스) · 대표 이완수 · 사업자등록번호 554-65-00786 · 통신판매업신고 제2025-경북구미-0614호<br>경상북도 구미시 산동읍 신당3로 43<br>naruunlabs@gmail.com · 010-7657-3579</span></div>
-  </div>
+    <p class="ng-ask">설치·이용 문의 <b>010-7657-3579</b></p>
+  </div></div>
+  <p class="ng-biz">노디온(상호 나른랩스) · 대표 이완수 · 사업자등록번호 554-65-00786 · 통신판매업신고 제2025-경북구미-0614호<br>경상북도 구미시 산동읍 신당3로 43 · naruunlabs@gmail.com</p>
 </div>
 
 <div id="trialBadge"></div>
@@ -10729,7 +10707,7 @@ const _AKM_CACHE_DAYS  = 7;
 const _AKM_TRIAL_CACHE_DAYS = 1;   
 const _AKM_FETCH_TIMEOUT_MS = 8 * 1000;   
 
-const _AKM_VERSION     = '4.1.9';   
+const _AKM_VERSION     = '4.1.10';   
 try{ window.__NL_VER = _AKM_VERSION; }catch(e){}   
 
 let _akmFailCount = 0;
@@ -11085,7 +11063,7 @@ async function doLicenseActivate(){
   const t=_akmBegin(key,true);           
   _akmTuneRetried=false;
   btn.textContent='인증 중...'; btn.disabled=true; errorEl.textContent='';
-  const done=()=>{ if(_akmInFlight!==t) return false; _akmEnd(t); btn.textContent='인증하기'; btn.disabled=false; return true; };
+  const done=()=>{ if(_akmInFlight!==t) return false; _akmEnd(t); btn.textContent='인증하고 시작하기'; btn.disabled=false; return true; };
   const mine=()=>{ const c=_akmGetCache(); return c && c.license_key===key ? c : null; };
 
   try{
@@ -11198,7 +11176,7 @@ window.addEventListener('load', async function(){
 
 window.logoutLicense=()=>{
   _akmCancel(); _akmClearCache();
-  { const b=document.querySelector('.login-btn'); if(b){ b.textContent='인증하기'; b.disabled=false; } }
+  { const b=document.querySelector('.login-btn'); if(b){ b.textContent='인증하고 시작하기'; b.disabled=false; } }
   const badge=document.getElementById('trialBadge'); if(badge) badge.classList.remove('show');
   document.getElementById('loginScreen').classList.remove('hidden');
   showKeyInput();
