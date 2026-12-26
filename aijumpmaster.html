@@ -216,25 +216,6 @@ button{cursor:pointer;border:0;background:none;padding:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 .num{font-family:var(--num);font-variant-numeric:tabular-nums}
 
-#loginScreen{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;
-  background:radial-gradient(circle at 50% 0,#123b3f 0,var(--navy) 50%,var(--navy-deep) 100%)}
-.login-box{width:400px;max-width:100%;padding:40px 36px 32px;border-radius:24px;text-align:center;
-  background:rgba(255,255,255,.04);border:1.5px solid rgba(20,184,166,.25);box-shadow:0 8px 48px rgba(0,0,0,.5)}
-.login-logo{display:block;width:auto;max-width:100%;height:40px;object-fit:contain;margin:0 auto 14px}
-.login-sub{font-size:12px;color:#7aa9a0;margin-bottom:10px;font-weight:700}
-.login-key-label{display:block;text-align:left;margin:20px 0 8px;font-size:12px;font-weight:900;color:#9ac5bb}
-.login-key-help{text-align:left;font-size:11px;line-height:1.55;color:#5d8177;margin-bottom:16px}
-.login-field{width:100%;padding:14px 18px;margin-bottom:12px;border-radius:12px;outline:none;text-align:center;
-  background:rgba(255,255,255,.06);border:1.5px solid rgba(20,184,166,.2);color:#fff;font-size:15px;font-weight:700;letter-spacing:1px}
-.login-field:focus{border-color:var(--teal)}
-.login-field::placeholder{color:#4a6a60;letter-spacing:0}
-.login-btn{width:100%;padding:15px;border-radius:12px;background:linear-gradient(135deg,var(--teal),var(--lime));
-  color:#04342c;font-size:16px;font-weight:900}
-.login-btn:disabled{opacity:.7}
-.login-error{min-height:20px;margin-top:12px;font-size:13px;font-weight:700;color:#F09595}
-.login-footer{margin-top:22px;font-size:11px;line-height:1.6;color:#46665c}
-.login-footer a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-
 #app{position:fixed;inset:0;height:var(--app-h);overflow:hidden;background:#020914}
 #stage{position:absolute;inset:0;overflow:hidden;background:#020914}
 #video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.9) brightness(.84) contrast(1.02)}
@@ -675,6 +656,53 @@ body.hf-dim #jmpPilotGraph .jt-wing{display:none!important}
 #lobby .choice b{font-size:clamp(13px,calc(var(--u)*1.08),18px)}
 #lobby .seg button{height:36px;padding-top:0;padding-bottom:0;font-size:clamp(12px,calc(var(--u)*1.05),17px);line-height:1.12}
 #lobby .lfield select,#lobby .rsum{height:36px;padding-top:0;padding-bottom:0;font-size:clamp(12px,calc(var(--u)*1.1),17px)}
+
+.ng{--c:#E3172E;--t:#fff;position:fixed;inset:0;z-index:9999;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:20px;box-sizing:border-box;color:#fff;background:#040714 url(assets/gate/stage.webp) center/cover no-repeat;font-family:'Noto Sans KR',sans-serif;text-align:left;word-break:keep-all}
+.ng *{box-sizing:border-box}
+.ng[hidden],.ng.hidden,.ng [hidden]{display:none}
+.ng::before,.ng::after{content:"";margin:auto}
+.ng-kick .ng-photo{background-image:url(assets/gate/kick.webp)}
+.ng-jump{--c:#14B8A6;--t:#04121A}.ng-jump .ng-photo{background-image:url(assets/gate/jump.webp)}
+.ng-poomsae{--c:#F5B829;--t:#1A1200}.ng-poomsae .ng-photo{background-image:url(assets/gate/poomsae.webp)}
+.ng-fun{--c:#DF33EB;--t:#12001A}.ng-fun .ng-photo{background-image:url(assets/gate/fun.webp)}
+.ng-kids{--c:#FF7A00;--t:#1A0B00}.ng-kids .ng-photo{background-image:url(assets/gate/kids.webp)}
+.ng-silver{--c:#22C55E;--t:#00140A}.ng-silver .ng-photo{background-image:url(assets/gate/silver.webp)}
+.ng .ng-card{flex:none;display:grid;grid-template-columns:348px minmax(0,1fr);width:min(940px,100%);background:#0A1024;border:1px solid rgba(255,255,255,.16);border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.ng .ng-photo{position:relative;min-height:510px;background-size:cover;background-position:center}
+.ng .ng-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 88%,#0A1024)}
+.ng .ng-form{padding:40px 44px 32px 36px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.ng .ng-logo{display:block;height:42px;width:auto;max-width:100%;margin:0;object-fit:contain;object-position:left;align-self:flex-start;filter:none}
+.ng .ng-tag{margin:8px 0 28px;font-size:17px;line-height:1.5;font-weight:400;color:#C3CCE0}
+.ng .ng-title{margin:0;font-size:28px;line-height:1.4;font-weight:900;letter-spacing:-.02em;color:inherit}
+.ng .ng-help{margin:8px 0 18px;font-size:17px;line-height:1.5;font-weight:400;color:#C3CCE0}
+.ng .ng-input{display:block;width:100%;height:64px;margin:0;padding:0 12px;border-radius:12px;border:2px solid #56617F;background:#050918;color:#fff;font:700 22px 'Noto Sans KR',sans-serif;letter-spacing:.04em;text-align:center;text-transform:uppercase;outline:0;user-select:text;-webkit-user-select:text}
+.ng .ng-input::placeholder{color:#7C88A6;font-weight:400;letter-spacing:.04em}
+.ng .ng-input:focus{border-color:var(--c);box-shadow:0 0 0 4px rgba(150,170,210,.3)}
+.ng .ng-err{margin:10px 0 0;min-height:0;font-size:16px;line-height:1.45;font-weight:700;color:#FFB4B4}
+.ng .ng-err:empty{display:none}
+.ng .ng-form:has(.ng-err:not(:empty)) .ng-input{border-color:#FF6B6B}
+.ng .ng-go{display:block;width:100%;min-height:64px;margin:14px 0 0;padding:8px 16px;border:0;border-radius:12px;background:var(--c);color:var(--t);font:900 21px 'Noto Sans KR',sans-serif;cursor:pointer}
+.ng .ng-go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ng .ng-go:disabled{opacity:.65;cursor:wait}
+.ng .ng-ask{margin:20px 0 0;font-size:16px;line-height:1.5;color:#C3CCE0}
+.ng .ng-ask b{color:#fff;white-space:nowrap}
+.ng .ng-biz{flex:none;margin:18px 0 0;max-width:940px;text-align:center;font-size:12.5px;line-height:1.6;color:#A9B4CC}
+.ng-light{color:#14203A;background:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)),#EEF6FF url(assets/gate/stage-light.webp) center/cover no-repeat}
+.ng-fun{background:linear-gradient(rgba(223,51,235,.15),transparent 45%,rgba(223,51,235,.11)),#F6F0FF url(assets/gate/stage-light.webp) center/cover no-repeat}
+.ng-kids{background:linear-gradient(rgba(255,122,0,.15),transparent 45%,rgba(255,122,0,.11)),#FFF6EC url(assets/gate/stage-light.webp) center/cover no-repeat}
+.ng-silver{background:linear-gradient(rgba(34,197,94,.15),transparent 45%,rgba(34,197,94,.11)),#EEFBF3 url(assets/gate/stage-light.webp) center/cover no-repeat}
+.ng-light .ng-card{background:#fff;border-color:#D5DFEE;box-shadow:0 26px 70px rgba(40,70,120,.22)}
+.ng-light .ng-photo::after{background:linear-gradient(90deg,transparent 88%,#fff)}
+.ng-light .ng-tag,.ng-light .ng-help,.ng-light .ng-ask,.ng-light .ng-biz{color:#46536E}
+.ng-light .ng-ask b{color:#14203A}
+.ng-light .ng-input{background:#F6F9FE;border-color:#8391AD;color:#14203A}
+.ng-light .ng-input::placeholder{color:#6B7893}
+.ng-light .ng-err{color:#B91C1C}
+.ng-light .ng-form:has(.ng-err:not(:empty)) .ng-input{border-color:#DC2626}
+.ng-light .ng-go:focus-visible{outline-color:#14203A}
+@media (max-width:760px){.ng .ng-card{grid-template-columns:minmax(0,1fr);max-width:460px}.ng .ng-photo{min-height:0;height:190px;background-position:center 18%}.ng-jump .ng-photo,.ng-fun .ng-photo,.ng-silver .ng-photo{background-position:center 3%}.ng .ng-photo::after{background:linear-gradient(transparent 50%,#0A1024)}.ng-light .ng-photo::after{background:linear-gradient(transparent 70%,#fff)}.ng .ng-form{padding:14px 22px 24px}.ng .ng-logo{height:auto;width:min(100%,270px)}.ng .ng-tag{margin:6px 0 18px;font-size:15px}.ng .ng-title{font-size:23px}.ng .ng-help{font-size:15.5px}.ng .ng-input{font-size:18px}}
+
+@media (max-height:540px) and (min-width:600px){.ng{padding:8px}.ng .ng-card{grid-template-columns:min(30vw,300px) minmax(0,1fr)}.ng .ng-photo{min-height:0;height:auto;background-position:center 12%}.ng .ng-form{padding:14px 28px}.ng .ng-tag,.ng .ng-ask,.ng .ng-biz{display:none}.ng .ng-logo{height:30px;width:auto;margin-bottom:6px}.ng .ng-title{font-size:20px}.ng .ng-help{font-size:14px;margin:2px 0 8px}.ng .ng-input,.ng .ng-go{height:50px;min-height:50px}.ng .ng-go{margin-top:10px}.ng .ng-err{font-size:14px;margin-top:6px}}
 </style>
 <style>
 #paceSettings select,#paceSettings select option{background:#0d1c30!important;color:#fff!important;color-scheme:dark;}
@@ -843,17 +871,18 @@ body.jmp-group-list #optGroup,body.jmp-group-list #optBeat,body.jmp-group-list #
 </head>
 <body>
 
-<div id="loginScreen" hidden>
-  <div class="login-box">
-    <img class="login-logo" src="nodionsports-jump-line-w.svg" alt="노디온스포츠 점프">
-    <div class="login-sub">태권도 AI 줄넘기 훈련 시스템</div>
-    <label class="login-key-label" for="licenseKeyInput">라이선스 키</label>
-    <div class="login-key-help" id="licenseHelp">구매 후 전달받은 라이선스 키를 입력하세요.<br>최초 1회 입력 후 자동으로 인증됩니다.</div>
-    <input id="licenseKeyInput" class="login-field" type="text" placeholder="NSJ-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="licenseHelp loginError">
-    <button class="login-btn" id="loginBtn" type="button">인증하기</button>
-    <div class="login-error" id="loginError" role="status" aria-live="polite"></div>
-    <div class="login-footer">© NODION SPORTS JUMP<br><a href="https://nodion.kr/sportsjump">nodion.kr/sportsjump</a> · 구매 및 문의는 카카오톡으로 연락해주세요.<br><br><span style="opacity:.72">노디온(상호 나른랩스) · 대표 이완수 · 사업자등록번호 554-65-00786 · 통신판매업신고 제2025-경북구미-0614호<br>경상북도 구미시 산동읍 신당3로 43<br>naruunlabs@gmail.com · 010-7657-3579</span></div>
-  </div>
+<div id="loginScreen" class="ng ng-jump" hidden>
+  <div class="login-box ng-card"><div class="ng-photo"></div><div class="ng-form">
+    <img class="ng-logo" src="nodionsports-jump-line-w.svg" alt="노디온스포츠 점프">
+    <p class="ng-tag">태권도 AI 줄넘기 훈련</p>
+    <h1 class="ng-title">라이선스 키를 입력해 주세요</h1>
+    <p class="ng-help" id="licenseHelp">처음 한 번만 입력하면 다음부터는 바로 시작됩니다.</p>
+    <input id="licenseKeyInput" class="login-field ng-input" type="text" placeholder="NSJ-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="라이선스 키" aria-describedby="licenseHelp loginError">
+    <div class="login-error ng-err" id="loginError" role="status" aria-live="polite"></div>
+    <button class="login-btn ng-go" id="loginBtn" type="button">인증하고 시작하기</button>
+    <p class="ng-ask">설치·이용 문의 <b>010-7657-3579</b></p>
+  </div></div>
+  <p class="ng-biz">노디온(상호 나른랩스) · 대표 이완수 · 사업자등록번호 554-65-00786 · 통신판매업신고 제2025-경북구미-0614호<br>경상북도 구미시 산동읍 신당3로 43 · naruunlabs@gmail.com</p>
 </div>
 
 <div id="app" class="lobby-open" hidden>
@@ -1257,7 +1286,7 @@ body.jmp-group-list #optGroup,body.jmp-group-list #optBeat,body.jmp-group-list #
 
 <script type="module">
 
-const APP_VERSION = '4.1.10';   
+const APP_VERSION = '4.1.11';   
 try{ window.__NL_VER = APP_VERSION; }catch(e){}   
 
 const MP_VERSION  = '1.0.1';
@@ -5967,7 +5996,7 @@ function _jmpShowChecking(){
 }
 function _jmpEndChecking(){
   const help=$('licenseHelp');
-  if(help) help.innerHTML='구매 후 전달받은 라이선스 키를 입력하세요.<br>최초 1회 입력 후 자동으로 인증됩니다.';
+  if(help) help.textContent='처음 한 번만 입력하면 다음부터는 바로 시작됩니다.';
   const btn=$('loginBtn'); if(btn) btn.disabled=false;
 }
 
@@ -5998,7 +6027,7 @@ async function doLicenseActivate(){
   const t=_jmpBegin(key,true);           
   _jmpEndChecking();
   btn.textContent='인증 중...'; btn.disabled=true; errorEl.textContent='';
-  const done=()=>{ if(_jmpInFlight!==t) return false; _jmpEnd(t); btn.textContent='인증하기'; btn.disabled=false; return true; };
+  const done=()=>{ if(_jmpInFlight!==t) return false; _jmpEnd(t); btn.textContent='인증하고 시작하기'; btn.disabled=false; return true; };
   const mine=()=>{ const c=_jmpGetCache(); return c && c.license_key===key ? c : null; };
   try{
     const r=await _jmpVerifyWithServer(key);
