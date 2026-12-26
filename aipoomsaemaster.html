@@ -35,17 +35,6 @@ button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid var(--honey);outline-offset:2px}
 .num{font-family:var(--num);font-variant-numeric:tabular-nums}
 
-#gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;
-  background:radial-gradient(1200px 600px at 20% -10%,rgba(245,184,41,.18),transparent 60%),var(--navy-deep)}
-.gate-box{width:min(440px,100%);background:var(--box);border:1px solid var(--line);border-radius:18px;padding:28px 24px}
-.gate-logo{display:block;width:auto;max-width:100%;height:40px;object-fit:contain;margin:0 auto 14px}
-.gate-title{font-size:26px;font-weight:900;margin:6px 0 4px}
-.gate-sub{font-size:14px;color:var(--muted);line-height:1.55;margin:0 0 18px;text-align:center}
-.gate-box input{width:100%;padding:14px 14px;border-radius:12px;border:1px solid #2b4560;background:#071526;font-family:var(--num);font-size:18px;letter-spacing:.04em;text-transform:uppercase}
-.gate-btn{width:100%;margin-top:12px;padding:14px;border-radius:12px;background:var(--gold);color:#2A1C00;font-weight:900;font-size:17px}
-.gate-btn:disabled{opacity:.6}
-.gate-err{min-height:22px;margin-top:10px;font-size:14px;color:var(--bad)}
-
 #stage{position:fixed;inset:0;background:#000}
 #video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #video.mirror{transform:scaleX(-1)}
@@ -384,18 +373,69 @@ body.group-running #groupLesson{display:block}
 #lobby .lb-select,#lobby .lb-input,#lobby .pk-row,#groupLesson .lb-select{height:36px;padding-top:0;padding-bottom:0}
 #lobby .pk-row{align-items:center}
 #lobby .lb-label{margin:8px 0 3px}
+
+.ng{--c:#E3172E;--t:#fff;position:fixed;inset:0;z-index:9999;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:20px;box-sizing:border-box;color:#fff;background:#040714 url(assets/gate/stage.webp) center/cover no-repeat;font-family:'Noto Sans KR',sans-serif;text-align:left;word-break:keep-all}
+.ng *{box-sizing:border-box}
+.ng[hidden],.ng.hidden,.ng [hidden]{display:none}
+.ng::before,.ng::after{content:"";margin:auto}
+.ng-kick .ng-photo{background-image:url(assets/gate/kick.webp)}
+.ng-jump{--c:#14B8A6;--t:#04121A}.ng-jump .ng-photo{background-image:url(assets/gate/jump.webp)}
+.ng-poomsae{--c:#F5B829;--t:#1A1200}.ng-poomsae .ng-photo{background-image:url(assets/gate/poomsae.webp)}
+.ng-fun{--c:#DF33EB;--t:#12001A}.ng-fun .ng-photo{background-image:url(assets/gate/fun.webp)}
+.ng-kids{--c:#FF7A00;--t:#1A0B00}.ng-kids .ng-photo{background-image:url(assets/gate/kids.webp)}
+.ng-silver{--c:#22C55E;--t:#00140A}.ng-silver .ng-photo{background-image:url(assets/gate/silver.webp)}
+.ng .ng-card{flex:none;display:grid;grid-template-columns:348px minmax(0,1fr);width:min(940px,100%);background:#0A1024;border:1px solid rgba(255,255,255,.16);border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.ng .ng-photo{position:relative;min-height:510px;background-size:cover;background-position:center}
+.ng .ng-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 88%,#0A1024)}
+.ng .ng-form{padding:40px 44px 32px 36px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.ng .ng-logo{display:block;height:42px;width:auto;max-width:100%;margin:0;object-fit:contain;object-position:left;align-self:flex-start;filter:none}
+.ng .ng-tag{margin:8px 0 28px;font-size:17px;line-height:1.5;font-weight:400;color:#C3CCE0}
+.ng .ng-title{margin:0;font-size:28px;line-height:1.4;font-weight:900;letter-spacing:-.02em;color:inherit}
+.ng .ng-help{margin:8px 0 18px;font-size:17px;line-height:1.5;font-weight:400;color:#C3CCE0}
+.ng .ng-input{display:block;width:100%;height:64px;margin:0;padding:0 12px;border-radius:12px;border:2px solid #56617F;background:#050918;color:#fff;font:700 22px 'Noto Sans KR',sans-serif;letter-spacing:.04em;text-align:center;text-transform:uppercase;outline:0;user-select:text;-webkit-user-select:text}
+.ng .ng-input::placeholder{color:#7C88A6;font-weight:400;letter-spacing:.04em}
+.ng .ng-input:focus{border-color:var(--c);box-shadow:0 0 0 4px rgba(150,170,210,.3)}
+.ng .ng-err{margin:10px 0 0;min-height:0;font-size:16px;line-height:1.45;font-weight:700;color:#FFB4B4}
+.ng .ng-err:empty{display:none}
+.ng .ng-form:has(.ng-err:not(:empty)) .ng-input{border-color:#FF6B6B}
+.ng .ng-go{display:block;width:100%;min-height:64px;margin:14px 0 0;padding:8px 16px;border:0;border-radius:12px;background:var(--c);color:var(--t);font:900 21px 'Noto Sans KR',sans-serif;cursor:pointer}
+.ng .ng-go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ng .ng-go:disabled{opacity:.65;cursor:wait}
+.ng .ng-ask{margin:20px 0 0;font-size:16px;line-height:1.5;color:#C3CCE0}
+.ng .ng-ask b{color:#fff;white-space:nowrap}
+.ng .ng-biz{flex:none;margin:18px 0 0;max-width:940px;text-align:center;font-size:12.5px;line-height:1.6;color:#A9B4CC}
+.ng-light{color:#14203A;background:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)),#EEF6FF url(assets/gate/stage-light.webp) center/cover no-repeat}
+.ng-fun{background:linear-gradient(rgba(223,51,235,.15),transparent 45%,rgba(223,51,235,.11)),#F6F0FF url(assets/gate/stage-light.webp) center/cover no-repeat}
+.ng-kids{background:linear-gradient(rgba(255,122,0,.15),transparent 45%,rgba(255,122,0,.11)),#FFF6EC url(assets/gate/stage-light.webp) center/cover no-repeat}
+.ng-silver{background:linear-gradient(rgba(34,197,94,.15),transparent 45%,rgba(34,197,94,.11)),#EEFBF3 url(assets/gate/stage-light.webp) center/cover no-repeat}
+.ng-light .ng-card{background:#fff;border-color:#D5DFEE;box-shadow:0 26px 70px rgba(40,70,120,.22)}
+.ng-light .ng-photo::after{background:linear-gradient(90deg,transparent 88%,#fff)}
+.ng-light .ng-tag,.ng-light .ng-help,.ng-light .ng-ask,.ng-light .ng-biz{color:#46536E}
+.ng-light .ng-ask b{color:#14203A}
+.ng-light .ng-input{background:#F6F9FE;border-color:#8391AD;color:#14203A}
+.ng-light .ng-input::placeholder{color:#6B7893}
+.ng-light .ng-err{color:#B91C1C}
+.ng-light .ng-form:has(.ng-err:not(:empty)) .ng-input{border-color:#DC2626}
+.ng-light .ng-go:focus-visible{outline-color:#14203A}
+@media (max-width:760px){.ng .ng-card{grid-template-columns:minmax(0,1fr);max-width:460px}.ng .ng-photo{min-height:0;height:190px;background-position:center 18%}.ng-jump .ng-photo,.ng-fun .ng-photo,.ng-silver .ng-photo{background-position:center 3%}.ng .ng-photo::after{background:linear-gradient(transparent 50%,#0A1024)}.ng-light .ng-photo::after{background:linear-gradient(transparent 70%,#fff)}.ng .ng-form{padding:14px 22px 24px}.ng .ng-logo{height:auto;width:min(100%,270px)}.ng .ng-tag{margin:6px 0 18px;font-size:15px}.ng .ng-title{font-size:23px}.ng .ng-help{font-size:15.5px}.ng .ng-input{font-size:18px}}
+
+@media (max-height:540px) and (min-width:600px){.ng{padding:8px}.ng .ng-card{grid-template-columns:min(30vw,300px) minmax(0,1fr)}.ng .ng-photo{min-height:0;height:auto;background-position:center 12%}.ng .ng-form{padding:14px 28px}.ng .ng-tag,.ng .ng-ask,.ng .ng-biz{display:none}.ng .ng-logo{height:30px;width:auto;margin-bottom:6px}.ng .ng-title{font-size:20px}.ng .ng-help{font-size:14px;margin:2px 0 8px}.ng .ng-input,.ng .ng-go{height:50px;min-height:50px}.ng .ng-go{margin-top:10px}.ng .ng-err{font-size:14px;margin-top:6px}}
 </style>
 </head>
 <body>
 
-<div id="gate">
-  <div class="gate-box">
-    <img class="gate-logo" src="nodionsports-poomsae-line-w.svg" alt="노디온스포츠 품새">
-    <p class="gate-sub">라이선스 키를 입력해 주세요.</p>
-    <input id="gateKey" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NSP-0000-XXXX-0000" aria-label="라이선스 키">
-    <button class="gate-btn" id="gateBtn" type="button">인증하기</button>
-    <div class="gate-err" id="gateErr" role="alert"></div>
-  </div>
+<div id="gate" class="ng ng-poomsae">
+  <div class="gate-box ng-card"><div class="ng-photo"></div><div class="ng-form">
+    <img class="ng-logo" src="nodionsports-poomsae-line-w.svg" alt="노디온스포츠 품새">
+    <p class="ng-tag">태권도 AI 품새 훈련</p>
+    <h1 class="ng-title">라이선스 키를 입력해 주세요</h1>
+    <p class="ng-help">처음 한 번만 입력하면 다음부터는 바로 시작됩니다.</p>
+    <input id="gateKey" class="ng-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NSP-XXXX-XXXX-XXXX" aria-label="라이선스 키">
+    <div class="gate-err ng-err" id="gateErr" role="alert"></div>
+    <button class="gate-btn ng-go" id="gateBtn" type="button">인증하고 시작하기</button>
+    <p class="ng-ask">설치·이용 문의 <b>010-7657-3579</b></p>
+  </div></div>
+  <p class="ng-biz">노디온(상호 나른랩스) · 대표 이완수 · 사업자등록번호 554-65-00786 · 통신판매업신고 제2025-경북구미-0614호<br>경상북도 구미시 산동읍 신당3로 43 · naruunlabs@gmail.com</p>
 </div>
 
 <div id="stage">
@@ -587,7 +627,7 @@ body.group-running #groupLesson{display:block}
 <script id="psm-core">
 
 var PSM = (function(){
-  var VERSION = '2.1.8';   
+  var VERSION = '2.1.9';   
 
   var DEFAULT_CFG = {
     SMOOTH: 0.5,        
@@ -1596,8 +1636,8 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
         lsSet(LS_AUTH,auth); grant(auth);
       });
     }).catch(function(e){
-      err.textContent = (e && e.name==='AbortError') ? '인증 서버가 응답하지 않습니다. 인터넷을 확인해 주세요.' : (e && e.message ? e.message : '인증에 실패했습니다.');
-    }).finally(function(){ btn.disabled=false; btn.textContent='인증하기'; });
+      err.textContent = (e && e.name==='AbortError') ? '인증 서버가 응답하지 않습니다. 인터넷을 확인해 주세요.' : (e instanceof TypeError) ? '인증 서버에 연결하지 못했습니다. 인터넷을 확인한 뒤 다시 눌러 주세요.' : (e && e.message ? e.message : '인증에 실패했습니다.');
+    }).finally(function(){ btn.disabled=false; btn.textContent='인증하고 시작하기'; });
   }
   $('gateBtn').addEventListener('click', doLogin);
   $('gateKey').addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
