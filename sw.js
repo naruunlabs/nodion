@@ -17,7 +17,7 @@
 //    그러면 예전 캐시가 통째로 비워집니다.
 // =========================================================
 
-const CACHE_NAME = 'naruunlabs-2026-12-26-kick-4.1.10';
+const CACHE_NAME = 'nodion-home-20261226-r67';
 
 const APP_SHELL = [
   './',
