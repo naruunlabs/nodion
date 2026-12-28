@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1364933702413818');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1364933702413818&ev=PageView&noscript=1"
+/></noscript>
+
+<script>
+(function () {
+  var KEY = 'naruunlabs_ga_optout';
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get('me') === '1') { localStorage.setItem(KEY, '1'); }
+    if (q.get('me') === '0') { localStorage.removeItem(KEY); }
+    if (localStorage.getItem(KEY) === '1') { return; }
+  } catch (e) {}
+  var h = location.hostname;
+  if (h === 'localhost' || h === '127.0.0.1' || h === '' || h.endsWith('.local')) { return; }
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=G-8SN72HTTK4';
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('js', new Date());
+  gtag('config', 'G-8SN72HTTK4');
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><title>설치 안내 | 노디온 NODION</title><meta name="description" content="태블릿·노트북 설치, 카메라 거리와 높이, TV·빔프로젝터 연결 방법을 그림과 영상으로 안내합니다."><link rel="canonical" href="https://nodion.kr/guide"><meta property="og:type" content="website">
+<meta property="og:site_name" content="노디온 NODION">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://nodion.kr/guide">
+<meta property="og:title" content="설치 안내 | 노디온 NODION">
+<meta property="og:description" content="태블릿·노트북 설치, 카메라 거리와 높이, TV·빔프로젝터 연결 방법을 그림과 영상으로 안내합니다.">
+<meta property="og:image" content="https://nodion.kr/og-nodion-20261225b.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="설치 안내 | 노디온 NODION">
+<meta name="twitter:description" content="태블릿·노트북 설치, 카메라 거리와 높이, TV·빔프로젝터 연결 방법을 그림과 영상으로 안내합니다.">
+<meta name="twitter:image" content="https://nodion.kr/og-nodion-20261225b.jpg">
+<meta name="theme-color" content="#071C49"><link rel="icon" href="icon-naruunlabs.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest-naruunlabs.json">
+<link rel="icon" href="icon-naruunlabs-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon-naruunlabs.png">
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="nl-site.css?v=20261225-nodion3"><style>
+.nd-nav{margin-left:auto;color:#101e39}
+.nd-toggle{display:none}
+#nd-links{display:flex;gap:clamp(16px,2.3vw,38px)}
+.nd-nav details{position:relative}
+.nd-nav summary{font-size:16px;font-weight:800;list-style:none;display:flex;align-items:center;gap:9px;cursor:pointer;min-height:48px;white-space:nowrap}
+.nd-nav summary::-webkit-details-marker{display:none}
+.nd-nav summary:after{content:"";width:6px;height:6px;border:solid #728098;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg)}
+.nd-nav details[open] summary,.nd-nav summary:hover{color:#1453ad}
+.nd-nav details[open] summary:after{transform:translateY(2px) rotate(225deg)}
+.nd-drop{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:215px;background:white;border:1px solid #e1e6ed;box-shadow:0 15px 35px #0b204926;border-radius:17px;padding:10px}
+.nd-nav details:first-child .nd-drop{display:grid;grid-template-columns:1fr 1fr;width:410px;gap:14px;padding:16px}
+.nd-drop>div+div{border-left:1px solid #e6ebf3;padding-left:12px}
+.nd-drop b{display:block;font-size:12px;letter-spacing:.12em;color:#536887;padding:4px 10px 8px}
+.nd-drop a,.nd-drop button{font:inherit;color:inherit;display:flex;align-items:center;width:100%;padding:12px 10px;background:none;border:0;text-align:left;font-size:15px;font-weight:750;border-radius:9px;gap:8px}
+.nd-drop i{width:8px;height:8px;border-radius:50%}
+.nd-drop small{font-size:12px;color:#60708b;font-weight:500}
+.nd-drop a:hover,.nd-drop button:hover,.nd-drop :focus-visible{background:#f1f6ff;color:#154892}
+.nd-info{margin:auto;background:white;width:min(520px,92vw);max-height:85dvh;overflow:auto;border:0;border-radius:22px;padding:28px;color:#101e39}
+.nd-info::backdrop{background:#06132bb0}
+.nd-info h2{font-size:23px;line-height:1.4}
+.nd-info h3{font-size:16px;margin:18px 0 4px}
+.nd-info p{font-size:15px;line-height:1.65;color:#42526b}
+.nd-info button{float:right;background:#eff3fa;border:0;border-radius:50%;width:32px;height:32px;font-size:22px;color:#152845}
+.nd-info a{display:inline-block;padding:10px 20px;background:#13284a;color:white;border-radius:30px;margin-top:22px;font-weight:800}
+.nd-info a[href*="/trial"]{background:#dc1731}
+@media(max-width:940px){
+.hd.light .hd-in{position:relative;flex-wrap:nowrap;gap:6px}
+.nd-nav{order:3;margin:0}
+.nd-toggle{display:grid;place-items:center;border:0;background:transparent;color:#142546;width:36px;height:42px}
+#nd-links{display:none;position:absolute;top:100%;right:0;width:min(394px,100%);max-height:calc(100dvh - 80px);overflow:auto;background:white;padding:6px 16px 12px;box-shadow:0 16px 38px #071a3933;border-radius:0 0 18px 18px}
+.nd-toggle[aria-expanded=true]+#nd-links{display:block}
+.nd-nav details+details{border-top:1px solid #e7edf5}
+.nd-nav summary{justify-content:space-between}
+.nd-nav .nd-drop,.nd-nav details:first-child .nd-drop{position:static;transform:none;width:100%;padding:3px 0 9px;border:none;box-shadow:none;gap:4px}
+.nd-drop>div+div{padding-left:4px}
+.nd-drop a,.nd-drop button{padding:10px 4px;gap:5px;font-size:14px}
+}
+@media(max-width:380px){.hd.light .hd-act .hd-talk{font-size:0;gap:0;width:36px}.hd.light .hd-in{gap:2px}.nd-drop small{display:none}}
+
+.hd.light .hd-act{margin-left:auto}
+.hd.light .hd-act .btn{display:inline-flex;white-space:nowrap}
+.hd.light .hd-act .hd-run{background:#dc1731;color:white;border:1px solid #dc1731;font-weight:850;font-size:16px;min-height:46px;padding:0 23px;box-shadow:0 4px 12px #c90f2926}
+.hd.light .hd-act .hd-run:hover{background:#b90e25;border-color:#b90e25}
+.hd.light .hd-act .hd-talk{background:white;color:#364256;border:1px solid #d4dae4;box-shadow:none;font-weight:700;gap:6px;min-height:42px}
+.hd.light .hd-act .hd-talk:hover{background:#f4f6f9}
+.hd.light .hd-act .hd-talk .kk{display:block;width:22px;height:22px;background:#fee500;color:#301d15;padding:3px;border-radius:7px}
+.hd.light .hd-act .btn:focus-visible{outline:3px solid #174cbb;outline-offset:2px}
+@media(max-width:940px){.hd.light .hd-lines{display:none}}
+@media(max-width:680px){.hd.light .hd-act .hd-talk .hd-long{display:none}.hd.light .hd-act .hd-talk{padding:0 9px;gap:4px;min-height:40px}.hd.light .hd-act .hd-run{padding:0 15px;font-size:14px;min-height:42px}}
+@media(max-width:380px){.hd.light .hd-in{width:calc(100% - 20px);gap:5px}.hd.light .hd-act .hd-run{padding:0 10px;font-size:13.5px}.hd.light .hd-logo.brand img{height:20px}.hd.light .hd-act .hd-talk{padding:0 6px}}
+
+.hd.light .hd-act .hd-run,.trial-cta{display:inline-flex;align-items:center;justify-content:center;gap:14px;background:#e31735;color:white;border-radius:12px;letter-spacing:-.045em;white-space:nowrap;font-weight:900;box-shadow:0 5px 12px #bc11261c}
+a.trial-cta{height:58px;padding:0 26px;font-size:19px;color:white;text-decoration:none}
+a.trial-cta:hover{background:#b90e25}
+.trial-cta:focus-visible{outline:3px solid #174cbb;outline-offset:3px}
+.trial-cta svg,.hd-run svg{width:21px;height:21px;flex-shrink:0}
+.trial-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:28px max(5%,(100% - 1120px)/2);background:#f3f6fb;color:#0b1932;text-align:left;border-bottom:1px solid #dee5ef}
+.trial-banner strong{display:block;font-size:26px;line-height:1.42;font-weight:900;letter-spacing:-.055em}
+.trial-banner small,.trial-note{display:block;margin-top:6px;font-size:15px;color:#526178;letter-spacing:-.035em;font-weight:550}
+.trial-actions{align-items:center}
+.trial-actions .panel-run{color:#36435b;border:1px solid #bfcadd;background:white;height:58px;border-radius:12px;box-shadow:none;padding:0 20px;font-size:16px}
+.trial-actions .panel-run:hover{background:#f3f6fb;filter:none}
+.trial-note{font-size:14px;margin-top:12px}
+@media(max-width:1000px){
+  .hd.light .hd-act .hd-run{padding:0 12px;gap:6px}
+  .hd-run svg{display:none}
+}
+@media(max-width:780px){
+  .trial-banner{flex-direction:column;text-align:center;gap:16px;padding:24px 18px}
+  .trial-banner strong{font-size:21px}
+  .trial-banner small{font-size:14px}
+  .trial-banner .trial-cta{width:100%;max-width:400px}
+  a.trial-cta{font-size:17px;padding:0 14px;height:54px;gap:8px}
+  .trial-actions{flex-wrap:nowrap;gap:8px}
+  .trial-actions .panel-run{font-size:14px;height:54px;padding:0 9px;flex:1}
+  .trial-actions .trial-cta{flex:2}
+  .trial-note{font-size:13px}
+  .hd.light .hd-act .hd-run{font-size:13px;padding:0 9px}
+}
+.g{color:var(--text)}.g h1,.g h2{font-weight:900}.g img{height:auto}.g figure{margin:0}
+.g-top{background:var(--deep);color:#c8d5ee}.g-top-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:48px;align-items:center;padding:56px 0}
+.g-top h1{color:#fff;font-size:clamp(40px,5vw,64px)}.g-top p{margin-top:16px;font-size:18px;line-height:1.65}
+.g-jump{display:grid;margin-top:26px;border-top:1px solid #ffffff2e}.g-jump a{display:flex;justify-content:space-between;align-items:center;min-height:46px;border-bottom:1px solid #ffffff2e;color:#fff;font-weight:750;font-size:16px}.g-jump a:after{content:"↓";color:#8fc8ff}.g-jump a:hover{color:#8fc8ff}
+.g-video{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9}.g-video video{width:100%;height:100%}
+.g-play{position:absolute;inset:0;border:0;background:none;padding:0}.g-play span{position:absolute;right:2%;bottom:3.2%;display:flex;align-items:center;gap:6px;height:13%;min-height:34px;padding:0 20px 0 12px;border-radius:99px;background:#fff;color:var(--deep);font-size:17px;font-weight:850;white-space:nowrap}.g-play:hover span{background:#dcebff}.g-play svg{width:28px;height:28px}.g-play[hidden]{display:none}
+.g-sec{padding:84px 0;scroll-margin-top:60px}.g-soft{background:var(--soft)}.g-sec h2{font-size:clamp(28px,3.6vw,44px);margin-bottom:28px}
+.g-seg{display:inline-flex;gap:4px;padding:5px;background:#e9eef6;border-radius:14px;margin-bottom:20px}.g-seg button{min-width:104px;min-height:48px;border:0;border-radius:10px;background:none;color:var(--text);font-size:17px;font-weight:800}.g-seg button:is([aria-pressed=true],[aria-selected=true]){background:var(--deep);color:#fff}
+.g-fig{position:relative;overflow:hidden;border-radius:18px;background:#d9d9d5;--m:4.5;--z:#0757d8}.g-lead{margin:-12px 0 26px;font-size:18px;line-height:1.65}
+.g-fig svg{width:100%;height:auto}.f-h rect{fill:#0c9a5b;opacity:.2}.f-h path{stroke:#0c9a5b;stroke-width:5;stroke-dasharray:22 16;fill:none}
+.f-boy{transform:translateX(calc(var(--m)*434px))}.f-zone{fill:var(--z)}
+.f-line path{stroke:#fff;stroke-width:9;fill:none}
+.f-pill,.f-tag{position:absolute;transform:translate(-50%,-50%);border-radius:99px;color:#fff;font-weight:900;white-space:nowrap;letter-spacing:-.03em;line-height:1}
+.f-pill{left:36%;top:15%;background:var(--z);font-size:clamp(19px,4vw,50px);padding:.36em .7em}.f-tag{left:36%;background:#0c9a5b;font-size:clamp(11px,1.5vw,18px);padding:.42em .8em}.f-chest{top:30.8%}.f-waist{top:43.7%}
+.g-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px;margin:22px 0 0}.g-facts div{border-top:2px solid var(--ink);padding-top:12px}.g-facts dt{font-size:14px;font-weight:700;color:var(--muted)}.g-facts dd{margin:0;font-size:22px;line-height:1.4;font-weight:850;color:var(--ink)}
+.g-note{margin-top:18px;font-size:15px;color:var(--muted)}
+.g figcaption{padding-top:12px;font-size:15.5px;line-height:1.6}.g figcaption b{display:block;font-size:18px;color:var(--ink)}.g-check img,.g-two img,.g-big img,.g-dev img,.g-hdmi img{width:100%;border-radius:14px;object-fit:cover}
+.g-check{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);gap:32px}.g-check figure{position:relative}.g-check figure:before{position:absolute;left:14px;top:14px;z-index:1;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#fff;font-weight:900;font-size:24px;line-height:1}
+.g-check .ok:before{content:none}.g-check .ok b:before{content:"O";display:inline-grid;place-items:center;width:34px;height:34px;margin-right:10px;border-radius:50%;background:#0c9a5b;color:#fff;font-size:19px;line-height:1;vertical-align:3px}.g-check .bad figure:before{content:"✕";background:#dc1731;width:36px;height:36px;font-size:18px;left:10px;top:10px}
+.g-check .ok img{box-shadow:0 0 0 5px #0c9a5b}.g-check .ok b{font-size:24px}.bad{display:grid;gap:18px;align-content:space-between}.bad figure{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}.bad figcaption{padding:0}
+.g-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center;margin-top:44px!important;padding-top:44px;border-top:1px solid #d6deea}.g-two b{font-size:24px!important;margin-bottom:6px}.g-two figcaption{font-size:17px}
+.g-dev{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:44px;align-items:center}.g-dev[hidden]{display:none}.g-dev ol{list-style:none;margin:0;padding:0;counter-reset:n}.g-dev li{position:relative;padding:15px 0 15px 54px;border-top:1px solid var(--line);counter-increment:n;line-height:1.55}.g-dev li:first-child{border:0}.g-dev li:before{content:counter(n);position:absolute;left:0;top:16px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;font-weight:900;font-size:17px}.g-dev li b{display:block;font-size:19px;color:var(--ink)}
+.g-big{display:grid;grid-template-columns:1fr 1fr;gap:28px}.g-big figcaption b{font-size:22px}
+.g-call{margin:32px 0;padding:20px 26px;border-radius:14px;background:#fff0c2;color:#3d2b00;font-size:18px;line-height:1.6}
+.g-table{border-top:2px solid var(--ink)}.g-table>div{display:grid;grid-template-columns:130px 1fr 1fr;gap:8px 28px;padding:18px 0;border-bottom:1px solid #d6deea;line-height:1.65;font-size:16px}.g-table .gt-h{padding:10px 0;font-weight:800;font-size:15px;color:var(--muted)}.g-table b{color:var(--ink);font-size:18px}
+.g kbd{display:inline-block;padding:0 8px;border:1px solid #aebbd0;border-bottom-width:3px;border-radius:6px;background:#fff;font:700 14px/24px var(--sans);color:var(--ink)}
+.g-hdmi{display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:center;margin-top:32px}.g-hdmi p{font-size:17px}.g-hdmi b{display:block;font-size:20px;color:var(--ink)}
+.g-help{display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr);gap:32px}.g-help details{border-top:1px solid var(--line)}.g-help summary{display:flex;justify-content:space-between;align-items:center;min-height:62px;font-size:18px;font-weight:800;color:var(--ink);cursor:pointer;list-style:none}.g-help summary::-webkit-details-marker{display:none}.g-help summary:after{content:"+";font-size:26px;font-weight:500;color:var(--brand)}.g-help [open] summary:after{content:"−"}.g-help p{padding:0 0 20px;font-size:16px;max-width:62ch}
+.g .final .btn-kakao{background:#fee500;color:#191600}.g-ai{padding:14px 20px;text-align:center;font-size:13px;color:#8290A8;background:#070A12}
+@media(max-width:860px){.g-top-in{grid-template-columns:minmax(0,1fr);gap:24px;padding:32px 0}.g-top h1{font-size:38px}.g-top p{font-size:16.5px;margin-top:10px}.g-video{order:-1;margin:-32px -16px 0;border-radius:0}.g-jump{grid-template-columns:1fr 1fr;column-gap:16px;margin-top:18px}.g-play span{font-size:14px;padding:0 12px 0 6px;gap:3px;bottom:1.5%}.g-play svg{width:22px;height:22px}
+.g-sec{padding:52px 0}.g-sec h2{margin-bottom:18px}.g-seg{display:flex}.g-seg button{flex:1;min-width:0}.g-fig{margin:0 -16px!important;border-radius:0}
+.g-facts{grid-template-columns:1fr}.g-facts div{display:grid;grid-template-columns:96px 1fr;align-items:baseline;border-top:1px solid var(--line);padding:10px 0}.g-facts dd{font-size:18px}
+.g-check,.g-two,.g-dev,.g-big,.g-help{grid-template-columns:minmax(0,1fr);gap:22px}.g-help{gap:0}.g-hdmi{grid-template-columns:1fr;gap:14px}.g-call{padding:16px 18px;font-size:16.5px}
+.g-table .gt-h{display:none}.g-table>div{grid-template-columns:1fr;gap:6px}.g-table p:before{content:attr(data-l);display:block;font-size:13px;font-weight:800;color:var(--brand)}}
+@media(max-width:860px){.f-pill{top:19%;left:44%;font-size:30px}.f-tag{font-size:13px}.f-chest{top:43.3%;left:27%}.f-waist{top:53.8%;left:42%}}
+@media(max-width:860px){.g-lead{font-size:16.5px;margin:-6px 0 20px}}
+</style></head><body class="p-brand"><header class="hd light"><div class="hd-in">
+  <a class="hd-logo brand" href="/" aria-label="노디온 홈"><img src="nodion-logo.svg" alt="NODION 노디온" width="200" height="30"></a>
+  <nav class="nd-nav" aria-label="주요 메뉴"><button class="nd-toggle" aria-controls="nd-links" aria-label="메뉴" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button><div id="nd-links"><details><summary>프로그램</summary><div class="nd-drop"><div><b>SPORTS</b><a href="/#kick"><i style="background:#df1935"></i>킥<small>발차기</small></a><a href="/#jump"><i style="background:#00b69c"></i>점프<small>줄넘기</small></a><a href="/#poomsae"><i style="background:#f4b311"></i>품새<small>동작 분석</small></a></div><div><b>PLAY</b><a href="/#fun"><i style="background:#ff7828"></i>펀<small>체험 공간</small></a><a href="/#kids"><i style="background:#9860ef"></i>키즈<small>유아 교육</small></a><a href="/#silver"><i style="background:#2895ee"></i>실버<small>시니어 활동</small></a></div></div></details><details><summary>도입 안내</summary><div class="nd-drop"><a href="/guide">설치 안내</a><button type="button" data-guide="uses">공간별 활용 예시</button><a href="/#contact">도입 상담</a></div></details><details><summary>고객지원</summary><div class="nd-drop"><button type="button" data-guide="faq">자주 묻는 질문</button><a href="/#contact">문의하기</a><a href="/#about">노디온 소개</a></div></details></div></nav>
+  <div class="hd-act"><a class="btn btn-line hd-run" href="/trial">3일 무료 체험<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="btn btn-kakao hd-talk js-kakao" aria-label="카카오톡 1:1 상담" href="/#contact"><svg class="kk" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.6 21l4-2.6c.8.1 1.6.2 2.4.2 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span class="hd-long">카카오톡 1:1 </span>상담</a></div>
+</div></header><dialog class="nd-info" id="nd-uses" aria-labelledby="title-uses"><form method="dialog"><button aria-label="닫기">×</button></form><h2 id="title-uses">공간별 활용 예시</h2><h3>태권도장 · SPORTS</h3><p>킥으로 격파 연습을 하고 점프로 줄넘기 기록을 측정하세요. 품새 수업에서는 시범 로봇을 보며 동작을 맞춰볼 수 있습니다.</p><h3>키즈카페 · FUN</h3><p>벽 통과와 정글 탈출을 번갈아 체험하는 놀이 공간을 만들어 보세요.</p><h3>유치원·어린이집 · KIDS</h3><p>동작 따라 하기로 몸을 풀고 신호등 놀이로 멈추는 규칙을 익혀요.</p><h3>주간보호센터 · SILVER</h3><p>활력 체조로 상체를 풀고 기억의 불빛으로 순서를 떠올려 보세요.</p><a href="/#contact">도입 상담</a></dialog><dialog class="nd-info" id="nd-faq" aria-labelledby="title-faq"><form method="dialog"><button aria-label="닫기">×</button></form><h2 id="title-faq">자주 묻는 질문</h2><h3>무료 체험은 언제부터인가요?</h3><p>킥·점프·품새는 체험 키를 처음 입력한 때부터 3일 동안 기기 1대에서 이용할 수 있습니다.</p><h3>카메라가 꼭 필요한가요?</h3><p>개인 동작을 인식하려면 카메라가 필요합니다. 킥의 단체 구령 수업은 카메라 없이 진행할 수 있습니다.</p><h3>플레이도 같은 신청서로 체험하나요?</h3><p>무료 체험 신청서는 스포츠 3종 전용입니다. 펀·키즈·실버는 도입 상담으로 문의해 주세요.</p><a href="/#contact">도입 상담</a></dialog>
+
+<main class="g">
+<section class="g-top"><div class="wrap g-top-in">
+  <div><h1>설치 안내</h1><p>태블릿이나 노트북 한 대면 됩니다.<br>그림대로 따라 하시면 됩니다.</p>
+  <nav class="g-jump" aria-label="설치 안내 목차"><a href="#distance">거리와 높이</a><a href="#check">화면 확인</a><a href="#device">기기 설치</a><a href="#screen">TV·빔 연결</a><a href="#help">안 될 때</a></nav></div>
+  <div class="g-video"><video controls playsinline preload="none" poster="assets/homepage/20261229-guide/setup.jpg" src="assets/homepage/20261229-guide/setup.mp4" aria-label="34초 설치 안내 영상"></video><button type="button" class="g-play"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>34초 영상으로 보기</span></button></div>
+</div></section>
+
+<section class="g-sec" id="distance"><div class="wrap">
+  <h2>전신이 보이게 서면 됩니다</h2>
+  <p class="g-lead">머리부터 발끝까지 화면에 다 들어오면 됩니다. 보통 4~5m 떨어지면 맞습니다.</p>
+  <figure class="g-fig">
+    <svg viewBox="150 240 2760 1088" role="img" aria-labelledby="figT"><title id="figT">옆에서 본 설치 모습. 왼쪽에 태블릿, 오른쪽에 학생이 서 있습니다.</title>
+      <image href="assets/homepage/20261229-guide/plate.webp" width="3120" height="1328"/>
+      <g class="f-h"><rect x="323" y="575" width="2400" height="140"/><path class="hc" d="M323 575H2723"/><path d="M323 715H2723"/></g>
+      <image class="f-boy" href="assets/homepage/20261229-guide/boy.webp" x="276" y="423" width="312" height="621"/>
+      <rect class="f-zone" x="2179" width="434" y="1068" height="42" rx="12"/>
+      <g class="f-line"><path d="M443 1160H2613M443 1136V1184M2613 1136V1184"/></g>
+    </svg>
+    <span class="f-pill">약 4~5m</span><span class="f-tag f-chest">가슴</span><span class="f-tag f-waist">허리</span>
+  </figure>
+  <dl class="g-facts"><div><dt>거리</dt><dd>약 4~5m</dd></div><div><dt>카메라 높이</dt><dd>허리에서 가슴 사이</dd></div><div><dt>기기 방향</dt><dd>가로</dd></div></dl>
+  <p class="g-note">키와 기기에 따라 거리는 조금씩 다릅니다. 숫자보다 화면에 전신이 보이는지를 먼저 확인하세요.</p>
+</div></section>
+
+<section class="g-sec g-soft" id="check"><div class="wrap">
+  <h2>화면에 이렇게 보이면 됩니다</h2>
+  <div class="g-check">
+    <figure class="ok"><img src="assets/homepage/20261229-guide/view-good.webp" width="1200" height="675" alt="학생의 머리부터 발끝까지 화면에 모두 들어온 모습" loading="lazy"><figcaption><b>머리부터 발끝까지 다 보여요</b>위아래로 손바닥 하나만큼 여유를 두세요.</figcaption></figure>
+    <div class="bad"><figure><img src="assets/homepage/20261229-guide/view-feet.webp" width="900" height="508" alt="발이 화면 밖으로 잘린 모습" loading="lazy"><figcaption><b>발이 잘려요</b>뒤로 더 물러서세요.</figcaption></figure>
+    <figure><img src="assets/homepage/20261229-guide/view-back.webp" width="900" height="508" alt="창문을 등지고 서서 학생이 어둡게 보이는 모습" loading="lazy"><figcaption><b>창문을 등졌어요</b>창문이 등 뒤에 오지 않게 돌려 놓으세요.</figcaption></figure>
+    <figure><img src="assets/homepage/20261229-guide/view-mirror.webp" width="900" height="508" alt="뒤쪽 거울에 학생이 한 번 더 비친 모습" loading="lazy"><figcaption><b>뒤에 거울이 있어요</b>거울 속 모습도 사람으로 잡힐 수 있어요.</figcaption></figure></div>
+  </div>
+  <figure class="g-two"><img src="assets/homepage/20261229-guide/view-two.webp" width="1200" height="678" alt="두 학생이 화면 왼쪽과 오른쪽에 나누어 선 모습" loading="lazy"><figcaption><b>두 명이 할 때는</b>기기를 가로로 놓고, 한 명은 화면 왼쪽, 한 명은 오른쪽에 서세요. 둘 다 전신이 보여야 합니다.</figcaption></figure>
+</div></section>
+
+<section class="g-sec" id="device"><div class="wrap">
+  <h2>기기 설치</h2>
+  <div class="g-seg" role="tablist" aria-label="기기 고르기"><button role="tab" id="tT" aria-controls="dT" aria-selected="true">태블릿</button><button role="tab" id="tL" aria-controls="dL" aria-selected="false" tabindex="-1">노트북</button></div>
+  <div class="g-dev" role="tabpanel" id="dT" aria-labelledby="tT"><img src="assets/homepage/20261229-guide/tablet.webp" width="1200" height="675" alt="삼각대에 가로로 고정한 태블릿" loading="lazy"><ol>
+    <li><b>삼각대에 가로로 고정하세요</b><span>손으로 들면 흔들려서 인식이 잘 안 됩니다.</span></li>
+    <li><b>인터넷에서 nodion.kr 을 여세요</b><span>갤럭시 탭은 크롬, 아이패드는 사파리를 쓰세요. 따로 설치할 앱은 없습니다.</span></li>
+    <li><b>프로그램 실행을 누르고 키를 넣으세요</b><span>받은 라이선스 키를 처음 한 번만 넣으면 됩니다.</span></li>
+    <li><b>카메라 사용을 허용하세요</b><span>화면에 질문이 뜨면 ‘허용’을 누르세요.</span></li></ol></div>
+  <div class="g-dev" role="tabpanel" id="dL" aria-labelledby="tL" hidden><img src="assets/homepage/20261229-guide/laptop.webp" width="1020" height="574" alt="허리 높이 받침대 위에 놓은 노트북" loading="lazy"><ol>
+    <li><b>허리 높이 받침대에 올리세요</b><span>바닥에 두면 얼굴이 잘리거나 아래에서 올려다보게 됩니다.</span></li>
+    <li><b>화면을 세워 카메라를 정면으로 맞추세요</b><span>카메라는 보통 화면 위쪽 가운데에 있습니다.</span></li>
+    <li><b>크롬이나 엣지에서 nodion.kr 을 여세요</b><span>프로그램 실행을 누르고, 받은 라이선스 키를 처음 한 번만 넣으세요.</span></li>
+    <li><b>카메라 사용을 허용하세요</b><span>전원은 꼭 연결해 두세요. 배터리로 쓰면 느려질 수 있습니다.</span></li></ol></div>
+</div></section>
+
+<section class="g-sec g-soft" id="screen"><div class="wrap">
+  <h2>큰 화면에 연결하면 더 재밌습니다</h2>
+  <p class="g-lead">큰 화면으로 보면 움직임이 크게 보여 훨씬 재미있습니다. 태블릿도 노트북도, 선으로도 무선으로도 연결할 수 있습니다.</p>
+  <div class="g-big">
+    <figure><img src="assets/homepage/20261229-guide/tv.webp" width="1600" height="904" alt="TV에 화면을 크게 띄우고 그 아래에 기기를 둔 모습" loading="lazy"><figcaption><b>TV로 크게</b></figcaption></figure>
+    <figure><img src="assets/homepage/20261229-guide/beam.webp" width="1600" height="904" alt="빔프로젝터 화면을 크게 띄우고 그 아래에 기기를 둔 모습" loading="lazy"><figcaption><b>빔으로 크게</b></figcaption></figure>
+  </div>
+  <p class="g-call"><b>큰 화면에 띄워도 카메라는 기기에 있습니다.</b> 태블릿이나 노트북은 TV·빔 화면 아래, 사용하는 사람 정면에 두세요.</p>
+  <div class="g-table"><div class="gt-h"><span></span><span>선으로</span><span>무선으로</span></div>
+    <div><b>노트북</b><p data-l="선으로">HDMI 선을 꽂고 <kbd>윈도우</kbd>+<kbd>P</kbd> 를 눌러 ‘복제’를 고르세요.</p><p data-l="무선으로"><kbd>윈도우</kbd>+<kbd>K</kbd> 를 누르고 TV를 고르세요. 무선 화면을 받는 TV여야 합니다.</p></div>
+    <div><b>갤럭시 탭</b><p data-l="선으로">USB-C를 HDMI로 바꾸는 어댑터를 꽂고 HDMI 선을 연결하세요. 영상 출력을 지원하는 기종만 됩니다.</p><p data-l="무선으로">화면 위를 쓸어내려 ‘Smart View’를 누르고 TV를 고르세요.</p></div>
+    <div><b>아이패드</b><p data-l="선으로">애플 HDMI 어댑터를 충전 단자에 꽂고 HDMI 선을 연결하세요.</p><p data-l="무선으로">제어 센터에서 ‘화면 미러링’을 누르세요. TV가 에어플레이를 지원하거나 애플TV가 있어야 합니다.</p></div></div>
+  <div class="g-hdmi"><img src="assets/homepage/20261229-guide/hdmi.webp" width="1200" height="675" alt="노트북 옆면에 HDMI 선을 꽂는 모습" loading="lazy"><p><b>선을 꽂았는데 화면이 안 나오나요?</b>TV나 빔 리모컨에서 ‘외부입력’을 누르고, 선을 꽂은 HDMI 번호를 고르세요.</p></div>
+</div></section>
+
+<section class="g-sec" id="help"><div class="wrap g-help">
+  <h2>안 될 때</h2><div>
+  <details open><summary>카메라 화면이 안 나와요</summary><p>주소창 옆 자물쇠 모양을 눌러 카메라를 ‘허용’으로 바꾸고 새로고침하세요. 다른 프로그램이 카메라를 쓰고 있으면 먼저 닫아 주세요.</p></details>
+  <details><summary>사람을 잘 못 잡아요</summary><p>전신이 화면에 들어오는지 먼저 보세요. 실내등을 모두 켜고, 뒤로 다른 사람이 지나다니지 않게 해 주세요.</p></details>
+  <details><summary>큰 화면이 한 박자 늦어요</summary><p>무선 연결은 조금 늦을 수 있습니다. 박자가 중요한 수업은 선으로 연결하세요.</p></details>
+  <details><summary>소리가 TV에서 안 나와요</summary><p>기기의 소리 설정에서 출력 장치를 TV나 빔으로 바꾸고, TV 음량도 확인하세요.</p></details></div>
+</div></section>
+
+<section class="final" id="contact"><div class="final-in"><h2>그래도 어려우시면<br>편하게 물어보세요.</h2><p>설치한 자리를 사진으로 찍어 함께 보내 주시면 설명이 쉬워집니다.</p><div class="row"><a class="btn btn-kakao js-kakao" href="/#contact">카카오톡으로 물어보기</a><a class="btn btn-line" href="/trial">3일 무료 체험 신청</a></div></div></section>
+<p class="g-ai">설치 장면 그림은 이해를 돕기 위해 AI로 만들었습니다. 실제 프로그램 화면과 다를 수 있습니다.</p>
+</main>
+<footer class="ft"><div class="ft-in">
+  <div class="ft-biz">
+    <b>노디온 NODION</b>
+    <span>상호 나른랩스 · 대표 이완수 · 사업자등록번호 554-65-00786</span>
+    <span>통신판매업신고 제2025-경북구미-0614호 · <a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=5546500786" target="_blank" rel="noopener">사업자정보 확인</a></span>
+    <span>경상북도 구미시 산동읍 신당3로 43</span>
+    <span><a href="mailto:naruunlabs@gmail.com">naruunlabs@gmail.com</a> · <a class="js-tel" data-tel="num" href="tel:01076573579">010-7657-3579</a></span>
+    <span>호스팅 GitHub, Inc.</span>
+  </div>
+  <div><b>제품</b>
+    <div class="ft-links" style="margin-top:8px"><a href="/sportskick"><img src="nodionsports-kick-line-w.svg" alt="노디온스포츠 킥" width="808" height="121"></a><a href="/sportsjump"><img src="nodionsports-jump-line-w.svg" alt="노디온스포츠 점프" width="824" height="121"></a><a href="/sportspoomsae"><img src="nodionsports-poomsae-line-w.svg" alt="노디온스포츠 품새" width="957" height="121"></a><a href="/#fun"><img src="nodionplay-fun-line-w.svg" alt="노디온플레이 펀"></a><a href="/#kids"><img src="nodionplay-kids-line-w.svg" alt="노디온플레이 키즈"></a><a href="/#silver"><img src="nodionplay-silver-line-w.svg" alt="노디온플레이 실버"></a></div>
+  </div>
+  <div><b>안내</b>
+    <div class="ft-links" style="margin-top:8px"><a href="/guide">설치 안내</a><a href="/guide">설치 안내</a><a href="/academyweb">아카데미웹</a><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a><a href="/license">라이선스 정책</a><a href="/refund-policy">환불 정책</a><a class="js-kakao" href="/#contact">카카오톡 문의</a></div>
+  </div>
+  <div class="ft-copy"><span>© 2026 NODION. All rights reserved.</span><span>Learn with Joy. Grow with AI.</span></div>
+</div></footer><script>(function nodionNav(){
+const nav=document.querySelector('.nd-nav'),toggle=nav.querySelector('.nd-toggle'),all=[...nav.querySelectorAll('details')],mobile=matchMedia('(max-width:940px)');
+function close(){all.forEach(d=>d.open=false);toggle.setAttribute('aria-expanded','false')}
+toggle.onclick=()=>toggle.getAttribute('aria-expanded')==='true'?close():toggle.setAttribute('aria-expanded','true');
+all.forEach(d=>d.querySelector('summary').onclick=()=>all.forEach(x=>{if(x!==d)x.open=false}));
+document.addEventListener('click',e=>{
+const action=e.target.closest('[data-guide]');
+if(action){const back=mobile.matches?toggle:action.closest('details').querySelector('summary');close();back.focus({preventScroll:true});document.getElementById('nd-'+action.dataset.guide).showModal();return}
+if(!nav.contains(e.target)||e.target.closest('a'))close();
+if(e.target.closest('.nd-info a'))e.target.closest('dialog').close()
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.contains(document.activeElement)){const d=all.find(x=>x.open);if(d){d.open=false;d.querySelector('summary').focus()}else{close();toggle.focus()}}});
+nav.addEventListener('focusout',()=>setTimeout(()=>{if(!nav.contains(document.activeElement))close()},0));
+mobile.addEventListener('change',close);
+})();
+(function(){
+  var f=document.querySelector('.g-fig');
+  var mq=matchMedia('(max-width:860px)');function fit(){f.querySelector('svg').setAttribute('viewBox',mq.matches?'225 0 2640 1328':'150 240 2760 1088')}mq.addEventListener('change',fit);fit();
+  var t=[tT,tL];function dev(i){t.forEach(function(x,j){x.setAttribute('aria-selected',i===j);x.tabIndex=i===j?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=i!==j})}
+  t.forEach(function(x,i){x.onclick=function(){dev(i)};x.onkeydown=function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){dev(1-i);t[1-i].focus()}}});
+  var v=document.querySelector('.g-video video'),pb=document.querySelector('.g-play');v.controls=false;pb.onclick=function(){v.controls=true;v.play()};v.onplay=function(){v.controls=true;pb.hidden=true};
+})();
+</script><script src="nl-site.js?v=20261225-nodion2" defer></script>
+<script src="nl-visit.js" defer></script>
+</body>
+</html>
