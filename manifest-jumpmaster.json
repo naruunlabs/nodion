@@ -4,7 +4,7 @@
   "short_name": "노디온 점프",
   "description": "AI 줄넘기 훈련 시스템 소개",
   "start_url": "/aijumpmaster",
-  "scope": "/",
+  "scope": "/aijumpmaster",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0A1628",

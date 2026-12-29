@@ -54,6 +54,19 @@ function pill(l){
 function ptag(k){ return `<b class="nl-ptag" style="background:${PCOLOR[k]||'#888'}${k==='poomsae'?';color:#332300':''}">${esc(PRODUCT_TAG[k]||'?')}</b>`; }
 function act(name, args, label, cls){ return `<button type="button" class="${cls||'nl-btn sm'}" data-nl-act="${name}" data-nl-args="${esc(JSON.stringify(args||[]))}">${label}</button>`; }
 
+/* 라이선스 버튼 줄 (2026-12-29 완수님): 폰에서는 '그림 + 작은 글자'로 한 줄, PC 에서는 글자 단추 그대로(그림은 CSS 로 숨김) */
+const LIC_ICON = {
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/>',
+  msg: '<path d="M12 4c5 0 9 3 9 7s-4 7-9 7l-5 3 1-4c-3-1-5-3-5-6 0-4 4-7 9-7z"/>',
+  conv: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+  ext: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  dev: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M11 18h2"/>',
+  stop: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>',
+  more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/>'
+};
+const licBtn = (icon, text) => `<svg class="nl-ic" viewBox="0 0 24 24" aria-hidden="true">${LIC_ICON[icon]}</svg><span>${text}</span>`;
+
 /* 할 일 항목 (admin.html 의 todayItems · 처리 완료/미룸 상태를 그대로 쓴다) */
 function taskList(){
   const items = todayItems().map(x => ({ ...x, task_key: taskKey(x) }));
@@ -518,14 +531,14 @@ function drawerLicenses(c, ls){
         <div><small>최근 인증</small><b>${lu ? esc(lu.t) + ' · ' + esc(ymdText(isoToYmd(l.last_verified_at)).slice(5)) : '아직 없음'}</b></div>
         <div><button type="button" class="nl-gbtn" data-nl-act="inl" data-nl-args="${esc(JSON.stringify([l.id, 'dev']))}" title="눌러서 등록 기기 확인·해제"><small>기기 ▾</small><b>${slots.length} / ${maxDev}대</b></button></div>
       </div>
-      <div class="nl-lic-a">
-        ${act('copyKey', [l.license_key], '키 복사')}
-        ${act('msg', [l.id], '카톡')}
-        ${isTrial && l.is_active ? act('inl', [l.id, 'conv'], '정식 전환', 'nl-btn sm pri') : ''}
-        ${isTrial ? act('inl', [l.id, 'ext'], '연장') : ''}
-        ${act('inl', [l.id, 'dev'], '기기 관리')}
-        ${act('toggle', [l.id, !!l.is_active], l.is_active ? '중지' : '다시 켜기', 'nl-btn sm' + (l.is_active ? ' warn' : ''))}
-        <details class="nl-more"><summary>더보기</summary><div>${act('openLicense', [l.id], '전체 항목 수정', 'nl-mi')}${act('inlConsent', [l.id], collecting ? '데이터 수집 끄기' : '데이터 수집 켜기', 'nl-mi')}${act('move', [l.id], '다른 도장으로 옮기기', 'nl-mi')}${act('del', [l.id], '삭제', 'nl-mi warn')}</div></details>
+      <div class="nl-lic-a nl-lic-bar">
+        ${act('copyKey', [l.license_key], licBtn('copy', '키 복사'))}
+        ${act('msg', [l.id], licBtn('msg', '카톡'))}
+        ${isTrial && l.is_active ? act('inl', [l.id, 'conv'], licBtn('conv', '정식 전환'), 'nl-btn sm pri') : ''}
+        ${isTrial ? act('inl', [l.id, 'ext'], licBtn('ext', '연장')) : ''}
+        ${act('inl', [l.id, 'dev'], licBtn('dev', '기기<i> 관리</i>'))}
+        ${act('toggle', [l.id, !!l.is_active], l.is_active ? licBtn('stop', '중지') : licBtn('play', '다시 켜기'), 'nl-btn sm' + (l.is_active ? ' warn' : ''))}
+        <details class="nl-more"><summary>${licBtn('more', '더보기')}</summary><div>${act('openLicense', [l.id], '전체 항목 수정', 'nl-mi')}${act('inlConsent', [l.id], collecting ? '데이터 수집 끄기' : '데이터 수집 켜기', 'nl-mi')}${act('move', [l.id], '다른 도장으로 옮기기', 'nl-mi')}${act('del', [l.id], '삭제', 'nl-mi warn')}</div></details>
       </div>
       ${inlHtml}
       <div class="nl-lic-key"><code>${esc(l.license_key||'')}</code>${ipTag}${colTag}</div>
@@ -1191,6 +1204,26 @@ const ACTIONS = {
   tf: (fn, ...a) => { if (['tfCopy','tfDetail','tfSent'].includes(fn) && typeof window[fn] === 'function') window[fn](...a); },
   pickC, unpick, toNew
 };
+/* 더보기 메뉴 자리 (2026-12-29): 단추 위치가 어디든 화면 안에 들어오게 맞춘다.
+   아래가 좁으면 위로 편다. 스크롤하거나 다른 곳을 누르면 닫힌다. */
+function placeMore(d){
+  const m = d.querySelector(':scope > div'), b = d.querySelector('summary').getBoundingClientRect();
+  if (!m) return;
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight, G = 8;
+  m.style.left = m.style.top = '0px';
+  const r = m.getBoundingClientRect();   // 부모에 transform 이 있으면 0,0 이 화면 구석이 아니다 → 그만큼 뺀다
+  const x = Math.max(G, Math.min(b.right - r.width, vw - r.width - G));
+  const y = b.bottom + 4 + r.height > vh - G && b.top - 4 - r.height > G ? b.top - 4 - r.height : b.bottom + 4;
+  m.style.left = (x - r.left) + 'px'; m.style.top = (y - r.top) + 'px';
+}
+const closeMore = keep => document.querySelectorAll('details.nl-more[open]').forEach(d => { if (d !== keep) d.open = false; });
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (d.matches && d.matches('details.nl-more') && d.open) { closeMore(d); placeMore(d); }
+}, true);
+document.addEventListener('scroll', e => { if (!(e.target.closest && e.target.closest('.nl-more'))) closeMore(); }, true);
+window.addEventListener('resize', () => closeMore());
+document.addEventListener('click', e => closeMore(e.target.closest('details.nl-more')));
 document.addEventListener('click', e => {
   const gear = $('nlSettingsMenu');
   if (gear && gear.open && !gear.contains(e.target)) gear.open = false;

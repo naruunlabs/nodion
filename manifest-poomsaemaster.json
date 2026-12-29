@@ -4,7 +4,7 @@
   "short_name": "노디온 품새",
   "description": "AI 품새 훈련 시스템 소개",
   "start_url": "/aipoomsaemaster",
-  "scope": "/",
+  "scope": "/aipoomsaemaster",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0A1628",

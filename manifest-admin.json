@@ -4,7 +4,7 @@
   "short_name": "관리자",
   "description": "노디온 통합 관리자",
   "start_url": "/admin.html",
-  "scope": "/",
+  "scope": "/admin",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#F5F7FA",

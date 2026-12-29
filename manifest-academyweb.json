@@ -4,7 +4,7 @@
   "short_name": "ACADEMY WEB",
   "description": "태권도장 홈페이지 제작 서비스",
   "start_url": "/academyweb",
-  "scope": "/",
+  "scope": "/academyweb",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#071C49",

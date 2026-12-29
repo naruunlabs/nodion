@@ -85,7 +85,7 @@
 .nl-more{position:relative;display:inline-block}
 .nl-more>summary{list-style:none;height:30px;padding:0 10px;border-radius:9px;border:1px solid #d4dce8;background:#fff;color:#24364f;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center}
 .nl-more>summary::-webkit-details-marker{display:none}
-.nl-more>div{position:absolute;right:0;top:34px;z-index:30;min-width:160px;padding:5px;background:#fff;border:1px solid #dce3ed;border-radius:10px;box-shadow:0 10px 26px rgba(16,36,68,.14)}
+.nl-more>div{position:fixed;left:0;top:0;z-index:950;min-width:160px;padding:5px;background:#fff;border:1px solid #dce3ed;border-radius:10px;box-shadow:0 10px 26px rgba(16,36,68,.14)}
 .nl-mi{display:block;width:100%;text-align:left;padding:8px 10px;border:0;background:none;border-radius:7px;font-size:13px;color:#24364f;cursor:pointer}
 .nl-mi:hover{background:#f3f6fb}
 .nl-mi.warn{color:#B42318}
@@ -220,6 +220,18 @@ table.nl-t td.nl-nm small{display:block;margin-top:2px;font-size:11.5px;font-wei
 .nl-lic-g small{display:block;font-size:11px;color:#8492a6}
 .nl-lic-g b{display:block;margin-top:2px;font-size:13px;color:#24364f;font-weight:650}
 .nl-lic-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.nl-ic{display:none}
+.nl-lic-bar i{font-style:normal}
+@media(max-width:650px){   /* 폰: 단추 일곱 개를 한 줄로 */
+  .nl-lic-bar{flex-wrap:nowrap;gap:0;border:1px solid #d9e2df;border-radius:12px;background:#f8fbfa;overflow:hidden}
+  .nl-lic-bar>*{flex:1 1 auto;min-width:0}
+  .nl-lic-bar>*+*{border-left:1px solid #e3eae8!important}
+  .nl-lic-bar>.nl-btn,.nl-lic-bar .nl-more>summary{width:100%;height:50px;padding:0 3px;border:0;border-radius:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:650;letter-spacing:-.4px;line-height:1;white-space:nowrap}
+  .nl-lic-bar>.nl-btn{width:auto}
+  .nl-lic-bar .nl-ic{display:block;width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .nl-lic-bar i{display:none}
+  .nl-more .nl-mi{padding:12px 12px;font-size:14px}
+}
 .nl-lic-key{margin-top:9px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .nl-lic-key code{font-size:11.5px;color:#667085}
 .nl-tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap}
@@ -383,7 +395,6 @@ textarea.nl-in{height:auto;padding:8px 10px;resize:vertical}
 .nl-mi-sel>span{display:block;margin-bottom:4px}
 .nl-mi-sel select{width:100%;min-width:200px}
 #awBody td.nl-nm select{display:block;margin-top:4px;max-width:220px}
-.nl-more-l>div{left:0;right:auto;bottom:34px;top:auto}
 #awBody td:nth-child(3),#awBody td:nth-child(4),#awBody td:nth-child(6){white-space:nowrap}
 
 /* NODION 관리자 2026.12 · 상단 탐색과 월별 현황 */

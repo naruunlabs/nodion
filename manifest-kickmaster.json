@@ -4,7 +4,7 @@
   "short_name": "노디온 킥",
   "description": "AI 발차기 훈련 시스템 소개",
   "start_url": "/aikickmaster",
-  "scope": "/",
+  "scope": "/aikickmaster",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0B0B0D",
