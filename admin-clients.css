@@ -296,11 +296,18 @@ textarea.nl-in{height:auto;padding:8px 10px;resize:vertical}
 .nl-x:hover{color:#B42318}
 .nl-quote{margin:8px 0;font-size:13px;color:#344054}
 
-/* 발급 창 */
-.nl-modal{position:fixed;inset:0;z-index:950;display:none;align-items:flex-start;justify-content:center;padding:40px 16px;background:rgba(16,36,68,.38);overflow-y:auto}
+/* 발급 창 (2026-12-29 완수님: 상세 창처럼 오른쪽에 붙여 연다) */
+.nl-modal{position:fixed;inset:0;z-index:950;display:none;justify-content:flex-end;background:rgba(16,36,68,.22);overflow:hidden}
 .nl-modal.show{display:flex}
-.nl-mbox{width:min(640px,100%);background:#fff;border-radius:16px;box-shadow:0 24px 60px rgba(16,36,68,.25);padding:22px 24px 20px}
-.nl-mbox h3{margin:0 0 14px;font-size:19px;font-weight:800;color:#182b49}
+.nl-mbox{position:relative;box-sizing:border-box;width:min(560px,100vw);height:100%;overflow-y:auto;overscroll-behavior:contain;background:#fff;box-shadow:-18px 0 50px rgba(16,36,68,.18);padding:20px 22px 0;display:flex;flex-direction:column;animation:nlSlide .2s ease}
+.nl-mbox>*{flex:none}
+.nl-mbox>.nl-seg{align-self:flex-start}
+@keyframes nlSlide{from{transform:translateX(100%)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.nl-mbox{animation:none}}
+.nl-mbox .nl-d-x{position:absolute;top:18px;right:22px}
+.nl-mbox .nl-mfoot{position:sticky;bottom:0;margin:auto -22px 0;padding:12px 22px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #eef2f7}
+.nl-mbox .nl-merr{margin-bottom:12px}
+.nl-mbox h3{margin:0 0 14px;padding-right:44px;font-size:20px;font-weight:800;color:#182b49}
 .nl-mstep{margin:16px 0 8px;font-size:12.5px;font-weight:700;color:#526176}
 .nl-mstep:first-of-type{margin-top:0}
 .nl-hits{display:flex;flex-direction:column;margin-top:6px;border:1px solid #e4e9f1;border-radius:10px;overflow:hidden}
@@ -382,8 +389,9 @@ textarea.nl-in{height:auto;padding:8px 10px;resize:vertical}
   .nl-pay-row{grid-template-columns:1fr 1fr}
   .nl-pay-row>span{grid-column:1/-1;padding-bottom:0}
   .nl-d-head{padding:16px 16px 10px}.nl-d-body{padding:14px 16px 40px}
-  .nl-mbox{padding:18px 16px}
-  .nl-modal{padding:16px 10px}
+  .nl-mbox{padding:16px 16px 0}
+  .nl-mbox .nl-d-x{top:14px;right:16px}
+  .nl-mbox .nl-mfoot{margin:auto -16px 0;padding-left:16px;padding-right:16px}
 }
 
 /* 아카데미웹 (2026-11-25 · 고객 관리와 같은 모양) */
@@ -482,7 +490,7 @@ body{--nd-bg:#101d1d;--nd-accent:#cbfa62;--nd-forest:#106752;--nd-side:max(4.5%,
 #dashboard table.nl-t td{border-color:#e9efec;color:#243c35}
 #dashboard table.nl-t th{background:#f5f8f6;color:#536762}
 .nl-drawer .nl-d-head{background:#f1f7f4;border-top:5px solid #16735a}
-.nl-modal .nl-mbox{border-top:5px solid #b0e74e}
+.nl-modal .nl-mbox{border-top:5px solid #16735a}
 @media(min-width:901px){#dashboard table.nl-t td{padding-block:14px}}
 @media(max-width:1200px){body{--nd-side:3%}.nd-head .sidebar-company-logo{width:108px}.nd-head .top-actions .btn-sm-act{padding:6px 4px}#dashboard .nd-head .tab-bar{gap:15px}.nd-head .nl-qwrap{flex-basis:155px}.nd-grid .nl-stat .l{font-size:13px}}
 @media(max-width:1050px){#dashboard .nd-head .tab-bar{gap:12px}.nd-head .sidebar-company-logo{width:100px}.nd-head .top-actions>button:first-child{display:none}.nd-head .nl-qwrap{min-width:125px}.nd-head .nl-qdrop{left:auto;right:0}.nd-grid button.nl-stat{padding:15px}.nd-grid{grid-template-columns:1.2fr 1fr}}

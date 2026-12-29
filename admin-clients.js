@@ -1006,7 +1006,8 @@ function openIssue(customerId, product, mode){
   const smsCb = $('nlISendSms'); if (smsCb) smsCb.checked = false;
   setMode(imode);
   $('nlIssue').classList.add('show');
-  setTimeout(() => { const f = imode === 'new' ? $('nlNName') : pick ? null : $('nlIq'); if (f) f.focus(); }, 40);
+  document.querySelector('#nlIssue .nl-mbox').scrollTop = 0;
+  setTimeout(() => { const f = imode === 'new' ? $('nlNName') : pick ? null : $('nlIq'); if (f) f.focus({ preventScroll: true }); }, 40);
 }
 function fillSelect(el, list, v){ el.innerHTML = list.map(o => `<option value="${esc(o)}">${esc(o || '— 고르기 —')}</option>`).join(''); el.value = v; }
 function closeIssue(){ $('nlIssue').classList.remove('show'); }
