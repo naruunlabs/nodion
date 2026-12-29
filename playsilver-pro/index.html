@@ -129,44 +129,6 @@ html[data-theme="dark"] .brand-word .bw-d{display:block}
 
 .select-wrap{position:absolute;inset:0;display:none}
 .select-wrap.on{display:block}
-.spatial-card{
-  position:absolute;width:312px;height:238px;padding:12px 12px 14px;border-radius:24px;
-  cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;
-  transition:transform .22s cubic-bezier(.22,1,.36,1), border-color .22s ease, box-shadow .22s ease;
-}
-.spatial-card:hover,
-.spatial-card.hovering{
-  transform:scale(1.042);
-  border-color:var(--accent);
-  box-shadow:0 0 0 2.5px var(--accent), 0 0 38px rgba(16,185,129,0.42), 0 20px 44px rgba(15,23,42,0.18);
-}
-.card-art{
-  position:relative;width:100%;height:162px;border-radius:16px;overflow:hidden;
-  background:#E2E8F0;border:1px solid rgba(255,255,255,0.6);
-}
-.card-art img{
-  width:100%;height:100%;object-fit:cover;display:block;
-  transition:transform .35s ease;
-}
-.spatial-card.hovering .card-art img{transform:scale(1.04)}
-.card-charge{
-  position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(15,23,42,0.12);
-}
-.card-charge i{
-  display:block;height:100%;width:0%;background:linear-gradient(90deg,#10B981,#34D399,#0EA5E9);
-  transition:width .06s linear;
-}
-.card-foot{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:0 6px;margin-top:10px;
-}
-.card-title{
-  font:800 19.5px 'Noto Sans KR',sans-serif;color:var(--txt);letter-spacing:-.3px;
-}
-.card-badge{
-  padding:5px 11px;border-radius:999px;font:700 12px 'Noto Sans KR',sans-serif;
-  background:var(--accent-soft);color:var(--accent-strong);white-space:nowrap;
-}
 
 .play-wrap{position:absolute;inset:0;display:none}
 .play-wrap.on{display:block}
@@ -361,16 +323,8 @@ table.logtbl th{color:var(--accent-strong)}
 .select-top{height:82px;top:18px;width:1200px;justify-content:space-between;gap:12px;border-radius:28px}
 .select-top .ai-pill{order:3;max-width:260px;white-space:normal}
 .top-prompt{font-size:33px;font-weight:900;letter-spacing:-1.5px;color:var(--txt)}
-.spatial-card{padding:7px;border-radius:30px;overflow:hidden}
-html[data-theme=bright] .spatial-card,html[data-theme=bright] .select-top,html[data-theme=bright] .cue-pill{background:rgba(255,253,246,.97);color:#073433}
-.card-art{border:0;border-radius:24px 24px 10px 10px;height:161px}
-.card-art img{filter:saturate(1.38) contrast(1.07)}
-.card-foot{justify-content:center;margin:0;height:60px}
-.card-title{font-weight:900;font-size:34px;letter-spacing:-1.4px;color:inherit}
-.card-badge,.tel-metrics{display:none}
-.card-charge{height:10px;opacity:0}
-.hovering .card-charge{opacity:1}
-.spatial-card.hovering,.spatial-card:hover{transform:scale(1.045);border-color:#fff;box-shadow:0 0 0 6px #00b989,0 0 0 9px white,0 0 48px #14ffbc}
+html[data-theme=bright] .select-top,html[data-theme=bright] .cue-pill{background:rgba(255,253,246,.97);color:#073433}
+.tel-metrics{display:none}
 .telemetry-bar.on{width:max-content;left:auto;height:auto;padding:8px;border-radius:22px;max-width:98vw}
 .tel-actions{justify-content:flex-end}
 .tel-actions .fbtn{font-size:clamp(14px,1.5vw,22px);padding:10px 16px;border-radius:15px;font-weight:800}
@@ -407,6 +361,48 @@ body:has(.play-wrap.on #fOrb) .play-top{display:none}
 
 #boot{z-index:100}
 #gate[hidden]{display:none}
+
+.ps-root{position:absolute;inset:0}
+.ps-slot{position:absolute;left:640px;top:330px;width:326px;height:226px;transform:translate(-50%,-50%);border-radius:40px;border:6px dashed #fff;background:rgba(255,253,245,.42);display:flex;align-items:center;justify-content:center;text-align:center;font:900 32px/1.2 'Noto Sans KR',sans-serif;color:#073433;box-shadow:0 0 0 4px #10B98188;transition:background .2s,box-shadow .2s}
+.ps-slot.want{background:rgba(209,250,229,.82);border-color:#059669;box-shadow:0 0 0 8px #34D39999,0 0 44px #34D399;animation:psWant .8s ease-in-out infinite alternate}
+.ps-slot.full{border-style:solid;box-shadow:0 0 0 calc(4px + 12px*var(--k,0)) #34D399}
+.ps-slot.full span{opacity:0}
+@keyframes psWant{to{transform:translate(-50%,-50%) scale(1.05)}}
+.ps-home{position:absolute;transform:translate(-50%,-50%);border-radius:28px;border:4px dashed #ffffffcc;background:rgba(255,255,255,.25)}
+.ps-card{position:absolute;left:0;top:0;border-radius:28px;padding:6px;background:#fff;cursor:pointer;box-shadow:0 0 0 2px #ffffffcc,0 14px 26px #14223b40;will-change:transform}
+.ps-art{width:100%;height:100%;border-radius:23px;overflow:hidden;background:#FEF3C7}
+.ps-art img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;filter:saturate(1.38) contrast(1.07)}
+.ps-card.hov{box-shadow:0 0 0 6px var(--kc),0 0 0 10px #fff,0 0 34px #14ffbc}
+.ps-card.held{z-index:5;box-shadow:0 0 0 6px #34D399,0 26px 40px #14223b66}
+.ps-card.inslot{z-index:3;box-shadow:0 0 0 5px var(--kc),0 12px 24px #14223b40}
+.ps-name{position:absolute;left:6px;right:6px;bottom:6px;padding:5px 0 7px;border-radius:0 0 23px 23px;background:rgba(255,253,246,.96);font:900 31px/1.15 'Noto Sans KR',sans-serif;letter-spacing:-1.2px;color:#073433;text-align:center;white-space:nowrap}
+.ps-prog{position:absolute;left:20px;right:20px;top:14px;height:12px;border-radius:99px;border:2px solid #fff;background:#ffffffa6;overflow:hidden;opacity:0}
+.ps-card.hov .ps-prog{opacity:1}
+.ps-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#A7F3D0,var(--kc))}
+.ps-go{position:absolute;left:640px;top:468px;transform:translateX(-50%);padding:6px 26px;border-radius:999px;background:#34D399;border:4px solid #fff;font:900 32px 'Noto Sans KR',sans-serif;color:#073433;white-space:nowrap;opacity:0;z-index:6}
+.ps-go.on{opacity:1}
+.ps-ring{position:absolute;width:120px;height:120px;transform:translate(-50%,-50%) rotate(-90deg);display:none;z-index:7}
+.ps-ring circle{fill:none;stroke-width:11;stroke:#ffffffcc}.ps-ring .fg{stroke:#059669;stroke-linecap:round}
+.ps-guide{position:absolute;left:640px;top:548px;transform:translateX(-50%);display:flex;gap:14px}
+.ps-step{position:relative;width:222px;height:92px;border-radius:26px;background:rgba(255,253,246,.92);border:4px solid #fff;display:flex;align-items:center;gap:4px;padding:0 10px 0 12px;box-shadow:0 8px 18px #14223b30;opacity:.8}
+.ps-step b{position:absolute;left:-8px;top:-10px;width:32px;height:32px;border-radius:50%;background:#94A3B8;color:#fff;font:900 18px/32px 'Archivo',sans-serif;text-align:center}
+.ps-step p{margin:0;font:900 25px/1.2 'Noto Sans KR',sans-serif;color:#073433;white-space:nowrap}
+.ps-step em{font-style:normal;color:#00795A}
+.ps-step.on{opacity:1;background:#ECFDF5;border-color:#059669;box-shadow:0 0 0 5px #34D39988,0 0 30px #34D399}
+.ps-step.on b{background:#059669}.ps-step.done b{background:#10B981}
+.ps-man{width:80px;height:80px;flex:none;overflow:visible}
+.ps-man .b circle{fill:#073433}.ps-man .b path,.ps-man .arm{fill:none;stroke:#073433;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.ps-man .arm{stroke:#059669;transform-origin:48px 38px}
+.ps-man .c{fill:#38BDF8;stroke:#fff;stroke-width:3}.ps-man .s{fill:#D1FAE5;stroke:#10B981;stroke-width:3;stroke-dasharray:5 4}
+.ps-man.m2 .arm{transform:rotate(-62deg)}
+.ps-step.on .m0 .arm{animation:psA0 1.4s ease-in-out infinite}
+.ps-step.on .m1 .mv{animation:psA1 1.6s ease-in-out infinite}
+.ps-step.on .m1 .arm{animation:psA1a 1.6s ease-in-out infinite}
+.ps-step.on .m2 .arm{animation:psA2 1.4s ease-in-out infinite}
+@keyframes psA0{0%{transform:rotate(60deg)}50%,100%{transform:rotate(0)}}
+@keyframes psA1{0%,15%{transform:translate(0,0)}70%,100%{transform:translate(-22px,11px)}}
+@keyframes psA1a{0%,15%{transform:none}70%,100%{transform:rotate(60deg) scaleX(.6)}}
+@keyframes psA2{0%{transform:rotate(50deg)}45%,100%{transform:rotate(-62deg)}}
 </style>
 </head>
 <body>
@@ -419,7 +415,7 @@ body:has(.play-wrap.on #fOrb) .play-top{display:none}
     <header class="select-top glass on" id="selectTop">
       <div class="brand-word"><img class="bw-l" src="./img/nodionplay-silver-line.svg" alt="NODION PLAY SILVER" width="802" height="82"><img class="bw-d" src="./img/nodionplay-silver-line-w.svg" alt="" width="802" height="82"></div>
       <div class="ai-pill"><span class="live-dot"></span><span id="aiBadgeTxt">AI 자세 인식 중</span></div>
-      <div class="top-prompt" id="selectPrompt">손을 올려 프로그램을 선택하세요</div>
+      <div class="top-prompt" id="selectPrompt">원하는 그림을 가운데로 가져오세요</div>
     </header>
 
     <header class="play-top glass" id="playTop">
@@ -439,7 +435,6 @@ body:has(.play-wrap.on #fOrb) .play-top{display:none}
     </header>
 
     <div class="select-wrap on" id="selectWrap">
-      <div id="cardSlots"></div>
     </div>
 
     <div class="play-wrap" id="playWrap"></div>
@@ -573,6 +568,6 @@ body:has(.play-wrap.on #fOrb) .play-top{display:none}
   </div></div>
   <p class="ng-biz">노디온(상호 나른랩스) · 대표 이완수 · 사업자등록번호 554-65-00786 · 통신판매업신고 제2025-경북구미-0614호<br>경상북도 구미시 산동읍 신당3로 43 · naruunlabs@gmail.com</p>
 </div>
-<script type="module" src="./js/app.js?v=1226a"></script>
+<script type="module" src="./js/app.js?v=1229c"></script>
 </body>
 </html>

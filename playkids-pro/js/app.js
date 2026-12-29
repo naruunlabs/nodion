@@ -2,7 +2,8 @@
 import { KIDS_GAMES, createKidsGame, poseSVG } from './games.js?v=1224d';
 import { KidsVision, W, H } from './vision.js?v=1224c';
 import { speak, sfx, setVoice, voiceOn, unlock } from './voice.js';
-import { startLicense } from './license.js?v=1225a';
+import { createPicker } from './pick.js?v=1229c';
+import { startLicense, LOCAL } from './license.js?v=1225a';
 
 const STORE_KEY = 'naruunplay.kids.v2';
 const state = { age: 4, mode: 'auto', className: '햇살반', kids: ['민준', '서윤', '도윤', '하은', '지호'], kidIdx: 0, logs: [] };
@@ -23,13 +24,8 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 
-const SLOTS = [
-  { left: 56,  top: 132, cx: 208, cy: 228 },
-  { left: 920, top: 132, cx: 1072, cy: 228 },
-  { left: 56,  top: 396, cx: 208, cy: 492 },
-  { left: 920, top: 396, cx: 1072, cy: 492 }
-];
-const TOUCH_S = 0.8, RESULT_S = 6;
+let picker = null;
+const RESULT_S = 6;
 
 let stars = [];
 function burst(x, y) {
@@ -40,7 +36,7 @@ function burst(x, y) {
   }
 }
 
-const app = { phase: 'attract', t: 0, st: 0, presentT: 0, absentT: 0, hover: [0, 0, 0, 0], gi: -1, game: null, paused: false };
+const app = { phase: 'attract', t: 0, st: 0, presentT: 0, absentT: 0, gi: -1, game: null, paused: false };
 
 function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2200); }
 function curKid() {
@@ -51,17 +47,15 @@ function curKid() {
 }
 
 function buildCards() {
-  $('cardSlots').innerHTML = KIDS_GAMES.map((G, i) => `
-    <div class="kid-card click-ok" id="kc${i}" data-i="${i}" style="left:${SLOTS[i].left}px;top:${SLOTS[i].top}px;--kc:${G.color};--ktc:${G.tc}">
-      <div class="kid-art">
-        ${G.id === 'animals' ? `<div class="pose-preview" role="img" aria-label="${G.name}">${poseSVG('eagle')}${poseSVG('giraffe')}${poseSVG('heart')}</div>` : `<img src="./img/card_${G.id}.jpg" alt="${G.name}">`}
-        <span class="kid-nuri">${G.nuri}</span>
-        <div class="kid-prog"><i id="kp${i}"></i></div>
-      </div>
-      <div class="kid-title">${G.name}</div>
-    </div>
-  `).join('');
-  $('cardSlots').querySelectorAll('.kid-card').forEach(el => { el.onclick = () => startGame(+el.dataset.i); });
+  picker = createPicker({
+    games: KIDS_GAMES, wrap: $('selectWrap'), vision,
+    art: G => G.id === 'animals' ? `<div class="pose-preview" role="img" aria-label="${G.name}">${poseSVG('eagle')}${poseSVG('giraffe')}${poseSVG('heart')}</div>` : `<img src="./img/card_${G.id}.jpg" alt="${G.name}" draggable="false">`,
+    onGrab: () => sfx.pop(), onPut: at => { sfx.star(); burst(at.x, at.y); },
+    say: G => speak(`${G.name}! 한 손을 번쩍 들면 시작해요!`, { priority: true }),
+    onStart: startGame,
+    size4: { w: 256, h: 150, ys: [192, 410] }, size6: { w: 216, h: 122, ys: [168, 326, 484] }
+  });
+  if (LOCAL) window.KP = { vision, app, picker };
 }
 
 function go(ph) {
@@ -70,22 +64,23 @@ function go(ph) {
   $('playWrap').classList.toggle('on', ph === 'play' || ph === 'count');
   $('centerOv').classList.toggle('on', ph === 'count' || ph === 'result');
   if (ph === 'attract' || ph === 'select') {
-    app.hover = [0, 0, 0, 0]; app.game = null; $('playWrap').innerHTML = ''; $('centerOv').innerHTML = '';
-    $('selectTop').textContent = ph === 'attract' ? '카메라 앞에 서 주세요!' : '하고 싶은 놀이에 손을 올려요!';
+    app.game = null; $('playWrap').innerHTML = ''; $('centerOv').innerHTML = '';
+    $('selectTop').textContent = ph === 'attract' ? '카메라 앞에 서 주세요!' : '하고 싶은 놀이를 가운데로 가져와요!';
+    picker?.reset();
   }
   const inPlay = ph === 'play' || ph === 'count';
   $('dkPause').hidden = !inPlay; $('dkHint').hidden = ph !== 'play'; $('dkSkip').hidden = ph !== 'play'; $('dkExit').hidden = !inPlay && ph !== 'result';
   $('dkPause').textContent = '쉬기';
 }
 
-function startGame(idx) {
+function startGame(idx, at = { x: W / 2, y: 330 }) {
   unlock();
   app.gi = idx;
   const G = KIDS_GAMES[idx];
   const m = state.mode === 'group' ? 'group' : (vision.playerCount >= 2 ? 'pair' : 'solo');
   $('playWrap').innerHTML = '';
   app.game = createKidsGame(G.id, { age: state.age, mode: m, vision, ui: $('playWrap'), burst });
-  sfx.go(); burst(SLOTS[idx].cx, SLOTS[idx].cy);
+  sfx.go(); burst(at.x, at.y);
   go('count');
   $('centerOv').innerHTML = `<div class="count-pill"><span>${G.name}</span><b id="cdN">3</b></div>`;
 }
@@ -119,22 +114,11 @@ function update(dt, t) {
   if (app.phase === 'attract') {
     if (nP > 0) {
       app.presentT += dt;
-      if (app.presentT > 0.6) { app.presentT = 0; go('select'); sfx.pop(); speak('반가워요! 하고 싶은 놀이에 손을 뻗어 보세요!', { priority: true }); }
+      if (app.presentT > 0.6) { app.presentT = 0; go('select'); sfx.pop(); speak('반가워요! 하고 싶은 놀이 카드를 가운데로 가져와 보세요!', { priority: true }); }
     } else app.presentT = 0;
   } else if (app.phase === 'select') {
     if (nP === 0) { app.absentT += dt; if (app.absentT > 6) { app.absentT = 0; go('attract'); } } else app.absentT = 0;
-    const hs = vision.hands();
-    for (let i = 0; i < KIDS_GAMES.length; i++) {
-      const s = SLOTS[i];
-      const hit = hs.some(h => Math.abs(h.x - s.cx) < 162 && Math.abs(h.y - s.cy) < 108);
-      if (hit) {
-        app.hover[i] += dt;
-        if (app.hover[i] >= TOUCH_S) { startGame(i); return; }
-      } else app.hover[i] = Math.max(0, app.hover[i] - dt * 2.2);
-      const p = Math.min(1, app.hover[i] / TOUCH_S);
-      $('kc' + i)?.classList.toggle('hovering', p > 0.05);
-      const bar = $('kp' + i); if (bar) bar.style.width = `${p * 100}%`;
-    }
+    picker.update(dt, true);
   } else if (app.phase === 'count') {
     const left = 3 - (t - app.st);
     const el = $('cdN'); if (el) el.textContent = String(Math.max(1, Math.ceil(left)));

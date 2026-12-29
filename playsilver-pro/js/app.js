@@ -2,7 +2,8 @@
 import { SILVER_GAMES, createSilverGame } from './games.js?v=1224d';
 import { SilverVision, W, H } from './vision.js?v=1224c';
 import { speak, sfx, setVoice, voiceOn, unlock } from './voice.js';
-import { startLicense } from './license.js?v=1225a';
+import { createPicker } from './pick.js?v=1229c';
+import { startLicense, LOCAL } from './license.js?v=1225a';
 
 const STORE_KEY = 'naruunplay.silver.v3';
 const state = {
@@ -47,15 +48,10 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 
-const SLOTS = [
-  { left: 56,  top: 132, w: 312, h: 238, cx: 212,  cy: 251 },
-  { left: 56,  top: 396, w: 312, h: 238, cx: 212,  cy: 515 },
-  { left: 912, top: 132, w: 312, h: 238, cx: 1068, cy: 251 },
-  { left: 912, top: 396, w: 312, h: 238, cx: 1068, cy: 515 }
-];
-const TOUCH_S = 0.85, RESULT_S = 6;
+let picker = null;
+const RESULT_S = 6;
 
-const app = { phase: 'attract', t: 0, st: 0, presentT: 0, absentT: 0, hover: [0, 0, 0, 0], gi: -1, game: null, paused: false, result: null };
+const app = { phase: 'attract', t: 0, st: 0, presentT: 0, absentT: 0, gi: -1, game: null, paused: false, result: null };
 
 function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2300); }
 function curSeniorObj() { return state.seniors.length ? state.seniors[state.seniorIdx % state.seniors.length] : { name: '참여 어르신', armTopY: 140 }; }
@@ -84,21 +80,17 @@ function updateHud({ sub, step = 0, totalSteps = 4, time = 0, rightCap = '진행
 }
 
 function buildSelectCards() {
-  $('cardSlots').innerHTML = SILVER_GAMES.map((G, i) => `
-    <div class="spatial-card glass click-ok" id="sc${i}" data-i="${i}" style="left:${SLOTS[i].left}px;top:${SLOTS[i].top}px;--cc:${G.color}">
-      <div class="card-art">
-        <img src="${G.img}" alt="${G.name}" draggable="false">
-        <div class="card-charge"><i id="sp${i}"></i></div>
-      </div>
-      <div class="card-foot">
-        <span class="card-title">${G.name}</span>
-        <span class="card-badge">${G.badge}</span>
-      </div>
-    </div>
-  `).join('');
-  $('cardSlots').querySelectorAll('.spatial-card').forEach(el => {
-    el.onclick = () => startProgram(+el.dataset.i);
+  picker = createPicker({
+    games: SILVER_GAMES, wrap: $('selectWrap'), vision,
+    art: G => `<img src="${G.img}" alt="${G.name}" draggable="false">`,
+    onGrab: () => sfx.gentle(), onPut: () => sfx.ok(),
+    say: G => speak(`${G.name}. 한 손을 들고 계시면 시작합니다.`, { priority: true }),
+    onStart: startProgram,
+    steps: [['그림에', '손 대기'], ['가운데로', '가져오기'], ['한 손 들기', '시작']],
+    opt: { GRAB_S: 0.6, LOST_S: 1.3, DOWN_S: 0.8, UP: 0, HW: 165, HH: 115 },
+    size4: { w: 270, h: 184, ys: [208, 428] }, size6: { w: 240, h: 134, ys: [176, 324, 472] }
   });
+  if (LOCAL) window.KP = { vision, app, picker };
 }
 
 function go(ph) {
@@ -116,14 +108,11 @@ function go(ph) {
   $('homeDockLeft').classList.toggle('on', isHome);
 
   if (ph === 'attract' || ph === 'select') {
-    app.hover = [0, 0, 0, 0]; app.game = null; $('playWrap').innerHTML = ''; $('centerOv').innerHTML = '';
+    app.game = null; $('playWrap').innerHTML = ''; $('centerOv').innerHTML = '';
     $('selectPrompt').textContent = ph === 'attract'
       ? '카메라 앞에 편하게 앉아 주세요'
-      : '원하는 그림에 손을 올려 보세요';
-    SILVER_GAMES.forEach((_, i) => {
-      $('sc' + i)?.classList.remove('hovering');
-      const bar = $('sp' + i); if (bar) bar.style.width = '0%';
-    });
+      : '원하는 그림을 가운데로 가져오세요';
+    picker.reset();
   }
   $('dkPause').textContent = '잠시 쉬기';
   $('dkReplay').hidden = ph !== 'play' || !app.game?.replay;
@@ -180,24 +169,12 @@ function update(dt, t) {
       app.presentT += dt;
       if (app.presentT > 0.65) {
         app.presentT = 0; go('select'); sfx.ok();
-        speak('안녕하세요. 원하시는 건강 케어 프로그램에 손을 올려 보세요.', { priority: true });
+        speak('안녕하세요. 원하시는 프로그램 그림을 가운데로 가져와 보세요.', { priority: true });
       }
     } else app.presentT = 0;
   } else if (app.phase === 'select') {
     if (nP === 0) { app.absentT += dt; if (app.absentT > 7) { app.absentT = 0; go('attract'); } } else app.absentT = 0;
-    const hs = vision.hands();
-    for (let i = 0; i < SILVER_GAMES.length; i++) {
-      const s = SLOTS[i];
-      const hit = hs.some(h => Math.abs(h.x - s.cx) < s.w / 2 + 18 && Math.abs(h.y - s.cy) < s.h / 2 + 14);
-      if (hit) {
-        app.hover[i] += dt;
-        if (app.hover[i] >= TOUCH_S) { startProgram(i); return; }
-      } else app.hover[i] = Math.max(0, app.hover[i] - dt * 2);
-      const p = Math.min(1, app.hover[i] / TOUCH_S);
-      $('sc' + i)?.classList.toggle('hovering', p > 0.05);
-      const bar = $('sp' + i);
-      if (bar) bar.style.width = `${Math.round(p * 100)}%`;
-    }
+    picker.update(dt, true);
   } else if (app.phase === 'count') {
     const left = 3 - (t - app.st);
     const el = $('cdNum'); if (el) el.textContent = String(Math.max(1, Math.ceil(left)));
@@ -230,9 +207,8 @@ function drawFx(t) {
     return;
   }
   if (app.phase === 'select' || app.phase === 'attract') {
-    const maxP = Math.max(...app.hover) / TOUCH_S;
     vision.drawBiometricSkeleton(fg, t);
-    vision.drawSelectTracking(fg, t, maxP);
+    vision.drawSelectTracking(fg, t);
   } else if (app.phase === 'play' || app.phase === 'count') {
     vision.drawBiometricSkeleton(fg, t);
     if (app.game?.drawFx) app.game.drawFx(fg, t);
