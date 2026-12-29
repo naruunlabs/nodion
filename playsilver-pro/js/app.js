@@ -1,5 +1,5 @@
 
-import { SILVER_GAMES, createSilverGame } from './games.js?v=1224d';
+import { SILVER_GAMES, createSilverGame } from './games.js?v=1229d';
 import { SilverVision, W, H } from './vision.js?v=1224c';
 import { speak, sfx, setVoice, voiceOn, unlock } from './voice.js';
 import { createPicker } from './pick.js?v=1229c';

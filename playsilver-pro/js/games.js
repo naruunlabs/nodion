@@ -1,6 +1,7 @@
 
 import { W, H } from './vision.js';
 import { speak, sfx } from './voice.js';
+import { goodsImg, BASKET_BACK, BASKET_FRONT } from './goods.js?v=1229d';
 
 export const SILVER_GAMES = [
   { id: 'stretch', en: 'UPPER MOBILITY', name: '활력 체조', badge: '상체 활력', img: './img/card_stretch.jpg', desc: '원형 링 가이드 · 상체 6동작', domain: '신체 · 상체 스트레칭', color: '#10B981' },
@@ -16,11 +17,6 @@ function foodSVG(id, sz = 72) {
     apple: `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64"><defs><radialGradient id="fa" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#FDA4AF"/><stop offset="55%" stop-color="#F43F5E"/><stop offset="100%" stop-color="#BE123C"/></radialGradient></defs><path d="M32 18c-10-4-20 4-20 17 0 13 9 23 16 23 3 0 4-1.5 4-1.5s1 1.5 4 1.5c7 0 16-10 16-23 0-13-10-21-20-17z" fill="url(#fa)"/><path d="M32 18c2-6 8-10 13-9-2 5-7 9-13 9z" fill="#10B981"/><ellipse cx="22" cy="27" rx="4" ry="7" fill="#fff" opacity=".35" transform="rotate(-20 22 27)"/></svg>`,
     orange: `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64"><defs><radialGradient id="fo" cx="32%" cy="28%" r="70%"><stop offset="0%" stop-color="#FDE68A"/><stop offset="55%" stop-color="#FB923C"/><stop offset="100%" stop-color="#EA580C"/></radialGradient></defs><circle cx="32" cy="35" r="22" fill="url(#fo)"/><path d="M32 13c4-5 11-6 14-4-3 5-9 6-14 4z" fill="#22C55E"/><ellipse cx="23" cy="26" rx="5" ry="3" fill="#fff" opacity=".4" transform="rotate(-30 23 26)"/></svg>`,
     grape: `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64"><path d="M32 14c4-5 10-6 13-4-2 5-8 6-13 4z" fill="#22C55E"/><g fill="#A3E635" stroke="#4D7C0F" stroke-width="1.5"><circle cx="24" cy="24" r="7"/><circle cx="32" cy="23" r="7"/><circle cx="40" cy="24" r="7"/><circle cx="20" cy="34" r="7"/><circle cx="28" cy="34" r="7"/><circle cx="36" cy="34" r="7"/><circle cx="44" cy="34" r="7"/><circle cx="25" cy="44" r="7"/><circle cx="33" cy="44" r="7"/><circle cx="39" cy="44" r="7"/><circle cx="32" cy="53" r="7"/></g></svg>`,
-    milk: `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64"><path d="M18 22l14-12 14 12v34a4 4 0 01-4 4H22a4 4 0 01-4-4V22z" fill="#F8FAFC" stroke="#38BDF8" stroke-width="2.5"/><rect x="18" y="30" width="28" height="14" fill="#38BDF8"/><path d="M18 22h28" stroke="#BAE6FD" stroke-width="2"/></svg>`,
-    bread: `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64"><path d="M14 26c0-9 8-14 18-14s18 5 18 14c3 2 4 5 4 9v15a5 5 0 01-5 5H15a5 5 0 01-5-5V35c0-4 1-7 4-9z" fill="#FDE68A" stroke="#D97706" stroke-width="3"/><rect x="17" y="27" width="30" height="22" rx="6" fill="#FFFBEB"/></svg>`,
-    egg: `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64"><ellipse cx="22" cy="38" rx="11" ry="15" fill="#FDE68A" stroke="#F59E0B" stroke-width="2"/><ellipse cx="42" cy="38" rx="11" ry="15" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><ellipse cx="32" cy="26" rx="11" ry="15" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/></svg>`,
-    broccoli: `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64"><rect x="26" y="34" width="12" height="22" rx="5" fill="#86EFAC"/><g fill="#16A34A"><circle cx="22" cy="28" r="11"/><circle cx="42" cy="28" r="11"/><circle cx="32" cy="20" r="13"/><circle cx="32" cy="30" r="10"/></g></svg>`,
-    fish: `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64"><path d="M8 32c8-11 22-14 36-7l12-9-4 16 4 16-12-9c-14 7-28 4-36-7z" fill="#60A5FA" stroke="#E0F2FE" stroke-width="2"/><circle cx="19" cy="30" r="2.8" fill="#0F172A"/></svg>`
   };
   return m[id] || m.peach;
 }
@@ -362,67 +358,115 @@ function createHarvest({ speed, vision, ui, hud }) {
   };
 }
 
-function createMarket({ speed, vision, ui, hud }) {
+function createMarket({ speed, vision, ui, hud, canPick = () => true }) {
   const GOODS = [
     { id: 'apple', name: '사과' }, { id: 'milk', name: '우유' }, { id: 'bread', name: '식빵' },
     { id: 'egg', name: '달걀' }, { id: 'broccoli', name: '브로콜리' }, { id: 'fish', name: '고등어' }
   ];
+  const SPOTS = [[298, 166], [982, 166], [256, 340], [1024, 340], [298, 514], [982, 514]];
+  const BASKET = { x: 640, y: 533, hw: 185, top: 415 };
+  const GRAB_S = 0.6, LOST_S = 1.3, DOWN_S = 1.0, JUMP = 190, HITX = 96, HITY = 82;
   const ROUNDS = 3, needN = speed === 'brisk' ? 3 : 2, showSec = speed === 'slow' ? 5.2 : 4.0;
-  let round = 0, phase = 'memorize', phaseT = 0, targets = [], found = new Set(), items = [], hintOn = false, done = false, totalFound = 0, el = 0;
+  let round = 0, phase = 'memorize', phaseT = 0, targets = [], found = new Set(), items = [], holds = [], done = false, totalFound = 0, el = 0;
+  const $ = q => ui.querySelector(q);
+  const isTarget = it => targets.some(t => t.id === it.id);
 
   function renderMem() {
     ui.innerHTML = `
       <div class="mem-panel glass">
         <div class="mem-kicker">생활 인지 · ${round + 1}/${ROUNDS}단계</div>
-        <div class="mem-title">오늘 담을 품목을 기억해 주세요</div>
+        <div class="mem-title">오늘 담을 물건을 기억해 주세요</div>
         <div class="mem-items">
-          ${targets.map(t => `<div class="mem-item">${foodSVG(t.id, 88)}<b>${t.name}</b></div>`).join('')}
+          ${targets.map(t => `<div class="mem-good">${goodsImg(t.id, t.name)}<b>${t.name}</b></div>`).join('')}
         </div>
-        <div class="mem-cd" id="memCd">${Math.ceil(phaseT)}초 뒤에 시작됩니다</div>
+        <div class="mem-cd" id="memCd"></div>
       </div>
     `;
   }
 
-  function pickItem(i) {
-    const it = items[i];
-    if (!it || found.has(it.id) || phase !== 'shop') return;
-    it.hover = 0;
-    if (targets.some(t => t.id === it.id)) {
-      found.add(it.id); totalFound++; sfx.ok();
-      ui.querySelector('#mc' + i)?.classList.add('done');
-      ui.querySelector('#mc' + i)?.classList.remove('hint');
-      const nm = ui.querySelector('#mn' + i); if (nm) nm.textContent = `${it.name} ✓`;
-      ui.querySelector('#mCue').textContent = `참 잘하셨습니다! (${found.size}/${targets.length})`;
-      speak(`${it.name}, 잘 고르셨습니다.`, { priority: true });
-      if (found.size >= targets.length) { round++; setupRound(); return; }
+  function renderShop() {
+    holds = [];
+    items = GOODS.map((G, i) => ({ ...G, hx: SPOTS[i][0], hy: SPOTS[i][1], x: SPOTS[i][0], y: SPOTS[i][1], s: 1, hover: 0, inAt: -1, away: 0 }));
+    ui.innerHTML = `
+      <div class="mk-basket" id="mkBasket"><img src="${BASKET_BACK}" alt=""></div>
+      ${items.map((it, i) => `
+        <div class="mk-good click-ok" id="mg${i}" data-i="${i}">
+          ${goodsImg(it.id, it.name)}<b>${it.name}</b>
+          <svg class="mk-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100"/></svg>
+        </div>
+      `).join('')}
+      <div class="mk-basket front" id="mkFront"><img src="${BASKET_FRONT}" alt="장바구니"><strong id="mkCount"></strong></div>
+      <div class="cue-pill glass" id="mCue">기억한 물건을 장바구니에 담으세요</div>
+    `;
+    items.forEach((it, i) => { it.el = $('#mg' + i); it.ring = it.el.querySelector('circle'); it.el.onclick = () => { if (canPick() && it.inAt < 0 && !holds.some(h => h.it === it)) drop(it); }; });
+    count(); place(1);
+  }
+  const count = () => { $('#mkCount').textContent = `${found.size} / ${targets.length}`; };
+
+  function drop(it) {
+    if (phase !== 'shop') return;
+    holds = holds.filter(h => h.it !== it); it.hover = 0;
+    if (isTarget(it)) {
+      it.inAt = found.size; found.add(it.id); totalFound++; sfx.ok(); count();
+      it.el.classList.remove('hint'); it.el.classList.add('in');
+      const all = found.size >= targets.length;
+      $('#mCue').textContent = all ? '모두 담으셨습니다!' : `${it.name}, 잘 담으셨습니다!`;
+      speak(all ? `${it.name}까지 모두 담으셨습니다. 참 잘하셨습니다.` : `${it.name}, 잘 담으셨습니다.`, { priority: true });
+      for (const q of [$('#mkBasket'), $('#mkFront')]) q.animate([{ transform: 'none' }, { transform: 'translateY(9px) scale(1.04,.95)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
+      if (all) { phase = 'packed'; phaseT = 2.4; holds = []; }
     } else {
+      it.away = 1.2;
       sfx.gentle();
-      ui.querySelector('#mCue').textContent = `${it.name} 말고, 아까 기억하신 품목을 찾아볼까요?`;
-      speak(`${it.name} 말고 다른 품목을 찾아볼까요?`, { priority: true });
+      $('#mCue').textContent = `${it.name} 말고 다른 물건을 찾아볼까요?`;
+      speak(`${it.name} 말고 다른 물건을 찾아볼까요?`, { priority: true });
     }
   }
 
-  function renderShop() {
-    items = GOODS.map((g2, i) => ({ ...g2, x: 255 + (i % 3) * 385, y: i < 3 ? 266 : 454, hover: 0 }));
-    ui.innerHTML = `
-      ${items.map((it, i) => `
-        <div class="mart-card glass click-ok" id="mc${i}" data-i="${i}" style="left:${it.x}px;top:${it.y}px">
-          ${foodSVG(it.id, 72)}
-          <div class="mart-name" id="mn${i}">${it.name}</div>
-          <div class="mart-bar"><i id="mb${i}"></i></div>
-        </div>
-      `).join('')}
-      <div class="cue-pill glass" id="mCue">기억한 물건에 손을 대세요 (${found.size}/${targets.length})</div>
-    `;
-    ui.querySelectorAll('.mart-card').forEach(el2 => { el2.onclick = () => pickItem(+el2.dataset.i); });
+  const near = (h, it) => Math.abs(h.x - it.hx) < HITX && Math.abs(h.y - it.hy) < HITY;
+  const inBasket = p => Math.abs(p.x - BASKET.x) < BASKET.hw && p.y > BASKET.top;
+
+  function hands(dt) {
+    const hs = vision.hands(), used = new Set();
+    for (const H of [...holds]) {
+      let best = null, bd = JUMP;
+      for (const h of hs) { if (used.has(h)) continue; const d = Math.hypot(h.x - H.x, h.y - H.y); if (d < bd) { bd = d; best = h; } }
+      if (best) {
+        used.add(best); H.x = best.x; H.y = best.y; H.p = best.p; H.lost = 0;
+        const L = vision.persons[best.p], hip = L ? (L[23].y + L[24].y) / 2 : 1e9;
+        H.down = best.rawY > hip && !near(best, H.it) ? H.down + dt : 0;
+      } else H.lost += dt;
+      if (inBasket(H)) { drop(H.it); if (phase !== 'shop') return; }
+      else if (H.lost > LOST_S || H.down > DOWN_S) holds = holds.filter(q => q !== H);
+    }
+    for (const it of items) {
+      it.away = Math.max(0, it.away - dt);
+      if (it.inAt >= 0 || it.away > 0 || holds.some(q => q.it === it)) { it.hover = 0; continue; }
+      const h = hs.find(q => !used.has(q) && near(q, it) && !holds.some(o => o.p === q.p));
+      it.hover = h ? it.hover + dt : Math.max(0, it.hover - dt * 1.5);
+      if (h && it.hover >= GRAB_S) { it.hover = 0; used.add(h); holds.push({ it, x: h.x, y: h.y, p: h.p, lost: 0, down: 0 }); sfx.gentle(); }
+    }
+  }
+
+  function place(dt) {
+    const n = targets.length;
+    for (const it of items) {
+      const H = holds.find(q => q.it === it), put = it.inAt >= 0;
+      const tx = H ? H.x : put ? BASKET.x + (it.inAt - (n - 1) / 2) * 92 : it.hx, ty = H ? H.y : put ? 492 : it.hy;
+      const k = Math.min(1, dt * (H ? 20 : 9));
+      it.x += (tx - it.x) * k; it.y += (ty - it.y) * k; it.s += ((H ? 1.14 : put ? 0.74 : 1) - it.s) * k;
+      it.el.style.transform = `translate(${it.x - 76}px,${it.y - 70}px) scale(${it.s})`;
+      it.el.classList.toggle('held', !!H); it.el.classList.toggle('hov', it.hover > 0.04);
+      it.ring.style.strokeDasharray = `${Math.min(1, it.hover / GRAB_S) * 100} 100`;
+    }
+    $('#mkFront').classList.toggle('want', holds.length > 0); $('#mkBasket').classList.toggle('want', holds.length > 0);
   }
 
   function setupRound() {
     if (round >= ROUNDS) { done = true; sfx.clap(); return; }
     targets = [...GOODS].sort(() => Math.random() - 0.5).slice(0, needN);
-    found = new Set(); hintOn = false; phase = 'memorize'; phaseT = showSec;
+    found = new Set(); holds = []; phase = 'memorize'; phaseT = showSec;
     renderMem();
-    speak(`시장 보기입니다. ${targets.map(t => t.name).join(', ')}를 기억해 두세요.`, { priority: true });
+    speak(`시장 보기입니다. ${targets.map(t => t.name).join(', ')}. 기억해 두세요.`, { priority: true });
   }
   setupRound();
 
@@ -430,39 +474,33 @@ function createMarket({ speed, vision, ui, hud }) {
     get done() { return done; },
     hint() {
       if (phase !== 'shop') return;
-      hintOn = true; sfx.hint();
-      items.forEach((it, i) => {
-        if (targets.some(t => t.id === it.id) && !found.has(it.id)) ui.querySelector('#mc' + i)?.classList.add('hint');
-      });
+      sfx.hint();
+      items.forEach(it => { if (isTarget(it) && it.inAt < 0) it.el.classList.add('hint'); });
       const left = targets.filter(t => !found.has(t.id)).map(t => t.name).join(', ');
-      ui.querySelector('#mCue').textContent = `힌트: ${left}를 찾아보세요`;
-      speak(`오늘 찾을 품목은 ${left}입니다.`, { priority: true });
+      $('#mCue').textContent = `힌트: ${left}`;
+      speak(`오늘 담을 물건은 ${left}입니다.`, { priority: true });
     },
-    skip() { round++; setupRound(); },
+    skip() { if (done) return; round++; setupRound(); },
     update(dt) {
       if (done) return;
       el += dt;
       hud({ sub: '시장 보기 · 생활 인지', step: round, totalSteps: ROUNDS, time: el, rightCap: '담기', rightVal: `${found.size} / ${targets.length}` });
       if (phase === 'memorize') {
         phaseT -= dt;
-        const cd = ui.querySelector('#memCd'); if (cd) cd.textContent = `${Math.max(1, Math.ceil(phaseT))}초 뒤에 품목 선택 화면이 열립니다`;
-        if (phaseT <= 0) { phase = 'shop'; renderShop(); speak('이제 기억하신 품목에 손을 올려 담아 보세요.', { priority: true }); }
+        $('#memCd').textContent = `${Math.max(1, Math.ceil(phaseT))}초 뒤에 장을 봅니다`;
+        if (phaseT <= 0) { phase = 'shop'; renderShop(); speak('기억하신 물건에 손을 대고, 아래 장바구니로 가져와 담아 보세요.', { priority: true }); }
         return;
       }
-      const hs = vision.hands();
-      items.forEach((it, i) => {
-        if (found.has(it.id)) return;
-        const hit = hs.some(h => Math.abs(h.x - it.x) < 128 && Math.abs(h.y - it.y) < 78);
-        if (hit) {
-          it.hover += dt;
-          if (it.hover >= 0.7) { pickItem(i); return; }
-        } else it.hover = Math.max(0, it.hover - dt * 1.5);
-        const bar = ui.querySelector('#mb' + i);
-        if (bar) bar.style.width = `${Math.min(100, (it.hover / 0.7) * 100)}%`;
-      });
+      if (phase === 'packed') {
+        place(dt); phaseT -= dt;
+        if (phaseT <= 0) { round++; setupRound(); }
+        return;
+      }
+      hands(dt); place(dt);
     },
     drawFx() {},
-    result() { return { summary: `시장 보기 ${ROUNDS}회 완료 (총 ${totalFound}품목)` }; }
+    result() { return { summary: `시장 보기 ${ROUNDS}회 완료 (총 ${totalFound}품목)` }; },
+    get test() { return { phase, round, items, holds, targets, found }; }
   };
 }
 
