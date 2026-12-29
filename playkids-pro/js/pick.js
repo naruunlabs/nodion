@@ -9,7 +9,9 @@ const BASE = {
   UP_SIDE: 1.6,
   JUMP: 190,
   REACH: 250,
-  HW: 125, HH: 92
+  HW: 125, HH: 92,
+  PULL: 120,
+  OWN_S: 8
 };
 const MAX = 6, PAD = 14, SLOT = { x: 640, y: 330 };
 
@@ -49,7 +51,10 @@ export function createPicker({ games, wrap, vision, art, say, onPut, onGrab, onS
   slotEl.style.width = `${CW * 1.16 + 16}px`; slotEl.style.height = `${CH * 1.16 + 16}px`;
   slotEl.onclick = () => { if (P.slot >= 0) start(); };
 
-  const P = { slot: -1, held: null, upT: 0, upHand: null, cards, home, SLOT };
+  const P = { slot: -1, held: null, upT: 0, upHand: null, own: null, ownT: 0, cards, home, SLOT };
+  const mine = k => !P.own || !k || k === P.own;
+
+  const lifted = h => !h.k || (h.rawY ?? h.y) < h.k.sy + h.k.size * 1.2;
 
   function put(i) {
     P.slot = i; P.held = null; P.upT = 0;
@@ -57,7 +62,7 @@ export function createPicker({ games, wrap, vision, art, say, onPut, onGrab, onS
   }
   function start() { const i = P.slot; reset(); onStart(i, SLOT); }
   function reset() {
-    P.slot = -1; P.held = null; P.upT = 0; P.upHand = null;
+    P.slot = -1; P.held = null; P.upT = 0; P.upHand = null; P.own = null;
     cards.forEach((c, i) => { c.x = home(i).x; c.y = home(i).y; c.s = 1; c.hov = 0; });
     render();
   }
@@ -65,10 +70,11 @@ export function createPicker({ games, wrap, vision, art, say, onPut, onGrab, onS
 
   function raised() {
     for (const L of vision.persons) {
+      if (!mine(L.k)) continue;
       const sw = Math.hypot(L[11].x - L[12].x, L[11].y - L[12].y); if (sw < 20) continue;
       const cx = (L[11].x + L[12].x) / 2;
       for (const wi of [15, 16]) {
-        const r = L[wi], w = { x: r.x, y: vision.mapY ? vision.mapY(r.y) : r.y, v: r.v };
+        const r = L[wi], w = { x: r.x, y: vision.mapY ? vision.mapY(r.y, L.k) : r.y, v: r.v };
         if ((w.v ?? 1) < 0.5 || w.y > L[0].y - PICK.UP * sw || Math.abs(w.x - cx) > PICK.UP_SIDE * sw) continue;
         if (cards.some((_, i) => i !== P.slot && overHome(w, i))) continue;
         return w;
@@ -78,18 +84,20 @@ export function createPicker({ games, wrap, vision, art, say, onPut, onGrab, onS
   }
 
   function update(dt, active) {
-    const hs = active ? vision.hands() : [];
+    if (P.own && ((P.ownT -= dt) <= 0 || !vision.persons.some(L => L.k === P.own))) P.own = null;
+    const hs = active ? vision.hands().filter(h => mine(h.k)) : [], many = vision.persons.length > 1;
     const H = P.held;
     if (!active) { P.held = null; P.upT = 0; P.upHand = null; cards.forEach(c => { c.hov = 0; }); }
     else if (H) {
       let best = null, bd = PICK.JUMP;
       for (const h of hs) { const d = Math.hypot(h.x - H.x, h.y - H.y); if (d < bd) { bd = d; best = h; } }
       if (best) {
-        H.x = best.x; H.y = best.y; H.lost = 0;
+        H.x = best.x; H.y = best.y; H.lost = 0; P.ownT = PICK.OWN_S;
         const L = vision.persons[best.p], hip = L ? (L[23].y + L[24].y) / 2 : 1e9;
         H.down = (best.rawY ?? best.y) > hip && !overHome(best, H.i) ? H.down + dt : 0;
       } else H.lost += dt;
-      if (Math.abs(H.x - SLOT.x) < PICK.HW && Math.abs(H.y - SLOT.y) < PICK.HH) put(H.i);
+      const hx = home(H.i).x, pull = (H.x - hx) * Math.sign(SLOT.x - hx);
+      if ((Math.abs(H.x - SLOT.x) < PICK.HW && Math.abs(H.y - SLOT.y) < PICK.HH) || (many && pull > PICK.PULL)) put(H.i);
       else if (H.lost > PICK.LOST_S || H.down > PICK.DOWN_S) P.held = null;
       P.upT = 0; P.upHand = null;
     } else {
@@ -97,9 +105,9 @@ export function createPicker({ games, wrap, vision, art, say, onPut, onGrab, onS
       P.upT = P.upHand ? P.upT + dt : Math.max(0, P.upT - dt * 2);
       if (P.upT >= PICK.START_S) { start(); return; }
       for (let i = 0; i < n; i++) {
-        const c = cards[i], h = i === P.slot || P.upHand ? null : hs.find(q => overHome(q, i));
+        const c = cards[i], h = i === P.slot || P.upHand ? null : hs.find(q => lifted(q) && overHome(q, i));
         c.hov = h ? c.hov + dt : Math.max(0, c.hov - dt * 2.2);
-        if (h && c.hov >= PICK.GRAB_S) { P.held = { i, x: h.x, y: h.y, lost: 0, down: 0 }; cards.forEach(q => { q.hov = 0; }); onGrab(); break; }
+        if (h && c.hov >= PICK.GRAB_S) { P.held = { i, x: h.x, y: h.y, lost: 0, down: 0 }; P.own = h.k || null; P.ownT = PICK.OWN_S; cards.forEach(q => { q.hov = 0; }); onGrab(); break; }
       }
     }
 

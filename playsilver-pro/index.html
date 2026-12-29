@@ -271,10 +271,6 @@ html[data-theme="dark"] .brand-word .bw-d{display:block}
   display:none;align-items:center;justify-content:space-between;gap:14px;
 }
 .telemetry-bar.on{display:flex}
-.tel-metrics{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.tel-item{display:flex;align-items:baseline;gap:7px;font:600 14px 'Noto Sans KR',sans-serif;color:var(--txt-sub)}
-.tel-item b{font:900 19px 'Archivo','Noto Sans KR',sans-serif;color:var(--txt);font-variant-numeric:tabular-nums}
-.tel-div{width:1px;height:20px;background:var(--div-line)}
 .tel-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 
 .fbtn{
@@ -286,14 +282,6 @@ html[data-theme="dark"] .brand-word .bw-d{display:block}
 .fbtn.mint{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-strong)}
 .fbtn.stop{background:rgba(239,68,68,.9);border-color:#F87171;color:#FFFFFF}
 .fbtn[hidden]{display:none}
-
-.cal-ov{
-  display:none;position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:28;
-  border-radius:22px;padding:20px 26px;width:min(490px,92vw);text-align:center;
-}
-.cal-ov.on{display:block}
-.cal-ov h4{margin:0 0 6px;font:900 18px 'Noto Sans KR',sans-serif;color:var(--accent-strong)}
-.cal-ov p{margin:0 0 14px;font-size:14px;color:var(--txt-sub)}
 
 .drawer-bg{display:none;position:fixed;inset:0;z-index:40;background:rgba(15,23,42,.38);backdrop-filter:blur(6px);justify-content:flex-end}
 .drawer-bg.on{display:flex}
@@ -334,7 +322,6 @@ table.logtbl th{color:var(--accent-strong)}
 .select-top .ai-pill{order:3;max-width:260px;white-space:normal}
 .top-prompt{font-size:33px;font-weight:900;letter-spacing:-1.5px;color:var(--txt)}
 html[data-theme=bright] .select-top,html[data-theme=bright] .cue-pill{background:rgba(255,253,246,.97);color:#073433}
-.tel-metrics{display:none}
 .telemetry-bar.on{width:max-content;left:auto;height:auto;padding:8px;border-radius:22px;max-width:98vw}
 .tel-actions{justify-content:flex-end}
 .tel-actions .fbtn{font-size:clamp(14px,1.5vw,22px);padding:10px 16px;border-radius:15px;font-weight:800}
@@ -345,7 +332,6 @@ html[data-theme=bright] .select-top,html[data-theme=bright] .cue-pill{background
 .pt-ai{max-width:188px;overflow:hidden}
 .cue-pill{font-size:25px;font-weight:900;bottom:98px;max-width:1050px;white-space:normal;text-align:center}
 .pt-center{min-width:0}
-body:has(.play-wrap.on #fOrb) .play-top,body:has(.play-wrap.on #mCue) .play-top{display:none}
 #fCue,#mCue{top:18px;bottom:auto;font-size:38px;letter-spacing:-1px;padding:12px 38px}
 .fruit-orb{background:radial-gradient(circle,#fff 0%,#ffffffe8 46%,#c5ffe288);color:#003832;border:4px solid white;box-shadow:0 0 0 6px #08b381,0 0 38px #70ffd5}
 .fruit-lab{color:#073b32;font-size:22px}
@@ -371,6 +357,49 @@ body:has(.play-wrap.on #fOrb) .play-top,body:has(.play-wrap.on #mCue) .play-top{
 
 #boot{z-index:100}
 #gate[hidden]{display:none}
+
+.tags{position:absolute;inset:0;z-index:12;pointer-events:none}
+#centerOv{z-index:13}
+.tag{position:absolute;left:0;top:0;min-width:104px;max-width:260px;padding:5px 16px 7px;border-radius:22px;background:#fffdf6;border:5px solid var(--pc);box-shadow:0 0 0 3px #fff,0 8px 18px #14223b45;text-align:center;pointer-events:auto;cursor:pointer;will-change:transform;transition:border-color .25s,background .25s}
+.tg-n,.tg-m{display:block;font:900 25px/1.2 'Noto Sans KR',sans-serif;color:#073433;white-space:nowrap}
+.tg-m{font-size:21px;color:#475569}.tg-n:empty,.tg-m:empty{display:none}
+.tg-b{display:block;height:13px;margin:4px 0 2px;border-radius:99px;background:#E7E2D4;overflow:hidden}
+.tg-b i{display:block;height:100%;width:0;border-radius:99px;background:var(--pc)}
+.tag.nobar .tg-b{display:none}
+.tag.wait{background:#ffffffd9}.tag.wait .tg-m{font-size:25px;color:#334155}
+.tag.go{box-shadow:0 0 0 3px #fff,0 0 26px 6px var(--pc)}
+.tag.done{background:#ECFDF5}.tag.done .tg-m{color:#047857}
+.tag.ice{background:#E0F2FE}.tag.ice .tg-m{color:#0369A1}
+.tag.away{opacity:.5}
+.tag.sel{outline:5px dashed #059669;outline-offset:5px}
+.gather-wrap{position:absolute;inset:0;display:none}.gather-wrap.on{display:block}
+.gather-top{position:absolute;top:22px;left:50%;transform:translateX(-50%);padding:10px 46px 14px;border-radius:32px;background:#fffdf6f7;border:4px solid #fff;box-shadow:0 0 0 3px #10B981,0 14px 30px #14223b30;text-align:center;white-space:nowrap}
+.gather-top small{display:block;font:800 22px 'Noto Sans KR',sans-serif;color:#00795A}
+.gather-top b{display:block;font:900 44px/1.25 'Noto Sans KR',sans-serif;letter-spacing:-1.5px;color:#073433}
+.st-top{position:absolute;bottom:16px;left:28px;display:flex;align-items:center;gap:14px;padding:4px 34px 4px 14px;border-radius:28px;background:rgba(255,253,246,.96);white-space:nowrap}
+.st-top .holo-wrap{width:104px;height:112px;order:0;flex:none}
+.st-top .st-move{font-size:40px;letter-spacing:-1.2px;color:#073433;margin:0;order:0}
+.st-say{font:700 21px 'Noto Sans KR',sans-serif;color:#475569;margin-top:3px}
+.ar-praise.low{left:50%;top:100px;font-size:34px;background:#ECFDF5}
+.glow-orb.own{width:calc(132px*var(--s,1));height:calc(132px*var(--s,1));border-width:7px;border-color:var(--oc)}
+.glow-orb.own:not(.lit){background:radial-gradient(circle at 32% 28%,#fff,color-mix(in srgb,var(--oc) 16%,#fff))}
+.fruit-orb.mine{border:7px solid var(--pc);box-shadow:0 0 0 4px #fff,0 14px 30px #14223b45;transform:translate(-50%,-50%) scale(var(--s,1));transition:opacity .25s}
+.fruit-orb.mine.hint{box-shadow:0 0 0 4px #fff,0 0 0 12px #FACC15,0 0 46px #F59E0B}
+.fruit-orb.gone{opacity:0;pointer-events:none}
+.crop.mid{left:490px}
+#fCue{white-space:nowrap}
+.mem-kicker,.mem-cd{font-size:23px}.mem-title{font-size:34px}.res-panel p{font-size:23px}.res-panel{width:640px}
+body:has(.play-wrap.on #fCue) .play-top,body:has(.play-wrap.on #mCue) .play-top{display:none}
+.mk-cart{position:absolute;left:540px;top:100px;width:200px;height:131px;z-index:1;pointer-events:none}
+.mk-cart.front{z-index:3}.mk-cart img{width:100%;height:100%;display:block}
+.mk-cart strong{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:0 18px 3px;border-radius:999px;background:#fffdf6;font:900 27px/1.25 'Noto Sans KR',sans-serif;color:#073433;white-space:nowrap}
+.mk-mini{position:absolute;width:150px;height:98px;transform:translate(-50%,-50%);z-index:1;pointer-events:none;border-radius:34px;background:#fffdf6b8;box-shadow:0 0 0 6px var(--pc),0 0 0 10px #fff,0 10px 22px #14223b45;transition:transform .2s}
+.mk-mini img{position:absolute;inset:4px 10px;width:130px;height:90px;object-fit:contain}
+.mk-mini.want{transform:translate(-50%,-50%) scale(1.14)}
+.mk-good.mini .mk-ring circle{stroke:var(--pc);stroke-width:8}
+.res-who{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
+.res-who span{padding:4px 18px 6px;border-radius:99px;border:4px solid var(--pc);background:#fff;font:900 22px 'Noto Sans KR',sans-serif;color:#073433;white-space:nowrap}
+.sec-note{margin:9px 0 0;font-size:12.5px;line-height:1.55;color:var(--txt-muted)}
 
 .ps-root{position:absolute;inset:0}
 .ps-slot{position:absolute;left:640px;top:330px;width:326px;height:226px;transform:translate(-50%,-50%);border-radius:40px;border:6px dashed #fff;background:rgba(255,253,245,.42);display:flex;align-items:center;justify-content:center;text-align:center;font:900 32px/1.2 'Noto Sans KR',sans-serif;color:#073433;box-shadow:0 0 0 4px #10B98188;transition:background .2s,box-shadow .2s}
@@ -447,7 +476,14 @@ body:has(.play-wrap.on #fOrb) .play-top,body:has(.play-wrap.on #mCue) .play-top{
     <div class="select-wrap on" id="selectWrap">
     </div>
 
+    <div class="gather-wrap" id="gatherWrap">
+      <div class="gather-top"><small id="gatherName"></small><b>한 손을 편한 만큼 들어 주세요</b></div>
+      <div class="cue-pill glass" id="gatherCd"></div>
+    </div>
+
     <div class="play-wrap" id="playWrap"></div>
+
+    <div id="tagLayer"></div>
 
     <div class="center-ov" id="centerOv"></div>
   </div>
@@ -461,36 +497,20 @@ body:has(.play-wrap.on #fOrb) .play-top,body:has(.play-wrap.on #mCue) .play-top{
 <div class="home-dock-right glass on" id="homeDockRight">
   <button class="dock-link" id="dockPostureBtn" type="button">앉은 자세</button>
   <span class="dock-sep">·</span>
-  <button class="dock-link" id="dockCalBtn" type="button">보정(표준)</button>
+  <button class="dock-link" id="dockCalBtn" type="button">팔 높이 다시 재기</button>
   <span class="dock-sep">·</span>
   <button class="dock-link" id="dockMenuBtn" type="button">진행자 설정</button>
 </div>
 
 <div class="telemetry-bar glass" id="telemetryBar">
-  <div class="tel-metrics">
-    <div class="tel-item">어깨 가동 <b id="telAngle">--°</b></div>
-    <div class="tel-div"></div>
-    <div class="tel-item">좌우 균형 <b id="telSym">--%</b></div>
-    <div class="tel-div"></div>
-    <div class="tel-item">리듬 <b id="telRhythm">대기</b></div>
-  </div>
   <div class="tel-actions">
+    <button class="fbtn mint" id="dkAll" type="button" hidden>보이는 분 모두 시작</button>
     <button class="fbtn mint" id="dkPause" type="button">잠시 쉬기</button>
     <button class="fbtn" id="dkReplay" type="button" hidden>다시 보기</button>
     <button class="fbtn" id="dkHint" type="button" hidden>힌트</button>
     <button class="fbtn" id="dkSkip" type="button" hidden>다음</button>
     <button class="fbtn stop" id="dkStop" type="button">안전 중단</button>
     <button class="fbtn" id="playMenuBtn" type="button">진행자 설정</button>
-  </div>
-</div>
-
-<div class="cal-ov glass" id="calOv">
-  <h4>어르신 팔 높이 맞춤 보정</h4>
-  <p id="calMsg">편안하게 올릴 수 있는 높이까지 팔을 든 뒤 저장을 눌러 주세요.</p>
-  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-    <button class="fbtn mint" id="calSaveBtn" type="button">이 높이로 저장</button>
-    <button class="fbtn" id="calResetBtn" type="button">표준 초기화</button>
-    <button class="fbtn" id="calCloseBtn" type="button">닫기</button>
   </div>
 </div>
 
@@ -526,8 +546,10 @@ body:has(.play-wrap.on #fOrb) .play-top,body:has(.play-wrap.on #mCue) .play-top{
       <div class="sec-t">참여 형태 · 빠른 도구</div>
       <div class="seg" id="modeSeg" style="margin-bottom:8px">
         <button data-v="auto" class="on">1·2인 자동</button>
+        <button data-v="trio">3인까지</button>
         <button data-v="group">단체 체조</button>
       </div>
+      <p class="sec-note" style="margin:0 0 10px">함께하실 때는 의자를 1m 넘게 띄워 주세요. 이름표 두 개를 차례로 누르면 성함이 서로 바뀝니다.<br><b id="fpsInfo"></b></p>
       <div style="display:flex;gap:6px">
         <button class="fbtn" id="dkVoice" type="button" style="flex:1">음성 켜짐</button>
         <button class="fbtn" id="fsBtn" type="button" style="flex:1">전체 화면</button>
@@ -552,7 +574,7 @@ body:has(.play-wrap.on #fOrb) .play-top,body:has(.play-wrap.on #mCue) .play-top{
         기관명: <b id="repCenter">노디온 데이케어센터</b> · 작성일: <b id="repDate"></b>
       </div>
       <table class="logtbl">
-        <thead><tr><th>시각</th><th>참여</th><th>프로그램</th><th>수행 내용</th></tr></thead>
+        <thead><tr><th>때</th><th>참여</th><th>프로그램</th><th>수행 내용</th></tr></thead>
         <tbody id="logTbody"></tbody>
       </table>
       <p style="font-size:11.5px;color:var(--txt-muted);line-height:1.5;margin:10px 0 0">
@@ -578,6 +600,6 @@ body:has(.play-wrap.on #fOrb) .play-top,body:has(.play-wrap.on #mCue) .play-top{
   </div></div>
   <p class="ng-biz">노디온(상호 나른랩스) · 대표 이완수 · 사업자등록번호 554-65-00786 · 통신판매업신고 제2025-경북구미-0614호<br>경상북도 구미시 산동읍 신당3로 43 · naruunlabs@gmail.com</p>
 </div>
-<script type="module" src="./js/app.js?v=1229d"></script>
+<script type="module" src="./js/app.js?v=1230a"></script>
 </body>
 </html>

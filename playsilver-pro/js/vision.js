@@ -1,4 +1,5 @@
 
+import { Crew, liftY } from './crew.js?v=1230a';
 const BUNDLE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/vision_bundle.mjs';
 const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/wasm';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
@@ -6,7 +7,8 @@ const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/p
 export const W = 1280, H = 720;
 const ARM_BONES = [[11, 13], [13, 15], [12, 14], [14, 16], [11, 12]];
 const JOINT_IDS = [11, 12, 13, 14, 15, 16];
-export const PCOL = ['#10B981', '#06B6D4'];
+export const PCOL = ['#10B981', '#F59E0B', '#0284C7'];
+const GRAY = '#94A3B8', colOf = k => PCOL[k?.c ?? -1] || GRAY;
 
 export class SilverVision {
   constructor(video) {
@@ -17,31 +19,12 @@ export class SilverVision {
     this.lm = null;
     this.lastVT = -1;
     this.persons = [];
-    this.armTopY = 140;
-    this.armBotY = 580;
-    this._smoothAngle = 0;
-    this._smoothSym = 96;
-    this._prevWrists = null;
-    this._motionEma = 0;
+    this.crew = new Crew(2);
+    this.np = this.wantPoses();
+    this.fake = null;
   }
 
-  setCalibration(topY) {
-    this.armTopY = Math.max(120, Math.min(440, topY || 140));
-  }
-
-  currentRawHandY() {
-    if (this.persons.length) {
-      const P = this.persons[0];
-      return Math.min(P[15]?.y ?? 380, P[16]?.y ?? 380);
-    }
-    return 360;
-  }
-
-  mapY(rawY) {
-    if (this.armTopY <= 150) return rawY;
-    const t = (rawY - this.armTopY) / Math.max(120, this.armBotY - this.armTopY);
-    return Math.max(95, Math.min(H - 60, 130 + t * (this.armBotY - 130)));
-  }
+  mapY(y, k) { return liftY(k, y); }
 
   async startCamera() {
     if (this.camOn || this.loading) return this.camOn;
@@ -55,9 +38,9 @@ export class SilverVision {
         const { PoseLandmarker, FilesetResolver } = await import(BUNDLE);
         const vision = await FilesetResolver.forVisionTasks(WASM);
         try {
-          this.lm = await PoseLandmarker.createFromOptions(vision, { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numPoses: 2 });
+          this.lm = await PoseLandmarker.createFromOptions(vision, { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numPoses: this.np });
         } catch (e) {
-          this.lm = await PoseLandmarker.createFromOptions(vision, { baseOptions: { modelAssetPath: MODEL, delegate: 'CPU' }, runningMode: 'VIDEO', numPoses: 2 });
+          this.lm = await PoseLandmarker.createFromOptions(vision, { baseOptions: { modelAssetPath: MODEL, delegate: 'CPU' }, runningMode: 'VIDEO', numPoses: this.np });
         }
       }
       this.camOn = true;
@@ -78,61 +61,20 @@ export class SilverVision {
   }
 
   update(nowMs) {
-    if (this.camOn && this.lm && this.video.readyState >= 2) {
-      if (this.video.currentTime !== this.lastVT) {
-        this.lastVT = this.video.currentTime;
-        const r = this.lm.detectForVideo(this.video, nowMs);
-        const vw = this.video.videoWidth, vh = this.video.videoHeight;
-        const sc = H / vh, offX = (W - vw * sc) / 2;
-        const raw = (r.landmarks || []).map(L => L.map(p => ({ x: offX + (1 - p.x) * vw * sc, y: p.y * H, v: p.visibility ?? 1 })));
-        this.persons = raw.sort((a, b) => ((a[11].x + a[12].x) / 2) - ((b[11].x + b[12].x) / 2));
-        this._updateMetrics();
-      }
-    } else {
-      this.persons = [];
-    }
+    if (this.fake) this.crew.feed(this.fake(nowMs), nowMs);
+    else if (this.camOn && this.lm && this.video.readyState >= 2 && this.video.currentTime !== this.lastVT) {
+      this.lastVT = this.video.currentTime;
+      this._tunePoses();
+      const r = this.lm.detectForVideo(this.video, nowMs);
+      const vw = this.video.videoWidth, vh = this.video.videoHeight;
+      const sc = H / vh, offX = (W - vw * sc) / 2;
+      this.crew.feed((r.landmarks || []).map(L => L.map(p => ({ x: offX + (1 - p.x) * vw * sc, y: p.y * H, v: p.visibility ?? 1 }))), nowMs);
+    } else this.crew.tick(nowMs / 1000);
+    this.persons = this.crew.list().map(k => k.L);
   }
 
-  _updateMetrics() {
-    if (!this.persons.length) return;
-    const P = this.persons[0];
-    const calcArmDeg = (sh, el, wr) => {
-      if (!sh || !wr) return 0;
-      const dx = wr.x - sh.x;
-      const dy = wr.y - sh.y;
-      const len = Math.hypot(dx, dy);
-      if (len < 12) return 0;
-
-      const cosA = Math.max(-1, Math.min(1, dy / len));
-      return Math.round((Math.acos(cosA) * 180) / Math.PI);
-    };
-    const lDeg = calcArmDeg(P[11], P[13], P[15]);
-    const rDeg = calcArmDeg(P[12], P[14], P[16]);
-    const topDeg = Math.max(lDeg, rDeg);
-    this._smoothAngle = this._smoothAngle ? this._smoothAngle * 0.82 + topDeg * 0.18 : topDeg;
-
-    const shW = Math.max(40, Math.abs(P[11].x - P[12].x));
-    const shDiff = Math.abs(P[11].y - P[12].y) / shW;
-    const armDiff = Math.abs(lDeg - rDeg) / 180;
-    const rawSym = Math.max(70, Math.min(100, Math.round(100 - shDiff * 42 - armDiff * 24)));
-    this._smoothSym = this._smoothSym * 0.86 + rawSym * 0.14;
-
-    const curW = [P[15].x, P[15].y, P[16].x, P[16].y];
-    if (this._prevWrists) {
-      const mv = Math.hypot(curW[0] - this._prevWrists[0], curW[1] - this._prevWrists[1]) +
-                 Math.hypot(curW[2] - this._prevWrists[2], curW[3] - this._prevWrists[3]);
-      this._motionEma = this._motionEma * 0.85 + mv * 0.15;
-    }
-    this._prevWrists = curW;
-  }
-
-  getMetrics() {
-    if (!this.persons.length) return { angle: 0, symmetry: 0, rhythm: '대기', active: false };
-    const angle = Math.max(0, Math.min(175, Math.round(this._smoothAngle)));
-    const symmetry = Math.max(70, Math.min(100, Math.round(this._smoothSym)));
-    const rhythm = this._motionEma < 2.2 ? '안정' : this._motionEma < 18 ? '부드러움' : '활발';
-    return { angle, symmetry, rhythm, active: true };
-  }
+  wantPoses() { const c = this.crew; return Math.min(4, (c.locked ? Math.max(1, c.team.length) : c.max) + 1); }
+  _tunePoses() { const n = this.wantPoses(); if (n !== this.np && this.lm) { this.np = n; this.lm.setOptions({ numPoses: n }); } }
 
   get playerCount() { return this.persons.length; }
 
@@ -146,27 +88,23 @@ export class SilverVision {
         if (idx && (idx.v ?? 1) > 0.35 && Math.hypot(idx.x - w.x, idx.y - w.y) < 120) {
           x = w.x + (idx.x - w.x) * 0.45; y = w.y + (idx.y - w.y) * 0.45;
         }
-        out.push({ x, y: this.mapY(y), rawY: y, side, p: pi });
+        out.push({ x, y: this.mapY(y, P.k), rawY: y, side, p: pi, k: P.k });
       }
     });
     return out;
   }
 
-  checkStretch(id) {
-    if (!this.persons.length) return false;
-    return this.persons.some(P => {
-      const shY = (P[11].y + P[12].y) / 2;
-      const shW = Math.max(40, Math.abs(P[11].x - P[12].x));
-      const lY = this.mapY(P[15].y), rY = this.mapY(P[16].y);
-      const upLine = Math.min(shY - shW * 0.15, 310);
-      if (id === 'both_up') return lY < upLine && rY < upLine;
-      if (id === 'open') return Math.abs(P[15].x - P[16].x) > shW * 1.8;
-      if (id === 'right_up') return lY < upLine || rY < upLine;
-      if (id === 'left_up') return lY < upLine || rY < upLine;
-      if (id === 'clap') return Math.hypot(P[15].x - P[16].x, P[15].y - P[16].y) < shW * 0.72;
-      if (id === 'tilt') return Math.abs(P[11].y - P[12].y) > shW * 0.15;
-      return false;
-    });
+  poseOf(k, id) {
+    const P = k?.L; if (!P) return false;
+    const S = k.size, sy = (P[11].y + P[12].y) / 2, reach = k.reach ?? 1, need = reach > 0.15 ? reach * 0.7 : reach - 0.1;
+    const a = P[15], b = P[16], up = w => (sy - w.y) / S > need;
+    if (id === 'both_up') return up(a) && up(b);
+    if (id === 'right_up' || id === 'left_up') return up(a) || up(b);
+    if (id === 'open') return Math.abs(a.x - b.x) > S * 1.8;
+    if (id === 'shoulder') return [a, b].every(w => [P[11], P[12]].some(s => Math.hypot(w.x - s.x, w.y - s.y) < S * 0.62)) && Math.abs(a.x - b.x) > S * 0.3;
+    if (id === 'clap') return Math.hypot(a.x - b.x, a.y - b.y) < S * 0.72 && Math.min(a.y, b.y) < sy + S * 1.35;
+    if (id === 'tilt') return Math.abs(P[11].y - P[12].y) > S * 0.15;
+    return false;
   }
 
   drawSelectTracking(g, t = 0, hoverProg = 0) {
@@ -174,7 +112,7 @@ export class SilverVision {
       for (const ji of [11, 12, 15, 16]) {
         const pt = P[ji];
         if (!pt || (pt.v ?? 1) < 0.32) continue;
-        const y = ji >= 15 ? this.mapY(pt.y) : pt.y;
+        const y = ji >= 15 ? this.mapY(pt.y, P.k) : pt.y;
         g.save();
         g.beginPath(); g.arc(pt.x, y, 10, 0, Math.PI * 2);
         g.fillStyle = 'rgba(52,211,153,0.22)'; g.fill();
@@ -186,7 +124,7 @@ export class SilverVision {
       }
     });
     for (const h of this.hands()) {
-      const col = PCOL[h.p % 2];
+      const col = colOf(h.k);
       const rad = 42 + Math.sin(t * 3) * 1.8;
       g.save(); g.translate(h.x, h.y);
       g.beginPath(); g.arc(0, 0, rad, 0, Math.PI * 2);
@@ -200,8 +138,8 @@ export class SilverVision {
   }
 
   drawBiometricSkeleton(g, t = 0) {
-    this.persons.forEach((P, pi) => {
-      const col = PCOL[pi % 2];
+    this.persons.forEach(P => {
+      const col = colOf(P.k);
       g.save();
       g.strokeStyle = col;
       g.lineWidth = 3;
@@ -213,8 +151,8 @@ export class SilverVision {
       for (const [a, b] of ARM_BONES) {
         const pa = P[a], pb = P[b];
         if (!pa || !pb || (pa.v ?? 1) < 0.3 || (pb.v ?? 1) < 0.3) continue;
-        g.moveTo(pa.x, a >= 15 ? this.mapY(pa.y) : pa.y);
-        g.lineTo(pb.x, b >= 15 ? this.mapY(pb.y) : pb.y);
+        g.moveTo(pa.x, a >= 15 ? this.mapY(pa.y, P.k) : pa.y);
+        g.lineTo(pb.x, b >= 15 ? this.mapY(pb.y, P.k) : pb.y);
       }
       g.stroke();
       g.restore();
@@ -222,7 +160,7 @@ export class SilverVision {
       for (const ji of JOINT_IDS) {
         const pt = P[ji];
         if (!pt || (pt.v ?? 1) < 0.3) continue;
-        const y = ji >= 15 ? this.mapY(pt.y) : pt.y;
+        const y = ji >= 15 ? this.mapY(pt.y, P.k) : pt.y;
         const pulse = 1 + Math.sin(t * 4 + ji) * 0.12;
         g.save();
         g.beginPath(); g.arc(pt.x, y, 10 * pulse, 0, Math.PI * 2);
@@ -237,15 +175,16 @@ export class SilverVision {
     });
   }
 
-  drawStretchArc(g, moveId, ok, t = 0) {
-    this.persons.forEach((P, pi) => {
+  drawStretchArc(g, moveId, okOf, t = 0, solo = true) {
+    this.persons.forEach(P => {
+      const ok = okOf(P.k);
       const shL = P[11], shR = P[12];
       if (!shL || !shR) return;
       const cx = (shL.x + shR.x) / 2;
       const shY = (shL.y + shR.y) / 2;
-      const shW = Math.max(85, Math.abs(shL.x - shR.x));
-      const r = Math.max(118, shW * 1.15);
-      const col = ok ? '#34D399' : (pi === 0 ? '#5EEAD4' : '#38BDF8');
+      const shW = Math.max(solo ? 85 : 50, P.k.size);
+      const r = Math.max(solo ? 118 : 70, shW * 1.15);
+      const col = ok ? '#34D399' : (solo ? '#5EEAD4' : colOf(P.k));
 
       g.save();
       g.strokeStyle = col;
@@ -268,11 +207,14 @@ export class SilverVision {
         g.lineTo(cx + r * 1.35, shY);
         g.stroke();
         g.setLineDash([]);
-        this._drawTargetRing(g, Math.max(360, cx - r * 1.25), shY, ok ? '#34D399' : '#FDE68A', ok, t);
+        this._drawTargetRing(g, Math.max(solo ? 360 : 60, cx - r * 1.25), shY, ok ? '#34D399' : '#FDE68A', ok, t);
         this._drawTargetRing(g, Math.min(W - 80, cx + r * 1.25), shY, ok ? '#34D399' : '#FDE68A', ok, t);
+      } else if (moveId === 'shoulder') {
+        g.setLineDash([]);
+        for (const s of [shL, shR]) this._drawTargetRing(g, s.x, s.y, ok ? '#34D399' : '#FDE68A', ok, t);
       } else if (moveId === 'clap') {
         g.beginPath();
-        g.arc(cx, shY + 10, 56, 0, Math.PI * 2);
+        g.arc(cx, shY + 10, solo ? 56 : 42, 0, Math.PI * 2);
         g.stroke();
         g.setLineDash([]);
         this._drawTargetRing(g, cx, shY + 10, ok ? '#34D399' : '#FDE68A', ok, t);
@@ -301,7 +243,7 @@ export class SilverVision {
 
   drawHands(g, t = 0) {
     for (const h of this.hands()) {
-      const col = PCOL[h.p % 2];
+      const col = colOf(h.k);
       g.save(); g.translate(h.x, h.y);
       g.shadowColor = col; g.shadowBlur = 14;
       g.beginPath(); g.arc(0, 0, 32, 0, Math.PI * 2);
