@@ -83,9 +83,9 @@
       if (served.length && this.guests[this.focus].done) this.focus = Math.max(0, this.guests.findIndex(g => !g.done));
       this.turns--; this.used++; const all = this.guests.every(g => g.done);
       const lines = rows.length + cols.length, gain = []; const add = (key, n, why) => { if (n) { this.bonus[key] += n; this.score += n; gain.push([n, why]); } };
-      for (const i of served) add('drink', 100, MENU[this.guests[i].menu].name + ' 완성'); if (served.some(i => this.guests[i].rush >= this.used)) add('rush', 60, '급한 손님 먼저');
-      if (lines && pours.every(p => p.to >= 0)) add('clean', 30, '버린 재료 없음'); if (lines > 1) add('multi', 50, '두 줄 한 번에');
-      if (all) add('fast', this.turns * 20, `남은 횟수 ${this.turns}번`);
+      for (const i of served) add('drink', 100, ''); if (served.some(i => this.guests[i].rush >= this.used)) add('rush', 60, '급한 손님');
+      if (lines && pours.every(p => p.to >= 0)) add('clean', 30, '깔끔'); if (lines > 1) add('multi', 50, '두 줄');
+      if (all) add('fast', this.turns * 20, '빨리');
       if (this.turns <= 0 || all) this.over = true;
       else { this.deal(k); if (!this.opts.some(o => this.anyFit(o))) this.over = true; }
       return { cells, pours, served, lines, gain, all };

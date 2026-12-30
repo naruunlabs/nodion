@@ -1,13 +1,13 @@
 // 오늘의 불씨 · 캠핑 모드 규칙(화면과 분리)
 (function (root) {
   const GEAR = {
-    fan: { name: '부채', say: '작아진 불을 확 살려요' },
+    fan: { name: '부채', say: '불을 확!' },
     tarp: { name: '타프', say: '비를 막아요' },
-    screen: { name: '바람막이', say: '센 바람을 막아요' },
-    axe: { name: '도끼', say: '쪼갠 장작 3개를 만들어요' },
-    kettle: { name: '주전자', say: '따뜻한 차로 온기를 30 채워요' },
-    lantern: { name: '랜턴', say: '너구리를 쫓고 한동안 막아요' },
-    skewer: { name: '꼬챙이', say: '음식을 하나 더 같이 구워요', passive: true }
+    screen: { name: '바람막이', say: '바람을 막아요' },
+    axe: { name: '도끼', say: '장작 +3' },
+    kettle: { name: '주전자', say: '온기 +30' },
+    lantern: { name: '랜턴', say: '너구리를 막아요' },
+    skewer: { name: '꼬챙이', say: '꼬치 +1', passive: true }
   };
   const FOOD = ['마시멜로', '소시지', '옥수수'], CFG = { K: 4, len: 70, nights: 7, golden: 1, burnt: 1.5, cook: 8, shield: 15, lantern: 25, thief: 5, warn: 4, cold: 10, hot: 4, heal: 2.2, pick: 13, storm: .8, storm0: 1 };
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
