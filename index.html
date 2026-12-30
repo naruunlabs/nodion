@@ -85,6 +85,7 @@ src="https://www.facebook.com/tr?id=1364933702413818&ev=PageView&noscript=1"
 .panel[hidden]{display:none}
 .panel-media{overflow:hidden;border-radius:20px;background:#E9EDF3;aspect-ratio:16/10}
 .panel-media video{width:100%;height:100%;object-fit:cover}
+.media-wrap{min-width:0}.media-note{display:block;margin-top:8px;font-size:12px;color:#64708A}
 .panel-copy h2{font-size:38px;font-weight:900;line-height:1.15;letter-spacing:-.04em}
 .panel-copy h2 img{width:min(100%,360px);height:auto;margin-left:-3px}
 .panel-copy h2 small{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--muted)}
@@ -396,7 +397,7 @@ a.trial-cta:hover{background:#b90e25}
 <div class="home-panels" id="panels">
 <div class="pick-intro"><h2>프로그램을 선택해 자세히 알아보세요</h2></div><div class="index-book"><nav class="tabs" aria-label="제품 설명 고르기"><div><a class="tab pick-kick" href="#kick"><strong>킥</strong><small>발차기 훈련</small><em><span class="pick-more">자세히 보기</span><span class="pick-chosen">✓ 선택됨</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></em></a><a class="tab pick-jump" href="#jump"><strong>점프</strong><small>줄넘기 훈련</small><em><span class="pick-more">자세히 보기</span><span class="pick-chosen">✓ 선택됨</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></em></a><a class="tab pick-poomsae" href="#poomsae"><strong>품새</strong><small>품새 훈련</small><em><span class="pick-more">자세히 보기</span><span class="pick-chosen">✓ 선택됨</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></em></a></div><div><a class="tab pick-fun" href="#fun"><strong>펀</strong><small>체험·놀이</small><em><span class="pick-more">자세히 보기</span><span class="pick-chosen">✓ 선택됨</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></em></a><a class="tab pick-kids" href="#kids"><strong>키즈</strong><small>유아 교육</small><em><span class="pick-more">자세히 보기</span><span class="pick-chosen">✓ 선택됨</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></em></a><a class="tab pick-silver" href="#silver"><strong>실버</strong><small>시니어 운동</small><em><span class="pick-more">자세히 보기</span><span class="pick-chosen">✓ 선택됨</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></em></a></div></nav>
 <section class="panel panel-kick" id="kick" aria-labelledby="pt-kick">
-  <div class="panel-media"><video data-src="assets/homepage/20261222-sports/kick-hero-bright.mp4" poster="assets/homepage/20261222-sports/kick-hero-bright.jpg" muted loop playsinline preload="none" aria-label="노디온스포츠 킥으로 발차기, 격파, 겨루기를 하는 모습"></video></div>
+  <div class="media-wrap"><div class="panel-media"><video data-src="assets/homepage/20261230-sports/kick-hero.mp4" poster="assets/homepage/20261230-sports/kick-hero.jpg" muted loop playsinline preload="none" aria-label="노디온스포츠 킥으로 발차기, 격파, 겨루기를 하는 실제 프로그램 화면"></video></div><small class="media-note">AI 생성 인물 · 실제 프로그램 화면</small></div>
   <div class="panel-copy">
     <h2 id="pt-kick"><img src="nodionsports-kick-line.svg" alt="노디온스포츠 킥" width="934" height="140"></h2>
     <p class="panel-say">발차기를 재고, 격파와 겨루기로 이어집니다.</p><p>태블릿 앞에 서서 차면 바로 점수가 나옵니다. 두 명이 서면 대결이 됩니다.</p>
@@ -410,7 +411,7 @@ a.trial-cta:hover{background:#b90e25}
   </div>
 </section>
 <section class="panel panel-jump" id="jump" aria-labelledby="pt-jump">
-  <div class="panel-media"><video data-src="assets/homepage/20261222-sports/jump-class-bright.mp4" poster="assets/homepage/20261222-sports/jump-class-bright.jpg" muted loop playsinline preload="none" aria-label="노디온스포츠 점프로 반 전체가 줄넘기하는 모습"></video></div>
+  <div class="media-wrap"><div class="panel-media"><video data-src="assets/homepage/20261230-sports/jump-solo.mp4" poster="assets/homepage/20261230-sports/jump-solo.jpg" muted loop playsinline preload="none" aria-label="노디온스포츠 점프가 줄넘기 횟수를 세는 실제 프로그램 화면"></video></div><small class="media-note">AI 생성 인물 · 실제 프로그램 화면</small></div>
   <div class="panel-copy">
     <h2 id="pt-jump"><img src="nodionsports-jump-line.svg" alt="노디온스포츠 점프" width="958" height="140"></h2>
     <p class="panel-say">줄넘기를 세고, 음악에 맞춰 함께 뜁니다.</p><p>혼자 기록을 재고, 둘이 겨루고, 반 전체가 리듬에 맞춰 뜁니다.</p>
@@ -424,7 +425,7 @@ a.trial-cta:hover{background:#b90e25}
   </div>
 </section>
 <section class="panel panel-poomsae" id="poomsae" aria-labelledby="pt-poomsae">
-  <div class="panel-media"><video data-src="assets/homepage/20261222-sports/poomsae-overview-v4.mp4" poster="assets/homepage/20261222-sports/poomsae-overview-v4.jpg" muted loop playsinline preload="none" aria-label="노디온스포츠 품새로 태극 품새를 하는 모습"></video></div>
+  <div class="media-wrap"><div class="panel-media"><video data-src="assets/homepage/20261230-poomsae/poomsae-solo.mp4" poster="assets/homepage/20261230-poomsae/poomsae-solo.jpg" muted loop playsinline preload="none" aria-label="노디온스포츠 품새가 태극 1장 동작을 인식하고 판정하는 실제 프로그램 화면"></video></div><small class="media-note">AI 생성 인물 · 실제 프로그램 화면</small></div>
   <div class="panel-copy">
     <h2 id="pt-poomsae"><img src="nodionsports-poomsae-line.svg" alt="노디온스포츠 품새" width="1101" height="140"></h2>
     <p class="panel-say">로봇이 보여 주고, 카메라가 동작을 확인합니다.</p><p>손짓으로 품새를 고르고 시작합니다. 어느 동작이 달랐는지 바로 알 수 있습니다.</p>
