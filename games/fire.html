@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>오늘의 불씨</title>
 <meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0e1418">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#101a2c;touch-action:none;user-select:none;-webkit-user-select:none}
 body{font:600 16px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#f7e9d3}
@@ -14,8 +14,8 @@ canvas{position:fixed;left:0;top:0}#bg,#fx{width:100%;height:100%}
 #pan{position:fixed;top:70px;right:14px;width:min(290px,calc(100% - 28px));background:#0b1220ee;border-radius:18px;padding:16px;z-index:4}label{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:10px;min-height:44px}input{width:100%;accent-color:#f0a04b;height:30px}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 2px}.seg button{border:0;border-radius:10px;min-height:44px;background:#ffffff1c;color:inherit;font:inherit;font-size:14px;cursor:pointer}.seg .on{background:#f0a04b;color:#1a1208}
 #tip{position:fixed;left:0;right:0;top:19%;text-align:center;font-size:19px;padding:0 24px;pointer-events:none;transition:opacity 1.2s;z-index:2;text-shadow:0 1px 6px #000a}
-#intro{position:fixed;inset:0;display:grid;place-items:center;z-index:9;text-align:center;align-content:start;padding-top:13vh;transition:opacity 1.2s}h1{font-size:44px;line-height:1.1;margin:0 0 12px;font-weight:300;letter-spacing:-.02em}#intro p{margin:0;font-size:17px}
-#card{position:fixed;inset:0;background:#0b1220d9;display:grid;place-items:center;align-content:center;gap:16px;z-index:10;padding:18px}#card img{max-width:min(86vw,560px);max-height:66vh;border:10px solid #fbf3e4;border-bottom-width:44px;border-radius:3px;rotate:-1.5deg}#card div{display:flex;gap:10px}#card button,#card a{border:0;border-radius:14px;background:#f0a04b;color:#1a1208;font:inherit;min-height:48px;padding:12px 22px;text-decoration:none;cursor:pointer}
+#intro{position:fixed;inset:0;display:grid;place-items:center;z-index:9;text-align:center;align-content:start;padding-top:calc(var(--h)*0.13);transition:opacity 1.2s}h1{font-size:44px;line-height:1.1;margin:0 0 12px;font-weight:300;letter-spacing:-.02em}#intro p{margin:0;font-size:17px}
+#card{position:fixed;inset:0;background:#0b1220d9;display:grid;place-items:center;align-content:center;gap:16px;z-index:10;padding:18px}#card img{max-width:min(86vw,560px);max-height:calc(var(--h)*0.66);border:10px solid #fbf3e4;border-bottom-width:44px;border-radius:3px;rotate:-1.5deg}#card div{display:flex;gap:10px}#card button,#card a{border:0;border-radius:14px;background:#f0a04b;color:#1a1208;font:inherit;min-height:48px;padding:12px 22px;text-decoration:none;cursor:pointer}
 .mode{display:block;width:min(310px,82vw);margin:12px auto 0;border:0;border-radius:20px;padding:16px 18px;font:inherit;text-align:left;cursor:pointer;background:#0b1220c9;color:inherit}.mode b{display:block;font-size:22px}.mode.hot{background:#f0a04b;color:#1a1208}
 #pop{position:fixed;left:0;right:0;top:37%;text-align:center;font-size:19px;font-weight:800;color:#ffe3a6;text-shadow:0 2px 6px #000;pointer-events:none;z-index:6;opacity:0}
 .camping #bl,.camping #ph,.camping #se,.camping #tip{display:none}.camping .wood{position:relative}.camping .wood::after{content:attr(data-n);position:absolute;top:-6px;right:-4px;min-width:28px;height:28px;border-radius:14px;background:#ffd98a;color:#1a1208;font-weight:900;font-size:16px;line-height:28px}
@@ -33,7 +33,7 @@ canvas{position:fixed;left:0;top:0}#bg,#fx{width:100%;height:100%}
 #dark{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:11}
 [hidden]{display:none!important}button:focus-visible{outline:3px solid #f0a04b;outline-offset:2px}
 .held{position:fixed;left:0;top:0;pointer-events:none;z-index:8;width:130px}
-</style><link rel="stylesheet" href="phone.css"><script src="pwa.js" defer></script></head><body>
+</style><link rel="stylesheet" href="phone.css"><script src="fit.js"></script><script src="pwa.js" defer></script></head><body>
 <canvas id="bg"></canvas><canvas id="fl"></canvas><canvas id="fx" aria-label="호숫가 모닥불"></canvas>
 <div id="tip"></div>
 <div class="top ui"><button class="ic" id="bl" aria-label="바람 불어넣기"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h6"/></svg></button><button class="ic" id="ph" aria-label="엽서 찍기"><svg viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg></button><button class="ic" id="se" aria-label="소리와 자동 설정"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button class="ic" id="ho" aria-label="처음으로"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></button></div>
@@ -52,8 +52,9 @@ const pref = (() => { try { return JSON.parse(localStorage.getItem('fire-v3') ||
 Object.assign(snd.vol, pref.vol || {}); f.auto = pref.auto === undefined ? 'mid' : pref.auto; for (const k of ['fire', 'water', 'rain']) { const e = $('v-' + k); e.value = snd.vol[k]; e.oninput = () => { snd.set(k, +e.value); store(); }; }
 
 function size() { pr = Math.min(1.6, devicePixelRatio || 1); W = document.body.clientWidth; H = document.body.clientHeight; OX = document.body.getBoundingClientRect().left; for (const c of [bg, fx]) { c.width = W * pr; c.height = H * pr; } B.setTransform(pr, 0, 0, pr, 0, 0); X.setTransform(pr, 0, 0, pr, 0, 0); U = Math.min(W * .235, H * .15); cx = W / 2; cy = H * (camp && camp.on ? .69 : .73); paint(); flameSize(); }
+const LAKE = ['lake0', 'lake1'].map(n => { const i = new Image(); i.onload = () => { if (W) paint(); }; i.src = `img/${n}.jpg`; return i; });
 function paint() {
-  base = [0, 1].map(k => { const c = document.createElement('canvas'); c.width = W * pr; c.height = H * pr; const g = c.getContext('2d'); g.scale(pr, pr); const hz = H * .5, s = g.createLinearGradient(0, 0, 0, hz);
+  base = [0, 1].map(k => { const c = document.createElement('canvas'); c.width = W * pr; c.height = H * pr; const g = c.getContext('2d'); g.scale(pr, pr); const L = LAKE[k]; if (L.complete && L.width) { const dw = Math.max(W, H * .5); g.drawImage(L, (W - dw) / 2, 0, dw, H); return c; } const hz = H * .5, s = g.createLinearGradient(0, 0, 0, hz);
     (k ? ['#0a1226', '#13213d', '#243a58'] : ['#2b3a63', '#8a5a78', '#e59a6c']).forEach((q, i) => s.addColorStop(i / 2, q)); g.fillStyle = s; g.fillRect(0, 0, W, hz);
     if (k) for (let i = 0; i < 190; i++) { const y = hash(i + 9) ** 1.4 * hz * .92; g.globalAlpha = .25 + hash(i * 3) * .75; g.fillStyle = hash(i * 7) > .8 ? '#ffe3b8' : '#dfe9ff'; g.beginPath(); g.arc(hash(i) * W, y, .5 + hash(i * 5) * 1.1, 0, 7); g.fill(); } g.globalAlpha = 1;
     const range = (y, a, fq, sd, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, hz); for (let x = 0; x <= W + 6; x += 6) { const n = Math.sin(x / W * fq + sd) * .5 + Math.sin(x / W * fq * 2.7 + sd * 3) * .27 + Math.sin(x / W * fq * 6.1 + sd) * .12; g.lineTo(x, y - n * a); } g.lineTo(W, hz); g.fill(); };

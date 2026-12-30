@@ -1,35 +1,18 @@
-// 작은 카페 그림(SVG). 손님, 재료, 남기고 간 물건
+// 작은 카페 그림. 그림은 sim/art 에서 구운 img/ 파일(좌표는 360×190 그림 기준)
 (function () {
-  const C = { coffee: '#4a2c1d', water: '#6fc3d8', milk: '#fffaf0', choco: '#a8552f', berry: '#e5486a' };
-  const icon = {
-    coffee: '<ellipse cx="12" cy="12" rx="6" ry="8" transform="rotate(35 12 12)" fill="#c08a5c"/><path d="M8 17q5-4 3-6t5-4" fill="none" stroke="#4a2c1d" stroke-width="1.8"/>',
-    water: '<path d="M12 4c4 5 6 7.500 6 10a6 6 0 0 1-12 0c0-2.500 2-5 6-10z" fill="#e8fbff"/>',
-    milk: '<path d="M8 9l2-4h4l2 4v10H8z" fill="#5aa0c8"/><rect x="8" y="12" width="8" height="4" fill="#fff"/>',
-    choco: '<g fill="#5b2a14"><rect x="6" y="6" width="5.300" height="5.300" rx="1"/><rect x="12.700" y="6" width="5.300" height="5.300" rx="1"/><rect x="6" y="12.700" width="5.300" height="5.300" rx="1"/><rect x="12.700" y="12.700" width="5.300" height="5.300" rx="1"/></g>',
-    berry: '<path d="M12 20c-5-3-7-7-6-10 1-2.500 4-2 6-1 2-1 5-1.500 6 1 1 3-1 7-6 10z" fill="#ffd9df"/><path d="M8 8l4-3 4 3-4 2z" fill="#4f8a4a"/>'
-  };
-  const face = (skin, eyes = 1) => `<rect x="-15" y="-46" width="30" height="34" rx="15" fill="${skin}"/>${eyes ? '<circle cx="-5" cy="-29" r="1.900" fill="#3a2417"/><circle cx="5" cy="-29" r="1.900" fill="#3a2417"/>' : ''}<circle cx="-9" cy="-23" r="2.800" fill="#f08a6b88"/><circle cx="9" cy="-23" r="2.800" fill="#f08a6b88"/><path class="m0" d="M-3-22q3 2 6 0" stroke="#3a2417" stroke-width="1.600" fill="none" stroke-linecap="round"/><path class="m1" d="M-5-23q5 7 10 0z" fill="#8c2f2a"/>`;
-  const body = c => `<path d="M-22 6v-10q0-14 22-14t22 14v10z" fill="${c}"/>`;
-  const who = {
-    granny: { name: '할머니', svg: body('#7f9f6b') + '<circle cx="0" cy="-51" r="9" fill="#d9d5cf"/><path d="M-18-28q-2-22 18-22t18 22l-4-8q-14 0-20-6-4 6-8 6z" fill="#d9d5cf"/>' + face('#f1c9a5').replace('height="34"', 'height="32"') + '<path d="M-16-32q0-17 16-17t16 17q-8-1-16-8-7 7-16 8z" fill="#e6e2dc"/><g fill="none" stroke="#6b4a35" stroke-width="1.400"><circle cx="-5" cy="-29" r="4.500"/><circle cx="5" cy="-29" r="4.500"/></g>' },
-    student: { name: '학생', svg: body('#35618e') + '<path d="M-6-16l6 8 6-8z" fill="#fff"/>' + face('#f3cfae') + '<path d="M-17-28q-3-22 17-22t17 22l-4-9q-4 1-7-3-8 5-19 4z" fill="#33231b"/>' },
-    traveler: { name: '여행자', svg: body('#d9822b') + '<path d="M-12-15l4 20M12-15l-4 20" stroke="#6b3f1a" stroke-width="4"/>' + face('#d9a477') + '<ellipse cx="0" cy="-41" rx="25" ry="5" fill="#8a6a3c"/><path d="M-14-42q0-15 14-15t14 15z" fill="#a8844e"/>' },
-    painter: { name: '화가', svg: body('#b5446e') + face('#f3cfae') + '<path d="M-16-26q-4 14 0 18M16-26q4 14 0 18" stroke="#7a3e1d" stroke-width="6" stroke-linecap="round"/><path d="M-19-39q2-14 20-14 17 1 19 9-10 7-39 5z" fill="#c8362f"/><path d="M1-53v-5" stroke="#c8362f" stroke-width="3"/>' },
-    cat: { name: '고양이', svg: '<path d="M-19 6q0-26 19-26t19 26z" fill="#e8a04c"/><path d="M-17-38l2-15 11 8h8l11-8 2 15z" fill="#e8a04c"/><rect x="-18" y="-46" width="36" height="30" rx="15" fill="#e8a04c"/><path d="M-3-46v7M3-46v7M0-46v9" stroke="#b56a22" stroke-width="2.200"/><circle cx="-7" cy="-32" r="2.300" fill="#2c1c12"/><circle cx="7" cy="-32" r="2.300" fill="#2c1c12"/><path d="M-2-27h4l-2 2z" fill="#8c3b2a"/><path class="m0" d="M-4-23q2 2 4 0 2 2 4 0" fill="none" stroke="#2c1c12" stroke-width="1.500"/><path class="m1" d="M-4-24q4 6 8 0z" fill="#8c2f2a"/>' }
-  };
-  // 물건: [이름, 문장, 그림(카페 안 좌표 360×190)]
+  const C = { coffee: '#3a2015', water: '#4db4d6', milk: '#fbf5ea', choco: '#8f4a22', berry: '#d93445' };
+  const pic = (n, x, y, w, h) => `<image href="img/${n}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+  const who = {}; for (const [id, name] of [['granny', '할머니'], ['student', '학생'], ['traveler', '여행자'], ['painter', '화가'], ['cat', '고양이']]) who[id] = { name, svg: `<g class="m0">${pic('who_' + id, -32, -64, 64, 72)}</g><g class="m1">${pic('who_' + id + '_h', -32, -64, 64, 72)}</g>` };
+  // 손님이 남기고 간 물건: [이름, 문장, 그림]
   const gifts = {
-    granny: [['화분', '창가에 화분을 두고 갔어요', '<g transform="translate(0 -24)"><path d="M137 88h22l-3 18h-16z" fill="#c8623a"/><path d="M148 88q-16-8-12-24 12 4 12 18 2-20 14-24 2 20-14 30z" fill="#4f8a4a"/></g>'], ['뜨개 장식', '손수 뜬 장식을 창에 걸어 주었어요', '<g transform="translate(32 -116)"><path d="M8 140h64v9l-5 6-5-6-6 6-5-6-6 6-5-6-6 6-5-6-6 6-5-6-6 6-5-6z" fill="#e8b04a"/><path d="M8 144h64" stroke="#c8442b" stroke-width="3" stroke-dasharray="4 4"/></g>']],
-    student: [['책 몇 권', '다 읽은 책을 꽂아 두고 갔어요', '<g><rect x="222" y="37" width="8" height="25" fill="#35618e"/><rect x="231" y="33" width="7" height="29" fill="#e4572e"/><rect x="239" y="39" width="9" height="23" fill="#f3b63f"/><rect x="250" y="35" width="7" height="27" fill="#6a994e" transform="rotate(9 253 62)"/></g>'], ['전등', '밝으라고 전등을 달아 주었어요', '<path d="M343 30v22" stroke="#33231b" stroke-width="2.400"/><path d="M329 70q2-19 14-19t14 19z" fill="#f3b63f"/><ellipse cx="343" cy="71" rx="7" ry="3.500" fill="#fff6d6"/>']],
-    traveler: [['엽서', '먼 바다의 엽서를 붙이고 갔어요', '<g transform="rotate(-6 192 45)"><rect x="176" y="33" width="32" height="23" fill="#fff"/><rect x="178" y="35" width="28" height="19" fill="#6fc3d8"/><path d="M178 48q7-5 14 0t14 0v6h-28z" fill="#2b7f96"/><circle cx="199" cy="41" r="3" fill="#ffe08a"/></g>'], ['지구본', '가 본 곳을 표시한 지구본을 두고 갔어요', '<path d="M299 62h18M308 62v-5" stroke="#6b3f1a" stroke-width="3"/><circle cx="308" cy="44" r="13" fill="#5aa9c4"/><path d="M299 38q6-6 11-3 1 7-6 9zM309 50q7-4 10 0-3 6-8 6z" fill="#6a994e"/>']],
-    painter: [['그림', '카페를 그린 그림을 걸어 주었어요', '<g transform="translate(-2 -6) scale(1)"><rect x="172" y="66" width="48" height="36" fill="#8a5a2b"/><rect x="176" y="70" width="40" height="28" fill="#fbe3b5"/><path d="M181 95v-12l9-7 9 7v12z" fill="#e4572e"/><path d="M202 95v-9h9v9z" fill="#35618e"/></g>'], ['물감통', '붓이 꽂힌 물감통을 두고 갔어요', '<path d="M268 62v-16h16v16z" fill="#fff6e6"/><path d="M271 46l-3-16M276 46v-18M281 46l4-15" stroke="#8a5a2b" stroke-width="2.400"/><circle cx="268" cy="29" r="3" fill="#e4572e"/><circle cx="276" cy="27" r="3" fill="#35618e"/><circle cx="285" cy="30" r="3" fill="#f3b63f"/>']],
-    cat: [['방석', '자기 자리라며 방석을 물고 왔어요', '<g transform="translate(62 -46)"><ellipse cx="42" cy="139" rx="27" ry="6" fill="#b5446e"/><ellipse cx="42" cy="136" rx="21" ry="4" fill="#d9779a"/></g>'], ['실뭉치', '실뭉치를 선물로 두고 갔어요', '<g transform="translate(-248 -50)"><circle cx="300" cy="137" r="9" fill="#c8362f"/><path d="M293 134q7-5 14 1M292 139q8-3 15 1M308 142q9 4 14 0" stroke="#f08a80" stroke-width="1.600" fill="none"/></g>']]
+    granny: [['화분', '창가에 화분을 두고 갔어요', pic('pot', 128, 39, 38, 44)], ['뜨개 장식', '손수 뜬 장식을 창에 걸어 주었어요', pic('g_granny1', 36, 22, 72, 24)]],
+    student: [['책 몇 권', '다 읽은 책을 꽂아 두고 갔어요', pic('g_student0', 218, 28, 48, 38)], ['전등', '밝으라고 전등을 달아 주었어요', pic('g_student1', 324, 28, 36, 48)]],
+    traveler: [['엽서', '먼 바다의 엽서를 붙이고 갔어요', pic('g_traveler0', 172, 28, 42, 34)], ['지구본', '가 본 곳을 표시한 지구본을 두고 갔어요', pic('g_traveler1', 292, 26, 32, 38)]],
+    painter: [['그림', '카페를 그린 그림을 걸어 주었어요', pic('g_painter0', 166, 56, 56, 46)], ['물감통', '붓이 꽂힌 물감통을 두고 갔어요', pic('g_painter1', 262, 22, 30, 42)]],
+    cat: [['방석', '자기 자리라며 방석을 물고 왔어요', pic('g_cat0', 74, 82, 62, 24)], ['실뭉치', '실뭉치를 선물로 두고 갔어요', pic('g_cat1', 38, 74, 30, 26)]]
   };
-  window.CafeArt = { C, who, gifts, icon: i => `<svg viewBox="0 0 24 24" aria-hidden="true">${icon[i]}</svg>`,
-    room: (got, night, wall) => `<rect width="360" height="190" fill="${wall || '#efc78f'}"/><rect y="112" width="360" height="78" fill="#d79b5e"/><path d="M0 112h360" stroke="#b97b41" stroke-width="3"/>
-      <rect x="18" y="20" width="108" height="78" rx="4" fill="#8a4b2a"/><rect x="24" y="26" width="96" height="66" fill="${night ? '#27496b' : '#a9dbe0'}"/>${night ? '<circle cx="98" cy="42" r="8" fill="#fff3c9"/>' : '<circle cx="98" cy="42" r="9" fill="#fff6d6"/>'}<path d="M24 78q16-16 32-6t30-5 34 4v21H24z" fill="${night ? '#1d5a55' : '#77aa75'}"/><path d="M72 26v66M24 59h96" stroke="#8a4b2a" stroke-width="4"/><rect x="12" y="96" width="120" height="7" rx="2" fill="#8a4b2a"/>
-      <rect x="132" y="82" width="32" height="4" fill="#8a4b2a"/><rect x="214" y="62" width="112" height="6" rx="2" fill="#8a4b2a"/><path d="M226 68v8M314 68v8" stroke="#8a4b2a" stroke-width="4"/>
-      <path d="M270 0v0" /><g>${Object.entries(got).map(([w, n]) => gifts[w].slice(0, n).map((x, i) => `<g class="gift" data-g="${w}${i}">${x[2]}</g>`).join('')).join('')}</g>`,
-    counter: '<rect y="150" width="360" height="40" fill="#7b3f22"/><rect y="144" width="360" height="10" rx="2" fill="#a35a32"/><path d="M40 160v24M100 160v24M160 160v24M220 160v24M280 160v24M330 160v24" stroke="#6a3319" stroke-width="3"/>'
-  };
+  window.CafeArt = { C, who, gifts, bg: i => `url(img/t_${i}.jpg) center/cover`, tex: i => `img/t_${i}.jpg`,
+    room: (got, night, wall = 0) => `<svg x="0" y="-27" width="360" height="28" viewBox="0 0 360 12" preserveAspectRatio="none"><image href="img/room${wall}${night ? 'n' : ''}.jpg" width="360" height="190" preserveAspectRatio="none"/></svg><image href="img/room${wall}${night ? 'n' : ''}.jpg" width="360" height="190" preserveAspectRatio="none"/><g>${Object.entries(got).map(([w, n]) => gifts[w].slice(0, n).map((x, i) => `<g class="gift" data-g="${w}${i}">${x[2]}</g>`).join('')).join('')}</g>`,
+    counter: '<image href="img/counter.jpg" y="143" width="360" height="48" preserveAspectRatio="none"/>' };
+  for (const f of ['pot.webp', ...Object.keys(who).flatMap(i => [`who_${i}.webp`, `who_${i}_h.webp`]), ...Object.keys(C).map(i => `t_${i}.jpg`)]) new Image().src = 'img/' + f;
 })();
