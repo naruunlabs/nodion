@@ -1,0 +1,6 @@
+/* 모바일 세로 화면 기준. PC에서도 가운데에 폰 모양으로 보인다 */
+:root{--w:min(100vw,56dvh)}
+html{height:100%;overflow:hidden;background:#0e1418}
+body{position:relative;width:var(--w)!important;height:100dvh!important;margin:0 auto!important;overflow:hidden;transform:translateZ(0)}
+@media(max-aspect-ratio:7/10){:root{--w:100vw}}
+@media(orientation:landscape) and (max-height:480px){:root{--w:100vw}body::after{content:"폰을 세로로 돌려 주세요";position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#0e1418;color:#fff;font-size:20px}}
