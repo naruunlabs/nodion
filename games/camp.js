@@ -9,7 +9,7 @@ window.CampUI = function (api) {
   // 음식: 생것 → 노릇 → 탄 그림 세 장을 겹쳐 두고 익은 만큼 서서히 바꾼다
   const ST = ['raw', 'golden', 'burnt'], food = k => ST.map(n => `<img src="img/f${k}_${n}.webp" alt="" draggable="false">`).join(''), cl = v => Math.max(0, Math.min(1, v));
   const cook = (b, p) => { const m = b.firstChild.children; if (m.length < 3) return; m[1].style.opacity = cl((p - .25) / .7) ** 1.3; m[2].style.opacity = cl((p - CFG.golden - .22) / (CFG.burnt - CFG.golden - .22)); };
-  for (const n of ['raccoon', 'tarp', 'screen', 'lantern', ...[0, 1, 2].flatMap(k => ST.map(z => `f${k}_${z}`))]) new Image().src = `img/${n}.webp`;
+  for (const n of ['raccoon', 'lantern', ...[0, 1, 2].flatMap(k => ST.map(z => `f${k}_${z}`))]) new Image().src = `img/${n}.webp`;
   const el = document.createElement('div'); el.id = 'camp'; el.hidden = true; el.innerHTML = `
   <div id="c-top"><div class="cr"><b id="c-n"></b><span id="c-t"></span><b id="c-s"></b></div><div class="cr"><span>온기</span><div class="cb"><i id="c-w"></i></div></div></div>
   <div id="c-sky" hidden></div><div id="c-gear"></div>
@@ -37,10 +37,10 @@ window.CampUI = function (api) {
     if (on && e.type === 'pointerup' && d.near != null) { const { cx, cy, U } = api.geo(), s = sk[i]; if (Math.abs(s.x - cx) < U * .55) s.x = cx + (s.x < cx ? -1 : 1) * U * .55; s.y = Math.min(s.y, cy + U * .1); g.hang(i, Math.max(.05, nearOf(s.x, s.y))); Snd.tone(240, .1, { v: .3, type: 'triangle' }); }
     else if (on || q !== 'raw') { const got = g.take2(i); plate(i); if (on && got === 'raw' && d.p > .05) api.pop('덜 익었어요. 다시 꽂으면 이어서 익어요'); } else api.pop(d.near == null ? '꼬치를 불 옆으로 끌어다 놓으세요' : '아직 덜 익었어요'); events(); draw(); };
   addEventListener('pointerup', let_go); addEventListener('pointercancel', let_go);
-  const PR = {}; for (const [k, n] of [['rain', 'tarp'], ['wind', 'screen'], ['thief', 'lantern']]) { const e = document.createElement('div'); e.className = 'pr ' + n; e.innerHTML = `<img src="img/${n}.webp" alt="">`; e.hidden = true; $('c-props').append(e); PR[k] = e; }
+  const PR = {}; for (const [k, n] of [['thief', 'lantern']]) { const e = document.createElement('div'); e.className = 'pr ' + n; e.innerHTML = `<img src="img/${n}.webp" alt="">`; e.hidden = true; $('c-props').append(e); PR[k] = e; }
   function props() { const { cx, cy, U } = api.geo(); // 쓴 장비가 화면에 실제로 보인다
     const put = (k, x, y, w, h) => { const e = PR[k], on = g.shield[k] > 0; e.hidden = !on; if (!on) return; e.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;opacity:${Math.min(1, g.shield[k] / 2)}`; };
-    put('rain', cx - U * 2.23, cy - U * 3.55, U * 4.46, U * 3.9); put('wind', cx - U * 2.02, cy - U * 1.12, U * 1.6, U * 1.45); put('thief', cx + U * 1.28, cy - U * .95, U * .76, U * 1.1); }
+    put('thief', cx + U * 1.28, cy - U * .95, U * .76, U * 1.1); }
   function draw() {
     $('c-n').textContent = `${g.night}번째 밤`; $('c-t').textContent = `아침까지 ${Math.max(0, Math.ceil(CFG.len - g.t))}초`; $('c-s').textContent = `${sv.score + g.score}점`; const w = $('c-w'); w.style.width = g.warm + '%'; w.style.background = g.warm < 35 ? '#ff5a4a' : '#ffb14a';
     const u = $('c-bar').children; u[0].style.left = pct(g.lo) + '%'; u[0].style.width = pct(g.hi) - pct(g.lo) + '%'; u[1].style.left = pct(f.heat) + '%'; u[1].style.background = g.state === 'good' ? '#fff' : '#ff6a4a';
@@ -69,7 +69,7 @@ window.CampUI = function (api) {
     $('c-a').onclick = () => { Snd.on(); sh.hidden = true; paused = false; }; }
   el.addEventListener('click', e => { if (!g || paused) return; const b = e.target.closest('button'); if (!b) return; Snd.on(); if (b.dataset.g) { const k = b.dataset.g; if (!g.use(k)) api.pop('오늘 밤에는 다 썼어요'); } else if (b.id === 'c-thief') g.shoo(); else if (b.id === 'c-pick') g.grab(); events(); draw(); });
   return {
-    get on() { return !!g; }, get rain() { return g && g.now && g.now.k === 'rain' && !g.over ? (g.shield.rain ? .35 : .8) : 0; }, get dawn() { return g ? g.t / CFG.len : 0; }, saved: () => sv.night,
+    get on() { return !!g; }, get rain() { return g && g.now && g.now.k === 'rain' && !g.over ? (g.shield.rain ? .35 : .8) : 0; }, get sky() { const k = g && !g.over && g.now ? g.now.k : '', s = q => g ? Math.min(1, g.shield[q] / 1.2) : 0; return { rain: k === 'rain' ? .95 : 0, wind: k === 'wind' ? 1 : 0, tarp: s('rain'), wall: s('wind') }; }, get dawn() { return g ? g.t / CFG.len : 0; }, saved: () => sv.night,
     start() { document.body.classList.add('camping'); el.hidden = false; ready(); },
     take(t) { if (paused || g.over) return false; if (g.stock[t] <= 0) { api.pop('다 썼어요. 나타나는 나무를 주우세요'); return false; } return true; }, used(t) { g.take(t); stock(); },
     step(dt) { if (paused) return; g.step(dt); events(); if (g.warm < 30 && !g.over && (warn -= dt) <= 0) { warn = 1; Snd.tone(196, .12, { v: .15 }); } if (!g.over) draw(); }
