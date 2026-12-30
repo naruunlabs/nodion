@@ -307,7 +307,7 @@ src="https://www.facebook.com/tr?id=1364933702413818&ev=PageView&noscript=1"
   <div class="wrap">
     <div class="sec-head rv"><span class="kicker">2 PLAYER MODE</span><h2>카메라 한 대, 두 명이 동시에.</h2><p>화면을 청과 홍으로 나눠 각자의 점수와 진행 상황을 보여 줍니다. 센서나 추가 장비 없이 대결형 수업을 바로 시작할 수 있습니다.</p></div>
     <div class="sig-grid">
-      <div class="rv"><div class="vs"><img src="kickmaster-2player.jpg" alt="실제 도장에서 두 수련생이 2인 모드로 대결하는 화면" loading="lazy"><div class="vs-side blue"><small>BLUE · 청</small></div><div class="vs-side red"><small>RED · 홍</small></div></div></div>
+      <div class="rv"><div class="screen"><video id="duelFilm" data-src="assets/homepage/20261230-sports/kick-duel.mp4" poster="assets/homepage/20261230-sports/kick-duel.jpg" muted loop playsinline preload="none" aria-label="청과 홍 두 아이가 격파 대결을 하는 실제 프로그램 화면"></video></div><div class="screen-cap"><span>AI 생성 인물 · 실제 프로그램 화면</span><span>2인 격파 대결</span></div></div>
       <div class="sig-list rv"><div class="sig-item"><i>발</i><b>발차기 · 같은 동작, 각자의 점수</b><span>앞차기·돌려차기·옆차기·뒤차기에 함께 도전하고 결과를 비교합니다.</span></div><div class="sig-item"><i>격</i><b>격파 · 제한 시간 실시간 대결</b><span>화면 좌우의 목표물을 격파하며 누가 더 많이 성공하는지 겨룹니다.</span></div><div class="sig-item"><i>겨</i><b>겨루기 · 스피드와 실전 승부</b><span>반응 속도를 겨루거나 상대 타겟을 공격해 청·홍 승부를 펼칩니다.</span></div></div>
     </div>
   </div>
@@ -437,5 +437,6 @@ src="https://www.facebook.com/tr?id=1364933702413818&ev=PageView&noscript=1"
 <script src="nl-site.js?v=20261225-nodion2" defer></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 <script src="nl-visit.js" defer></script>
+<script>(function(){var v=document.getElementById('duelFilm');if(!v)return;function on(){if(!v.src)v.src=v.dataset.src;var p=v.play();if(p&&p.catch)p.catch(function(){});}if(!('IntersectionObserver' in window)){on();return;}new IntersectionObserver(function(e){e[e.length-1].isIntersecting?on():v.pause();},{rootMargin:'120px'}).observe(v);})();</script>
 </body>
 </html>
