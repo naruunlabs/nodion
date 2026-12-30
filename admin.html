@@ -1165,8 +1165,8 @@ table.cg tfoot td.num{text-align:right}
         <div>
           <label>종류 *</label>
           <select id="mLicenseType" class="f-input" onchange="onTypeChange(true)">
-            <option value="lifetime">정식 (Lifetime)</option>
-            <option value="package">태블릿 패키지</option>
+            <option value="package">3년 이용권</option>
+            <option value="lifetime">영구 (2026년까지 산 도장)</option>
             <option value="trial">체험판 (Trial)</option>
           </select>
         </div>
@@ -1216,9 +1216,12 @@ table.cg tfoot td.num{text-align:right}
 <div id="expireSection">
       <div class="modal-section">
         <div class="modal-section-title">만료일 설정</div>
-        <label>만료일</label>
-        <input id="mExpireDate" class="f-input" type="date" />
-        <div class="modal-help">비워두면 만료일 없음(정식)으로 처리됩니다.</div>
+        <label>만료일 <span style="color:#71859d;font-weight:400">(이 날까지 사용)</span></label>
+        <div style="display:flex;gap:8px;align-items:flex-start">
+          <input id="mExpireDate" class="f-input" type="date" style="flex:1;margin-bottom:10px" />
+          <button type="button" class="btn-sm btn-toggle" id="renewBtn" style="white-space:nowrap;padding:11px 14px" onclick="applyRenew()">1년 연장</button>
+        </div>
+        <div class="modal-help" id="renewNote">결제 날짜부터 3년이 자동으로 들어갑니다. 30일 안에 제품을 추가한 도장은 처음 산 제품의 만료일로 맞춰 주세요.</div>
       </div>
     </div>
     <div id="trialSection" style="display:none;">
@@ -1327,21 +1330,45 @@ const PLAYSILVER_LOGIN_URL = 'https://nodion.kr/playsilver-pro';
 const withEul = n => { const c = n.charCodeAt(n.length-1) - 0xAC00; return n + (c >= 0 && c < 11172 && c % 28 ? '을' : '를'); };
 const PRODUCTS = {
   kick:   { key:'kick',   prefix:'NSK-', prefixes:['NSK-','AKM-'], gen:'NSK', name:'노디온스포츠 킥',
-            short:'노디온스포츠 킥',        price:369000, url:KICK_LOGIN_URL },
+            short:'노디온스포츠 킥',        price:430000, oldPrice:369000, url:KICK_LOGIN_URL },
   jump:   { key:'jump',   prefix:'NSJ-', prefixes:['NSJ-','JMP-'], gen:'NSJ', name:'노디온스포츠 점프',
-            short:'노디온스포츠 점프',      price:299000, url:JUMP_LOGIN_URL },
+            short:'노디온스포츠 점프',      price:310000, oldPrice:299000, url:JUMP_LOGIN_URL },
   poomsae:{ key:'poomsae', prefix:'NSP-', prefixes:['NSP-','PMS-'], gen:'NSP', name:'노디온스포츠 품새',
-            short:'노디온스포츠 품새', price:299000, url:POOMSAE_LOGIN_URL },  
+            short:'노디온스포츠 품새', price:360000, oldPrice:299000, url:POOMSAE_LOGIN_URL },  
 
   play:   { key:'play', prefix:'NPF-', prefixes:['NPF-','NPL-'], gen:'NPF', name:'노디온플레이 펀',
-            short:'노디온플레이 펀', price:null, url:PLAY_LOGIN_URL, honor:'담당자님' },
+            short:'노디온플레이 펀', price:1700000, url:PLAY_LOGIN_URL, honor:'담당자님' },
   playkids:{ key:'playkids', prefix:'NPK-', prefixes:['NPK-'], gen:'NPK', name:'노디온플레이 키즈',
-            short:'노디온플레이 키즈', price:null, url:PLAYKIDS_LOGIN_URL, honor:'담당자님' },
+            short:'노디온플레이 키즈', price:590000, url:PLAYKIDS_LOGIN_URL, honor:'담당자님' },
   playsilver:{ key:'playsilver', prefix:'NPS-', prefixes:['NPS-'], gen:'NPS', name:'노디온플레이 실버',
-            short:'노디온플레이 실버', price:null, url:PLAYSILVER_LOGIN_URL, honor:'담당자님' },
+            short:'노디온플레이 실버', price:590000, url:PLAYSILVER_LOGIN_URL, honor:'담당자님' },
 
   ended:  { key:'ended', prefix:null, prefixes:[], gen:null, name:'종료된 제품', short:'종료된 제품', price:null, url:'' }
 };
+
+const TERM_YEARS = 3;
+function addYearsYmd(ymd, years){   
+  const [y, m, d] = String(ymd).split('-').map(Number);
+  const last = new Date(Date.UTC(y + years, m, 0)).getUTCDate();
+  return new Date(Date.UTC(y + years, m - 1, Math.min(d, last))).toISOString().slice(0, 10);
+}
+function addDaysYmd(ymd, n){ return new Date(Date.parse(ymd + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10); }
+
+function termEndYmd(from){ return /^\d{4}-\d{2}-\d{2}$/.test(from || '') ? addDaysYmd(addYearsYmd(from, TERM_YEARS), -1) : ''; }
+
+function renewEndYmd(expire, today){
+  const start = expire && expire >= today ? addDaysYmd(expire, 1) : today;
+  return addDaysYmd(addYearsYmd(start, 1), -1);
+}
+function renewPrice(price){ return price == null ? null : Math.floor(price / 3 / 10000) * 10000; }
+
+const SET_DISCOUNT = {
+  'kick+poomsae':      { kick:50000, poomsae:40000 },               
+  'jump+kick':         { kick:40000, jump:30000 },                  
+  'jump+poomsae':      { jump:30000, poomsae:40000 },               
+  'jump+kick+poomsae': { kick:100000, jump:70000, poomsae:80000 }   
+};
+function setDiscount(prods){ return SET_DISCOUNT[prods.filter(k => ['kick','jump','poomsae'].includes(k)).sort().join('+')] || {}; }
 
 const PRODUCT_ORDER = ['kick','jump','poomsae','play','playkids','playsilver'];
 
@@ -1641,7 +1668,7 @@ function licenseState(d) {
   if (!d.is_active) return 'off';
   const days = daysUntil(d.expire_date);
   if ((days !== null && days < 0) || trialEnded(d)) return 'expired';
-  if (days !== null && days >= 0 && days <= 7)      return 'soon';
+  if (days !== null && days >= 0 && days <= (d.license_type === 'package' ? 30 : 7)) return 'soon';   
   if (d.license_type === 'trial')                   return 'trial';
   return 'live';
 }
@@ -1840,7 +1867,7 @@ function renderTable() {
   tbody.innerHTML = rows.map(d => {
     const days = daysUntil(d.expire_date);
     const isExpired = days !== null && days < 0;
-    const isExpiring = days !== null && days >= 0 && days <= 7;
+    const isExpiring = days !== null && days >= 0 && days <= (d.license_type === 'package' ? 30 : 7);
     const isTrial = d.license_type === 'trial';
 
     const state      = licenseState(d);      
@@ -1849,7 +1876,7 @@ function renderTable() {
     const statusText = licenseStateText(d, state);
 
     const typeLabel = isTrial ? `체험 ${Number(d.trial_days)||3}일`
-                    : (d.license_type === 'package' ? '패키지' : '정식');
+                    : (d.license_type === 'package' ? '3년 이용권' : '영구');
     const lastVerified = d.last_verified_at ? d.last_verified_at.slice(0,10) : '미사용';
     let expireDisplay = d.expire_date ? `${d.expire_date}<br><span style="font-size:11px;color:${isExpired?'var(--st-expired)':isExpiring?'var(--st-soon)':'#71859d'}">${isExpired?'만료됨':`D-${days}`}</span>` : '<span style="color:#8a93a0">-</span>';
     if (isTrial && !d.trial_started_at) {
@@ -1924,8 +1951,8 @@ function onTypeChange(fromUser) {
 
   if (!currentEditLicenseId) {
     const pay = document.getElementById('mPayAmount');
-    if (type === 'lifetime' && !pay.value && price != null) pay.value = price;
-    else if (type !== 'lifetime' && price != null && Number(pay.value) === price) pay.value = '';
+    const base = type === 'package' ? price : type === 'lifetime' ? (product.oldPrice ?? null) : null;
+    if (!pay.value || [price, product.oldPrice].some(p => p != null && Number(pay.value) === p)) pay.value = base ?? '';
   }
   
   if (type === 'trial') {
@@ -1934,9 +1961,22 @@ function onTypeChange(fromUser) {
     document.getElementById('mMaxDevices').value = 2;
   }
 
-  if (fromUser && type !== 'package') document.getElementById('mExpireDate').value = '';
+  if (fromUser) document.getElementById('mExpireDate').value = type === 'package' ? termEndYmd(document.getElementById('mPayDate').value || todayStr()) : '';
+  const renewBtn = document.getElementById('renewBtn');
+  if (renewBtn) renewBtn.hidden = !(type === 'package' && currentEditLicenseId && !convertingNow);
 
   if (document.getElementById('deviceSlotSection').style.display === 'block') renderDeviceSlotsUI();
+}
+
+let convertingNow = false;   
+function applyRenew(){
+  const box = document.getElementById('mExpireDate'), P = productOfKey(document.getElementById('mKey').value);
+  const lic = (LICENSES || []).find(x => String(x.id) === String(currentEditLicenseId));
+  
+  box.value = renewEndYmd(lic && lic.expire_date, todayStr());
+  const rp = renewPrice(P.price);
+  document.getElementById('renewNote').textContent = `${box.value}까지로 바꿨습니다${rp ? ` · 연장 요금 ${rp.toLocaleString('ko-KR')}원` : ''}. 아래 저장을 눌러야 적용됩니다.`;
+  if (box.scrollIntoView) box.scrollIntoView({ block:'center' });
 }
 
 function trialStatusText(d) {
@@ -2053,7 +2093,7 @@ function memberPickValue(m, dir){
 }
 
 function memberTypeLabel(t){
-  return t==='trial' ? '체험' : (t==='package' ? '패키지' : '정식');
+  return t==='trial' ? '체험' : (t==='package' ? '3년 이용권' : '영구');
 }
 
 function refreshMemberPickList(){
@@ -2122,10 +2162,11 @@ function openAddModal() {
   document.getElementById('modalTitle').innerHTML = `${productLabel} 라이선스 <span>발급</span>`;
   document.getElementById('editId').value = '';
   document.getElementById('mDojang').value = '';
-  document.getElementById('mLicenseType').value = 'lifetime';
+  convertingNow = false;
+  document.getElementById('mLicenseType').value = 'package';
   document.getElementById('mVersion').value = AKM_VERSION;
   document.getElementById('mKey').value = generateKey(curProduct().gen);
-  document.getElementById('mExpireDate').value = '';
+  document.getElementById('mExpireDate').value = termEndYmd(todayStr());
   document.getElementById('mPayAmount').value = '';
   document.getElementById('mPayDate').value = todayStr();
   document.getElementById('mPayMemo').value = '';
@@ -2249,6 +2290,7 @@ function openEditModal(encoded) {
   document.getElementById('editId').value = d.id;
   document.getElementById('memPickBox').style.display = 'none';   
   document.getElementById('mDojang').value = d.dojang_name || '';
+  convertingNow = false;
   document.getElementById('mLicenseType').value = d.license_type || 'lifetime';
   document.getElementById('mVersion').value = d.version || AKM_VERSION;
   document.getElementById('mKey').value = d.license_key || '';
@@ -2742,6 +2784,7 @@ async function saveLicense(alsoCopy) {
   }
   if (!dojang_name) { errEl.textContent = '도장명은 필수입니다.'; return; }
   if (!license_key) { errEl.textContent = '라이선스 키는 필수입니다.'; return; }
+  if (license_type === 'package' && !expire_date) { errEl.textContent = '3년 이용권은 만료일이 있어야 합니다.'; return; }
   saveBtn.disabled = true; copyBtn.disabled = true; errEl.textContent = '';
   try {
     
@@ -2762,7 +2805,7 @@ async function saveLicense(alsoCopy) {
       await copyLicenseMsg(encodeURIComponent(JSON.stringify(payload)));
     }
     
-    const wantSms = license_type === 'lifetime' && document.getElementById('mSendSms').checked && savedLic && savedLic.id;
+    const wantSms = license_type !== 'trial' && document.getElementById('mSendSms').checked && savedLic && savedLic.id;
     const smsNote = wantSms ? await sendLifetimeSms(savedLic.id) : '';
     closeModal();
     await loadLicenses();
@@ -2874,12 +2917,12 @@ function licenseIssueMsg(d) {
   const isTrial = d.license_type === 'trial';
   const trialDays = Number(d.trial_days) || 3;
   const typeLabel = isTrial ? `${trialDays}일 체험판`
-                  : (d.license_type === 'package' ? '태블릿 패키지' : '정식 라이선스');
+                  : (d.license_type === 'package' ? '3년 이용권' : '정식 라이선스');
   const maxDevices = Number(d.max_devices) || 2;
   const payAmount = Number(d.pay_amount) || 0;
   const paymentLine = (!noPrice && payAmount > 0) ? `• 결제금액: ${payAmount.toLocaleString('ko-KR')}원\n` : '';
   const subscribeLine = noPrice ? '' : '• 월 구독료: 없음\n';
-  const expireLine = (!isTrial && d.expire_date) ? `• 만료일: ${d.expire_date}\n` : '';
+  const expireLine = (!isTrial && d.expire_date) ? `• 이용 기간: ${d.expire_date}까지\n• 이후 연장: 1년 단위 · 연장 때 판매가의 1/3\n` : '';
 
   const msg = isTrial
     ? `[${productName} ${trialDays}일 체험판 안내]\n\n안녕하세요, ${d.dojang_name} ${HON}!\n${withEul(productName)} 직접 써보실 수 있는 체험판 키를 보내드립니다.\n\n체험판 라이선스 키\n${d.license_key}\n\n체험 기간: 처음 인증하신 시점부터 ${trialDays}일\n   (키를 받은 날이 아니라, 처음 여신 날부터 계산됩니다)\n사용 가능 기기: 최대 ${maxDevices}대\n\n접속 링크: ${loginUrl}\n\n사용 방법\n1. 위 홈페이지로 접속하세요\n2. [${actionLabel}] 버튼을 누르세요\n3. 체험판 키를 입력하세요\n4. 최초 1회 입력 후 자동으로 실행됩니다\n\n편하실 때 여셔도 ${trialDays}일이 그대로 보장되니 부담 없이 사용해보세요.\n체험 후 궁금한 점은 카카오톡으로 편하게 문의 주세요!`
@@ -2911,9 +2954,9 @@ const HOME_TARGET_DEFAULTS = {
     badge: "AI 자세 인식 · 발차기 훈련 프로그램",
     title: "발차기가<br><span>게임이 되는 순간.</span>",
     lead: "전면 카메라가 작동되는 태블릿/노트북에서 AI 자세 인식으로 발차기 훈련을 게임처럼 즐길 수 있습니다.",
-    regular_price: "369,000원",
-    sale_price: "369,000원",
-    price_note: "1회 구매 · 부가세 포함",
+    regular_price: "430,000원",
+    sale_price: "430,000원",
+    price_note: "3년 이용 · 부가세 포함",
     cta_desc: "구매, 설치 환경, 사용 방법을 안내해드립니다.",
     feature1_title: "발차기 측정",
     feature1_desc: "AI 자세 인식으로 발차기 스피드와 임팩트를 실시간으로 측정합니다.",
@@ -2966,7 +3009,7 @@ const HOME_TARGET_DEFAULTS = {
     faq5_q: "몇 대까지 사용할 수 있나요?",
     faq5_a: "기본 라이선스는 최대 2대의 기기에서 사용할 수 있습니다.",
     faq6_q: "월 이용료가 있나요?",
-    faq6_a: "아닙니다. 월 구독료 없이, 한 번 구매로 계속 사용하실 수 있습니다.",
+    faq6_a: "아닙니다. 한 번 구매하면 3년 동안 월 구독료 없이 사용하실 수 있습니다.",
     faq7_q: "프로젝터가 없어도 사용할 수 있나요?",
     faq7_a: "네. 태블릿이나 노트북 화면만으로도 사용할 수 있습니다.",
     faq8_q: "카메라가 꼭 필요한가요?",
@@ -3568,7 +3611,7 @@ async function deleteCustomer(id) {
 }
 
 function licExpireText(l){
-  if (l.license_type === 'lifetime') return '정식';
+  if (l.license_type === 'lifetime') return '영구';
   if (l.license_type === 'trial' && !l.trial_started_at) return '시작 전';
   return l.expire_date || '';
 }
@@ -4026,7 +4069,9 @@ function gotoCustomer(id){
 
 function convertToLifetime(){
   const t = document.getElementById('mLicenseType');
-  t.value = 'lifetime';
+  convertingNow = true;
+  t.value = 'package';
+  if (!document.getElementById('mPayDate').value) document.getElementById('mPayDate').value = todayStr();
   onTypeChange(true);
   const pay = document.getElementById('mPayAmount'), date = document.getElementById('mPayDate');
   const prod = productOfKey(document.getElementById('mKey').value);
@@ -4041,7 +4086,7 @@ function convertToLifetime(){
   const box = document.getElementById('convertBox');
   if (box) box.style.display = 'flex';          
   const payDesc = (price == null && !Number(pay.value)) ? '<b>계약 금액 직접 입력</b>' : '금액 <b>' + Number(pay.value||0).toLocaleString('ko-KR') + '원</b>';
-  if (note) note.innerHTML = '정식으로 채웠습니다 · ' + payDesc + ' · 결제일 <b>' + escapeHtml(date.value) + '</b><br>아직 저장 전입니다. 확인하고 아래 <b>저장</b>을 누르세요.'
+  if (note) note.innerHTML = '3년 이용권으로 채웠습니다 · ' + payDesc + ' · 결제일 <b>' + escapeHtml(date.value) + '</b> · 만료일 <b>' + escapeHtml(document.getElementById('mExpireDate').value) + '</b><br>아직 저장 전입니다. 확인하고 아래 <b>저장</b>을 누르세요.'
     + (document.getElementById('mSendSms').checked ? ` 저장하면 ${escapeHtml(honor)}께 정식 안내 문자가 자동으로 갑니다.` : ' <strong style="color:#D92D20">휴대폰 번호가 없어 문자는 안 갑니다</strong> — 카톡 복사를 쓰세요.');
   
   if (box && box.scrollIntoView) box.scrollIntoView({ block:'start', behavior:'smooth' });
@@ -4059,7 +4104,7 @@ function setSmsOpt(on, fromTrial){
 }
 function updateSmsOpt(){
   const box = document.getElementById('smsOpt'); if (!box) return;
-  const life = document.getElementById('mLicenseType').value === 'lifetime';
+  const life = document.getElementById('mLicenseType').value !== 'trial';
   box.hidden = !life;
   const prod = productOfKey(document.getElementById('mKey')?.value || '');
   const honorEl = document.getElementById('smsOptHonor');
@@ -4105,7 +4150,7 @@ function buildMsg(kind, d){
   
   if (kind === 'trial_end' && P.price == null) return `[${P.name} 체험 종료 안내]\n\n안녕하세요, ${name} ${HON}!\n${withEul(P.name)} 체험해 주셔서 감사합니다.\n\n아이들 반응은 어떠셨나요? 불편하셨던 점이나 궁금한 점이 있으면 편하게 말씀해 주세요.\n\n계속 사용을 원하시면 카카오톡으로 말씀해 주세요. 확인되면 바로 정식으로 전환해 드립니다.\n자세히 보기: ${P.url}`;
   if (kind === 'nudge') return `안녕하세요, ${name} ${HON}! 노디온입니다.\n보내 드린 ${P.name} 체험판 키가 아직 사용 전이라 연락드렸습니다.\n\n체험 기간은 키를 받은 날이 아니라 처음 여신 날부터 ${days}일이라, 편하실 때 시작하셔도 됩니다.\n\n• 체험 키: ${d.license_key}\n• 접속: ${P.url} → [프로그램 실행] → 키 입력\n\n기기 준비나 사용 방법이 어려우시면 편하게 말씀해 주세요.`;
-  if (kind === 'trial_end') return `[${P.name} 체험 종료 안내]\n\n안녕하세요, ${name} ${HON}!\n${withEul(P.name)} 체험해 주셔서 감사합니다.\n\n아이들 반응은 어떠셨나요? 불편하셨던 점이나 궁금한 점이 있으면 편하게 말씀해 주세요.\n\n■ 정식 구매 안내\n• 가격: ${P.price.toLocaleString('ko-KR')}원 (부가세 포함 · 1회 구매)\n• 월 구독료 없음 · 최대 2대 기기\n• 업데이트는 추가 비용 없이 자동 적용\n\n구매가 확인되면 바로 정식으로 전환해 드립니다.\n자세히 보기: ${P.url}`;
+  if (kind === 'trial_end') return `[${P.name} 체험 종료 안내]\n\n안녕하세요, ${name} ${HON}!\n${withEul(P.name)} 체험해 주셔서 감사합니다.\n\n아이들 반응은 어떠셨나요? 불편하셨던 점이나 궁금한 점이 있으면 편하게 말씀해 주세요.\n\n■ 정식 구매 안내\n• 가격: ${P.price.toLocaleString('ko-KR')}원 (부가세 포함 · 3년 이용)\n• 월 구독료 없음 · 최대 2대 기기\n• 이용 기간 동안 업데이트 추가 비용 없음\n• 3년 뒤에는 1년 단위로 연장 (연장 때 판매가의 1/3)\n\n구매가 확인되면 바로 정식으로 전환해 드립니다.\n자세히 보기: ${P.url}`;
   if (kind === 'trial_extend') {
     const ends = trialEndsAt(d);
     const when = ends ? `${ends.toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric'})}까지` : `처음 여신 날부터 ${days}일`;
@@ -4114,7 +4159,7 @@ function buildMsg(kind, d){
   if (kind === 'device_reset') return `[${P.name} 기기 등록 초기화 안내]\n\n안녕하세요, ${name} ${HON}!\n요청하신 기기 등록을 초기화했습니다.\n\n사용하실 기기에서 ${P.url} 에 접속해 [프로그램 실행]을 누르고 라이선스 키를 한 번 다시 입력해 주세요.\n\n• 라이선스 키: ${d.license_key}\n• 사용 가능 기기: 최대 ${Number(d.max_devices)||2}대`;
   if (kind === 'expire_soon') {
     const n = daysUntil(d.expire_date);
-    return `[${P.name} 사용 기간 안내]\n\n안녕하세요, ${name} ${HON}!\n${P.name} 사용 기간이 ${d.expire_date || '-'}에 끝납니다${n !== null && n >= 0 ? ` (D-${n})` : ''}.\n\n계속 사용을 원하시면 카카오톡으로 편하게 말씀해 주세요.`;
+    return `[${P.name} 사용 기간 안내]\n\n안녕하세요, ${name} ${HON}!\n${P.name} 사용 기간이 ${d.expire_date || '-'}에 끝납니다${n !== null && n >= 0 ? ` (D-${n})` : ''}.\n\n${d.license_type === 'package' && P.price != null ? `1년 연장 요금은 ${renewPrice(P.price).toLocaleString('ko-KR')}원(부가세 포함)입니다. 자동으로 결제되지 않습니다.\n\n` : ''}계속 사용을 원하시면 카카오톡으로 편하게 말씀해 주세요.`;
   }
   if (kind === 'checkin') return `안녕하세요, ${name} ${HON}! 노디온입니다.\n${P.name} 잘 쓰고 계신지 안부 여쭙니다.\n\n요즘 사용이 뜸하신 것 같아 혹시 불편하신 점이 있으셨는지 궁금합니다.\n기기를 바꾸셨거나 설정이 어려우시면 편하게 말씀해 주세요. 바로 도와드리겠습니다.`;
   return '';
@@ -4196,7 +4241,7 @@ function exportLicensesCsv(){
   const list = LICENSES || [];
   if (!list.length) { showToast('내보낼 라이선스가 없습니다'); return; }
   const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
-  const typeName = t => t==='trial'?'체험':t==='package'?'패키지':'정식';
+  const typeName = t => t==='trial'?'체험':t==='package'?'3년 이용권':'영구';
   const stName = { live:'정식 사용중', trial:'체험 진행중', soon:'만료 임박', expired:'만료됨', off:'중지' };
   const head = ['제품','도장명','고객 소속','연락처','라이선스 키','종류','상태','체험일수','체험 시작','만료일','발급일','최근 인증','기기(사용/최대)','결제금액','결제일','결제메모','메모'];
   const body = PRODUCT_ORDER.flatMap(id => list.filter(d => productOfKey(d.license_key).key === id)).map(d => [
@@ -4636,7 +4681,7 @@ tr.cg-row.s-trial select.cg-in[data-f="status"],tr.cg-row.s-customer select.cg-i
   function updateIssueSummary(){
     const out=document.getElementById('issueSummaryText');if(!out)return;
     const dojang=text('mDojang')||'고객 미선택';
-    const type={lifetime:'정식',trial:'체험',package:'태블릿 패키지'}[text('mLicenseType')]||'이용 유형 미선택';
+    const type={lifetime:'영구',trial:'체험',package:'3년 이용권'}[text('mLicenseType')]||'이용 유형 미선택';
     const product=(typeof curProduct==='function'&&curProduct().short)||'제품';
     const devices=text('mLicenseType')==='trial'?'기기 1대':'기기 '+(text('mMaxDevices')||'2')+'대';
     const pay=text('mPayAmount');
@@ -5346,7 +5391,7 @@ table.cg tbody td{border-bottom-color:#edf1f6}
 <script src="admin-feedback.js"></script>
 <link rel="stylesheet" href="admin-visits.css?v=20261220b">
 <script src="admin-visits.js?v=20261220b"></script>
-<link rel="stylesheet" href="admin-clients.css?v=20261229b">
+<link rel="stylesheet" href="admin-clients.css?v=20270101">
 <div class="nl-shade" id="nlShade"></div>
 <aside class="nl-drawer" id="nlDrawer" aria-hidden="true" aria-label="도장 자세히">
   <div class="nl-d-head">
@@ -5385,7 +5430,8 @@ table.cg tbody td{border-bottom-color:#edf1f6}
     <div class="nl-mstep">2. 종류</div>
     <div class="nl-ichoice" id="nlIType">
       <label><input type="radio" name="nlIType" value="trial" checked>체험 3일</label>
-      <label><input type="radio" name="nlIType" value="lifetime">정식</label>
+      <label><input type="radio" name="nlIType" value="package">3년 이용권</label>
+      <label><input type="radio" name="nlIType" value="lifetime">영구 (2026년까지 산 도장)</label>
     </div>
     <div class="nl-mstep">3. 제품 <span class="nl-mut" style="font-weight:500">여러 개 고르면 한 번에 발급합니다</span></div>
     <div class="nl-ichoice" id="nlIProd"></div>
@@ -5393,6 +5439,7 @@ table.cg tbody td{border-bottom-color:#edf1f6}
       <div id="nlIPayRows"></div>
       <div class="nl-pay-more">
         <label><span>판매일</span><input type="date" class="nl-in" id="nlIPayDate"></label>
+        <label id="nlIExpWrap"><span>만료일 (3년)</span><input type="date" class="nl-in" id="nlIExp"></label>
         <label><span>결제수단</span><select class="nl-in" id="nlIPayMethod"><option value="">— 고르기 —</option><option>계좌이체</option><option>카드</option><option>현금</option></select></label>
         <label class="chk"><input type="checkbox" id="nlITax">세금계산서 발행</label>
         <label style="grid-column:1/-1"><span>할인 이유</span><input class="nl-in" id="nlIReason" placeholder="예: 세트 할인 · 지도관 회원가"></label>
@@ -5407,6 +5454,6 @@ table.cg tbody td{border-bottom-color:#edf1f6}
     </div>
   </div>
 </div>
-<script src="admin-clients.js?v=20261229b"></script>
+<script src="admin-clients.js?v=20270101"></script>
 </body>
 </html>

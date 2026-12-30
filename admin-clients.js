@@ -159,7 +159,7 @@ function renderTodo(){
   const cards = [
     ['live',     '정식 사용중',    L.filter(l => st(l) === 'live').length, ST_COLOR('live')],
     ['trialing', '체험 진행중',    L.filter(l => l.license_type === 'trial' && l.is_active && ['trial','soon'].includes(st(l))).length, ST_COLOR('trial')],
-    ['soon',     '만료 임박 (7일)', L.filter(l => l.license_type !== 'trial' && st(l) === 'soon').length, ST_COLOR('soon')],
+    ['soon',     '만료 임박 (30일)', L.filter(l => l.license_type !== 'trial' && st(l) === 'soon').length, ST_COLOR('soon')],
     ['expired',  '만료 · 체험 끝',  L.filter(l => st(l) === 'expired').length, ST_COLOR('expired')],
     ['',         '이번 달 매출',    won(month), 'var(--admin-title,#182b49)']
   ];
@@ -229,7 +229,7 @@ function renderTodo(){
   const push = (iso, html, cid, lid) => { const t = Date.parse(iso); if (isFinite(t) && t >= since && t <= Date.now() + 3600000) ev.push({ t, html, cid, lid }); };
   for (const l of L) {
     const P = productOfKey(l.license_key), c = customerOfLicense(l), nm = esc(l.dojang_name || '');
-    push(l.created_at, `<b>${nm}</b> ${esc(P.short)} ${l.license_type === 'trial' ? '체험' : '정식'} 키 발급`, c && c.id, l.id);
+    push(l.created_at, `<b>${nm}</b> ${esc(P.short)} ${esc(memberTypeLabel(l.license_type))} 키 발급`, c && c.id, l.id);
     if (l.trial_started_at) push(l.trial_started_at, `<b>${nm}</b> ${esc(P.short)} 체험 시작 (첫 인증)`, c && c.id, l.id);
     if (l.pay_date && l.license_type !== 'trial' && Number(l.pay_amount)) push(l.pay_date + 'T12:00:00', `<b>${nm}</b> ${esc(P.short)} 판매 ${won(l.pay_amount)}`, c && c.id, l.id);
   }
@@ -505,7 +505,7 @@ function drawerLicenses(c, ls){
     const st = licenseState(l), k = pkey(l), P = PRODUCTS[k] || productOfKey(l.license_key);
     const isTrial = l.license_type === 'trial', ends = trialEndsAt(l), lu = agoOf(l.last_verified_at);
     const endText = isTrial ? (ends ? ends.toLocaleString('ko-KR', { month:'numeric', day:'numeric', hour:'numeric' }) + ' 종료' : `첫 인증 전 · 연 날부터 ${Number(l.trial_days)||3}일`)
-                            : (l.expire_date ? ymdText(l.expire_date) : '평생');
+                            : (l.expire_date ? ymdText(l.expire_date) : '영구');
     const slots = Array.isArray(l.device_slots) ? l.device_slots : [];
     const maxDev = Number(l.max_devices) || 2;
     const ipRisk = typeof licenseIpRisk === 'function' && licenseIpRisk(l);
@@ -536,6 +536,7 @@ function drawerLicenses(c, ls){
         ${act('msg', [l.id], licBtn('msg', '카톡'))}
         ${isTrial && l.is_active ? act('inl', [l.id, 'conv'], licBtn('conv', '정식 전환'), 'nl-btn sm pri') : ''}
         ${isTrial ? act('inl', [l.id, 'ext'], licBtn('ext', '연장')) : ''}
+        ${l.license_type === 'package' ? act('renew', [l.id], licBtn('ext', '1년 연장')) : ''}
         ${act('inl', [l.id, 'dev'], licBtn('dev', '기기<i> 관리</i>'))}
         ${act('toggle', [l.id, !!l.is_active], l.is_active ? licBtn('stop', '중지') : licBtn('play', '다시 켜기'), 'nl-btn sm' + (l.is_active ? ' warn' : ''))}
         <details class="nl-more"><summary>${licBtn('more', '더보기')}</summary><div>${act('openLicense', [l.id], '전체 항목 수정', 'nl-mi')}${act('inlConsent', [l.id], collecting ? '데이터 수집 끄기' : '데이터 수집 켜기', 'nl-mi')}${act('move', [l.id], '다른 도장으로 옮기기', 'nl-mi')}${act('del', [l.id], '삭제', 'nl-mi warn')}</div></details>
@@ -560,6 +561,8 @@ function inlineConvertHtml(c, l, P){
   return `<div class="nl-inl" data-inl-conv="${esc(l.id)}">
     <div class="nl-inl-h"><b>체험 → 정식 전환</b><button type="button" class="nl-inl-x" data-nl-act="inlClose" data-nl-args="[]">닫기</button></div>
     <div class="nl-inl-grid">
+      <label><span>종류</span><select class="nl-in" id="nlConvType"><option value="package">3년 이용권</option><option value="lifetime">영구 (2026년까지 산 도장)</option></select></label>
+      <label id="nlConvExpWrap"><span>만료일</span><input type="date" class="nl-in" id="nlConvExp" value="${esc(termEndYmd(l.pay_date || todayStr()))}"></label>
       <label><span>결제 금액</span><input type="number" min="0" class="nl-in" id="nlConvAmt" value="${esc(defAmt)}" placeholder="${P.price == null ? '계약 금액 입력' : '0'}"></label>
       <label><span>결제일</span><input type="date" class="nl-in" id="nlConvDate" value="${esc(l.pay_date || todayStr())}"></label>
       <label><span>결제수단</span><select class="nl-in" id="nlConvPay"><option value="">— 고르기 —</option><option${l.pay_method==='계좌이체'?' selected':''}>계좌이체</option><option${l.pay_method==='카드'?' selected':''}>카드</option><option${l.pay_method==='현금'?' selected':''}>현금</option></select></label>
@@ -623,15 +626,19 @@ async function doInlineConvert(id){
   const pay_amount = amtRaw !== '' && amtRaw != null ? Number(amtRaw) : null;
   const pay_date = ($('nlConvDate') || {}).value || todayStr();
   const pay_method = ($('nlConvPay') || {}).value || null;
+  const type = ($('nlConvType') || {}).value === 'lifetime' ? 'lifetime' : 'package';
+  const expire_date = type === 'package' ? (($('nlConvExp') || {}).value || null) : null;
+  if (type === 'package' && !expire_date) { alert('3년 이용권은 만료일이 있어야 합니다.'); return; }
+  const list = type === 'package' ? P.price : (P.oldPrice ?? null);
   const wantSms = !!($('nlConvSms') && $('nlConvSms').checked && !$('nlConvSms').disabled);
   const btn = $('nlConvGo'); if (btn) btn.disabled = true;
   try {
     const patch = {
-      id: l.id, license_type: 'lifetime', expire_date: null, trial_days: null,
+      id: l.id, license_type: type, expire_date, trial_days: null,
       max_devices: Math.max(2, Number(l.max_devices) || 2),
       pay_amount, pay_date, pay_method,
-      list_price: P.price != null ? P.price : pay_amount,
-      discount: (P.price != null && pay_amount != null && P.price >= pay_amount) ? P.price - pay_amount : 0
+      list_price: list != null ? list : pay_amount,
+      discount: (list != null && pay_amount != null && list >= pay_amount) ? list - pay_amount : 0
     };
     await edgeCall('UPDATE_LICENSE', patch);
     await loadLicenses();
@@ -1002,7 +1009,7 @@ function openIssue(customerId, product, mode){
   fillBranchSelect($('nlNBranch'), 'hq');
   document.querySelector('#nlIType input[value="trial"]').checked = true;
   document.querySelectorAll('#nlIProd input:checked').forEach(i => { i.checked = false; });
-  $('nlIPayDate').value = todayStr(); $('nlIPayMethod').value = ''; $('nlITax').checked = false; $('nlIReason').value = '';
+  $('nlIPayDate').value = todayStr(); $('nlIExp').value = termEndYmd(todayStr()); $('nlIPayMethod').value = ''; $('nlITax').checked = false; $('nlIReason').value = '';
   const smsCb = $('nlISendSms'); if (smsCb) smsCb.checked = false;
   setMode(imode);
   $('nlIssue').classList.add('show');
@@ -1051,18 +1058,21 @@ function renderProducts(){
 }
 function issueType(){ const r = document.querySelector('#nlIType input:checked'); return r ? r.value : 'trial'; }
 function renderPay(){
-  const life = issueType() === 'lifetime';
+  const type = issueType(), life = type !== 'trial';
   const prods = [...document.querySelectorAll('#nlIProd input:checked')].map(i => i.value);
   $('nlIPay').hidden = !life || !prods.length;
   const keep = {};
-  document.querySelectorAll('#nlIPayRows [data-p]').forEach(e => { keep[e.dataset.p + ':' + e.dataset.k] = e.value; });
+  document.querySelectorAll('#nlIPayRows [data-p]').forEach(e => { if (e.dataset.auto !== '1') keep[e.dataset.p + ':' + e.dataset.k] = e.value; });   // 직접 고친 값만 남긴다
+  const cut = type === 'package' ? setDiscount(prods) : {};   // 도장용 세트 할인 자동
+  const isAuto = id => keep[id] === undefined ? ' data-auto="1"' : '';
   $('nlIPayRows').innerHTML = prods.map(k => {
-    const lp = keep[k + ':list'] ?? (PRODUCTS[k].price ?? ''), dc = keep[k + ':disc'] ?? '';
+    const lp = keep[k + ':list'] ?? ((type === 'lifetime' ? PRODUCTS[k].oldPrice : PRODUCTS[k].price) ?? ''), dc = keep[k + ':disc'] ?? (cut[k] ?? '');
     return `<div class="nl-pay-row"><span>${ptag(k)}${esc(PRODUCTS[k].short)}</span>
-      <label><span>정가</span><input type="number" min="0" class="nl-in" data-p="${k}" data-k="list" value="${esc(lp)}"></label>
-      <label><span>할인 (−)</span><input type="number" min="0" class="nl-in" data-p="${k}" data-k="disc" value="${esc(dc)}" placeholder="0"></label>
+      <label><span>정가</span><input type="number" min="0" class="nl-in" data-p="${k}" data-k="list"${isAuto(k + ':list')} value="${esc(lp)}"></label>
+      <label><span>할인 (−)</span><input type="number" min="0" class="nl-in" data-p="${k}" data-k="disc"${isAuto(k + ':disc')} value="${esc(dc)}" placeholder="0"></label>
       <label><span>실수령 (=)</span><input class="nl-in" data-net="${k}" disabled></label></div>`;
   }).join('');
+  const xw = $('nlIExpWrap'); if (xw) xw.hidden = type !== 'package';
   calcNet();
   renderIssueSms(life, prods);
   const has = !!(pick || imode === 'new');
@@ -1074,7 +1084,7 @@ function renderIssueSms(life, prods){
   const box = $('nlISmsBox'), cb = $('nlISendSms'), to = $('nlISmsTo'), hon = $('nlISmsHonor');
   if (!box || !cb || !to) return;
   if (life === undefined) {
-    life = issueType() === 'lifetime';
+    life = issueType() !== 'trial';
     prods = [...document.querySelectorAll('#nlIProd input:checked')].map(i => i.value);
   }
   box.hidden = !life || !prods.length;
@@ -1105,11 +1115,13 @@ function calcNet(){
 async function doIssue(alsoCopy){
   const err = $('nlIErr'); err.textContent = '';
   const prods = [...document.querySelectorAll('#nlIProd input:checked')].map(i => i.value);
-  const type = issueType(), life = type === 'lifetime';
+  const type = issueType(), life = type !== 'trial';
   if (imode === 'old' && !pick) { err.textContent = '도장을 먼저 찾아서 골라 주세요. 없는 도장이면 \'새 도장\'을 누르세요.'; return; }
   const nn = $('nlNName').value.trim();
   if (imode === 'new' && !nn) { err.textContent = '도장명을 적어 주세요.'; $('nlNName').focus(); return; }
   if (imode === 'old' && !prods.length) { err.textContent = '발급할 제품을 하나 이상 골라 주세요.'; return; }
+  const expire = type === 'package' ? $('nlIExp').value : null;
+  if (type === 'package' && prods.length && !expire) { err.textContent = '3년 이용권은 만료일이 있어야 합니다.'; return; }
   const sale = {};
   const wantSms = !!(life && $('nlISendSms') && $('nlISendSms').checked && !$('nlISendSms').disabled);
   if (life) {
@@ -1144,7 +1156,7 @@ async function doIssue(alsoCopy){
     for (const k of prods) {
       const payload = {
         dojang_name: c.dojang_name, license_key: generateKey(PRODUCTS[k].gen), license_type: type, version: AKM_VERSION,
-        expire_date: null, pay_amount: life ? sale[k].pay_amount : null, pay_date: life ? ($('nlIPayDate').value || todayStr()) : null,
+        expire_date: expire || null, pay_amount: life ? sale[k].pay_amount : null, pay_date: life ? ($('nlIPayDate').value || todayStr()) : null,
         pay_memo: null, phone: c.phone || null, max_devices: 2, trial_days: life ? null : 3
       };
       const rows = await edgeCall('INSERT_LICENSE', { ...payload, is_active: true });
@@ -1152,7 +1164,7 @@ async function doIssue(alsoCopy){
       if (!lic || !lic.id) throw new Error(`${PRODUCTS[k].short} 발급 결과를 받지 못했습니다`);
       const patch = { id: lic.id, customer_id: c.id };
       if (life) Object.assign(patch, { list_price: sale[k].list_price, discount: sale[k].discount,
-        discount_reason: $('nlIReason').value.trim() || null, pay_method: $('nlIPayMethod').value || null, tax_invoice: $('nlITax').checked });
+        discount_reason: $('nlIReason').value.trim() || (type === 'package' && setDiscount(prods)[k] && sale[k].discount ? '세트 할인' : null), pay_method: $('nlIPayMethod').value || null, tax_invoice: $('nlITax').checked });
       try { await edgeCall('UPDATE_LICENSE', patch); }
       catch (e) { showToast(`${PRODUCTS[k].short} 키는 만들었지만 장부 연결에 실패했습니다: ${e.message}`); }
       done.push({ ...payload, id: lic.id });
@@ -1191,6 +1203,7 @@ const ACTIONS = {
   inl: (id, m) => toggleInline(id, m),
   inlClose: () => { nlInl = { id: null, mode: '' }; renderDrawer(true); },
   inlConvSave: id => doInlineConvert(id),
+  renew: id => { openLicense(id); applyRenew(); },   // 수정 창에 1년 뒤 날짜를 채워 연다. 저장은 직접 누른다
   inlRmSlot, inlResetSlots, inlLimit, inlIpReview,
   inlExt: (id, add) => { const l = (LICENSES || []).find(x => String(x.id) === String(id)); if (l) inlExtendDays(id, (Number(l.trial_days) || 3) + add); },
   inlExtSet: id => inlExtendDays(id, ($('nlExtDays') || {}).value),
@@ -1370,6 +1383,14 @@ function bind(){
   $('nlIq').addEventListener('input', renderHits);
   $('nlIProd').addEventListener('change', renderPay);
   $('nlIType').addEventListener('change', renderPay);
+  // 판매일·결제일을 바꾸면 만료일도 그날부터 3년으로 다시 맞춘다. 손으로 친 정가·할인은 자동값이 아니게 표시한다.
+  $('nlIPayDate').addEventListener('change', e => { $('nlIExp').value = termEndYmd(e.target.value); });
+  $('nlIPayRows').addEventListener('input', e => { if (e.target.dataset) delete e.target.dataset.auto; });
+  document.addEventListener('change', e => {
+    if (e.target.id === 'nlConvDate') $('nlConvExp').value = termEndYmd(e.target.value);
+    if (e.target.id === 'nlConvType') $('nlConvExpWrap').hidden = e.target.value === 'lifetime';
+    if (e.target.id === 'mPayDate' && $('mLicenseType').value === 'package' && (!currentEditLicenseId || convertingNow)) $('mExpireDate').value = termEndYmd(e.target.value);
+  });
   $('nlNPhone').addEventListener('input', () => renderIssueSms());
   $('nlIPayRows').addEventListener('input', calcNet);
   $('nlIssue').addEventListener('click', e => { if (e.target === $('nlIssue')) closeIssue(); });

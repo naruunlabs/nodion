@@ -535,3 +535,4 @@ body{--nd-side:4%}
 #dashboard .nd-head #nlQuickSearch:focus{background:white!important;color:#132b27!important}
 #dashboard .nd-head #nlQuickSearch:focus::placeholder{color:#526660}
 #dashboard .nd-head .tab-btn .nl-cnt{position:static;margin:0;transform:none}
+#nlIExpWrap[hidden],#nlConvExpWrap[hidden],#renewBtn[hidden]{display:none}
