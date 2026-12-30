@@ -34,8 +34,8 @@ h1{font-size:38px;line-height:1.08;margin:0 0 8px;font-weight:900}h2{font-size:2
 [hidden]{display:none!important}button:focus-visible,.guest:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
 .gift.fresh{animation:drop .7s cubic-bezier(.3,1.6,.6,1)}@keyframes drop{from{transform:translateY(-60px);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-.cell{background:#2a120759;box-shadow:inset 0 2px 4px #0006}#board{background:#4a2413e6;box-shadow:0 6px 18px #0006,inset 0 0 0 2px #ffffff14}.t{box-shadow:inset 0 0 0 1px #fff3,inset 0 -5px 6px #0003,0 2px 4px #0006;overflow:hidden}.cell .t{align-content:end}.t small{width:100%;text-align:center;background:#2a1207d9;color:#fff!important;padding:3px 0;font-size:12px}.opt{background:#f3dfbd;color:#40210f!important;box-shadow:0 4px 10px #0005}.opt b{color:#40210f}.opt em.x{background:#0000001c;color:#5e3a22}.opt.sel{background:#ffd866}.opt .pc .t{border-radius:4px}#bar{text-shadow:0 1px 3px #000}
-@media(max-height:620px){.cell .t small{font-size:9px;line-height:1.1;padding:1px 0}}
+.cell{background:#2a120759;box-shadow:inset 0 2px 4px #0006}#board{background:#4a2413e6;box-shadow:0 6px 18px #0006,inset 0 0 0 2px #ffffff14}.t{box-shadow:inset 0 0 0 1px #fff3,inset 0 -5px 6px #0003,0 2px 4px #0006;overflow:hidden}.cell .t{align-content:end}.t small{width:100%;text-align:center;color:#fff!important;padding:0 0 2px;font-size:12px;text-shadow:0 0 2px #2a1207,1px 1px 1px #2a1207,-1px 1px 1px #2a1207,1px -1px 1px #2a1207,-1px -1px 1px #2a1207,0 1px 3px #2a1207}.t small.milk{color:#4a2413!important;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}.opt{background:#f3dfbd;color:#40210f!important;box-shadow:0 4px 10px #0005}.opt b{color:#40210f}.opt em.x{background:#0000001c;color:#5e3a22}.opt.sel{background:#ffd866}.opt .pc .t{border-radius:4px}#bar{text-shadow:0 1px 3px #000}
+@media(max-height:620px){.cell .t small{font-size:10px;line-height:1.1;padding:0 0 1px}}
 </style><link rel="stylesheet" href="phone.css"><script src="fit.js"></script><script src="pwa.js" defer></script></head><body>
 <div id="app"><div id="scene"></div><div id="mid"><div id="board" aria-label="재료판"></div></div><div id="foot"><div id="bar"><span id="turns"></span><button id="perk" hidden></button></div><div id="tray"></div></div></div>
 <div id="toast"></div><div class="sheet" id="sheet"><div id="card"></div></div>
@@ -48,7 +48,7 @@ try { sv = Object.assign(sv, JSON.parse(localStorage.getItem('cafe-v2') || '{}')
 const store = () => { try { localStorage.setItem('cafe-v2', JSON.stringify(sv)); } catch {} };
 const WALL = [['#efc78f', 0, ''], ['#b9d3b0', 8, '연두색 벽지'], ['#b8d2df', 18, '하늘색 벽지'], ['#e9b9b0', 32, '분홍색 벽지']], wall = () => WALL.filter(w => sv.stars >= w[1]).pop(), wi = () => WALL.indexOf(wall());
 const cellEls = []; for (let i = 0; i < N * N; i++) { const e = document.createElement('div'); e.className = 'cell'; $('board').append(e); cellEls.push(e); }
-const cell = (r, c) => cellEls[r * N + c], tile = (ing, k = '') => `<div class="t ${k}" style="background:${A.bg(ing)}"><small>${ING[ing]}</small></div>`;
+const cell = (r, c) => cellEls[r * N + c], tile = (ing, k = '') => `<div class="t ${k}" style="background:${A.bg(ing)}"><small class="${ing}">${ING[ing]}</small></div>`;
 
 function cup(g) { 
   const need = MENU[g.menu].need, L = []; for (const i of Object.keys(need)) for (let k = 0; k < need[i]; k++) L.push([i, k < need[i] - g.left[i]]);
