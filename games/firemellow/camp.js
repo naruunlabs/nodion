@@ -1,4 +1,4 @@
-// 캠핑 모드 화면. 불과 배경은 fire.html 이 그리고, 여기서는 게임 표시와 단추를 맡는다
+// 캠핑 모드 화면. 불과 배경은 index.html 이 그리고, 여기서는 게임 표시와 단추를 맡는다
 window.CampUI = function (api) {
   const { Camp, GEAR, FOOD, CFG } = CampCore, { f } = api, $ = i => document.getElementById(i), KEY = 'camp-v2';
   let g = null, sv = { night: 1, gear: { fan: 1, tarp: 1, screen: 1 }, score: 0, best: 0 }, paused = true, warn = 0, last = '';

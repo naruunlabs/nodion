@@ -1,8 +1,8 @@
-// A single loop per game. Only start playback from a user gesture.
+// 게임마다 한 곡(각 게임 폴더의 bgm.mp3). 누른 뒤에만 재생한다. data-track 은 켜고 끔을 기억하는 저장 이름이라 바꾸지 않는다
 (() => {
   const name = document.currentScript.dataset.track;
   const key = 'nodion-bgm-' + name;
-  const song = new Audio(name + '-bgm.mp3');
+  const song = new Audio('bgm.mp3');
   song.preload = 'auto';
   song.loop = true;
   let enabled = true, started = false, level = 1, blocked = false;
