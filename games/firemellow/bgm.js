@@ -5,7 +5,9 @@
   const song = new Audio('bgm.mp3');
   song.preload = 'auto';
   song.loop = true;
-  let enabled = true, started = false, level = 1, blocked = false;
+  let enabled = true, started = false, level = 1, blocked = false, volume = 1;
+  try { const v=localStorage.getItem(key+'-volume'); if(v!==null && Number.isFinite(+v)) volume=Math.max(0,Math.min(1,+v)); } catch {}
+  song.volume = volume;
   try { enabled = localStorage.getItem(key) !== 'off'; } catch {}
   const button = '<button type="button" class="ic music" aria-label="배경음악" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V6L20 3V15M9 10L20 7"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/><path class="slash" d="M3 3L21 21"/></svg></button>';
   function show(){
@@ -17,7 +19,7 @@
   }
   function sync(){
     show();
-    if (!started || !enabled || !level || document.hidden) { song.pause(); return; }
+    if (!started || !enabled || !level || !volume || document.hidden) { song.pause(); return; }
     if (!song.paused) return;
     song.play().then(()=>{blocked=false;show()}).catch(e=>{
       if(e.name!=='AbortError'){blocked=true;show()}
@@ -34,5 +36,6 @@
   window.addEventListener('pagehide',()=>song.pause());
   window.addEventListener('pageshow',sync);
   window.BGM = { button, show, start(){started=true;sync()}, stop(){started=false;sync()},
-    dim(k){ level=k; song.volume=k; if(!k||song.paused) sync(); } };
+    get volume(){return volume}, setVolume(v){volume=Math.max(0,Math.min(1,Number(v)||0));song.volume=volume*level;try{localStorage.setItem(key+'-volume',String(volume))}catch{}sync()},
+    dim(k){ level=k; song.volume=k*volume; if(!k||song.paused) sync(); } };
 })();
