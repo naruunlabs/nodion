@@ -2,6 +2,8 @@
 (function () {
   const E = 1.27, D = 4.5, R = Math.random, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
   const im = n => { const i = new Image(); i.src = `img/${n}.webp`; return i; }, IM = { tarp0: im('tarp0'), tarp1: im('tarp1'), wall0: im('wall0'), wall1: im('wall1') };
+  // 계곡 타프: 묶은 수(0~4)마다 한 장, 5 = 물이 고인 모습. 쓸 때 받는다
+  const CL = [], cloth = (k, v) => CL[k * 2 + v] ||= im(`cloth${k}_${v}`), PEG = {}, peg = () => { if (!PEG.i) PEG.i = im('peg'); if (!PEG.c && PEG.i.naturalWidth) { const i = PEG.i, c = PEG.c = cvs(i.width, i.height), x = c.getContext('2d'); x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(14,18,26,.42)'; x.fillRect(0, 0, c.width, c.height); } return PEG.c; };
   const cvs = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   // 빗줄기 한 가닥: 가운데가 밝고 양끝과 옆이 흐려지는 자국(물방울이 떨어지며 번진 모습)
   const streak = (r, g, b) => { const c = cvs(8, 64), x = c.getContext('2d'), d = x.createImageData(8, 64); for (let j = 0; j < 64; j++) for (let i = 0; i < 8; i++) { const u = (i - 3.5) / 3.2, v = j / 63, a = Math.exp(-u * u * 2.6) * Math.pow(Math.sin(Math.PI * Math.pow(v, 1.5)), 1.2), k = (j * 8 + i) * 4; d.data[k] = r; d.data[k + 1] = g; d.data[k + 2] = b; d.data[k + 3] = 255 * a; } x.putImageData(d, 0, 0); return c; };
@@ -15,14 +17,19 @@
   const LEAF = [[150, 84, 38], [176, 118, 48], [120, 62, 34], [138, 120, 58]].map(c => { const q = cvs(48, 28), x = q.getContext('2d'), g = x.createLinearGradient(0, 0, 40, 28); g.addColorStop(0, `rgb(${c.map(v => v * 1.25 | 0)})`); g.addColorStop(1, `rgb(${c.map(v => v * .6 | 0)})`); x.fillStyle = g; x.beginPath(); x.moveTo(3, 14); x.bezierCurveTo(12, -2, 32, 0, 44, 14); x.bezierCurveTo(32, 27, 12, 28, 3, 14); x.fill(); x.strokeStyle = 'rgba(50,26,12,.5)'; x.lineWidth = 1.1; x.beginPath(); x.moveTo(0, 14); x.lineTo(42, 14); for (let i = 0; i < 4; i++) { x.moveTo(11 + i * 7, 14); x.lineTo(17 + i * 7, 7); x.moveTo(11 + i * 7, 14); x.lineTo(17 + i * 7, 21); } x.stroke(); return q; });
   const FZ = .8, HW = 1.68, edgeY = x => 2.50 - .10 * (1 - (x / 1.72) ** 2), wallX = z => -1.78 * Math.sqrt(Math.max(0, 1 - (z / 2.5) ** 2)); // 굽는 식(sim/art/camp.js)과 같은 자리
   window.Weather = class {
-    constructor() { this.rain = 0; this.wind = 0; this.tarp = 0; this.wall = 0; this.lean = 0; this.t = 0; this.fire = 0; this.dr = []; this.sp = []; this.bits = []; this.du = []; this.lf = []; this.pf = []; this.acc = {}; }
+    constructor() { this.rain = 0; this.wind = 0; this.tarp = 0; this.wall = 0; this.lean = 0; this.t = 0; this.fire = 0; this.dr = []; this.sp = []; this.bits = []; this.du = []; this.lf = []; this.pf = []; this.acc = {}; this.cl = null; this.tent = new TentView(); this.tn = -1; this.dt = 0; }
+    // 모서리 i(0 앞왼 · 1 앞오른 · 2 뒤왼 · 3 뒤오른)와 줄을 묶을 땅 자리. 폰에서는 화면 안에 들어오게 당긴다
+    corner(i) { return this.p(i % 2 ? 1.71 : -1.71, i < 2 ? 2.52 : 2.02, i < 2 ? .8 : -1.2); }
+    peg(i) { const g = this.g, w = g.W > g.H * 1.05, [x, y] = i < 2 ? w ? [2.95, .42] : [1.74, .70] : w ? [2.35, -.42] : [1.74, -.42]; return [g.cx + (i % 2 ? x : -x) * g.U, g.cy + y * g.U]; }
+    early() { for (let k = 0; k < 6; k++) for (const v of [0, 1]) cloth(k, v); peg(); }
+    pour() { for (let i = 0; i < 70; i++) { const x = (R() - .5) * 1.3; this.bits.push({ x, y: 2.05 + Math.abs(x) * .3 - R() * .15, z: FZ, vx: (R() - .5) * .5, vy: -R() * 2.2, g: 9, t: 1.5, r: .016, drip: 1 }); } if (this.cl) this.cl.pop = 1; }
     p(x, y, z) { const s = D / (D - z), g = this.g; return [g.cx + x * s * g.U, g.cy - (E + (y - E) * s) * g.U, s * g.U]; }
     top(z) { return E + (this.g.cy / this.g.U - E) * (D - z) / D + .3; } wide(z) { return this.g.W / 2 / this.g.U * (D - z) / D + .4; }
     every(k, rate, dt, f) { this.acc[k] = (this.acc[k] || 0) + rate * dt; while (this.acc[k] >= 1) { this.acc[k]--; f(); } }
     drop(first) { const q = R(), z = q < .5 ? -3 - R() * 9 : q < .92 ? -3 + R() * 3.9 : .9 + R() * 1.7, w = this.wide(z); return { z, x: (R() * 2 - 1) * w, y: first ? R() * this.top(z) : this.top(z) + R() * 1.2, v: 9 + R() * 3, l: .26 + R() * .22, a: .55 + R() * .45 }; }
     // o = { g:{W,H,cx,cy,U}, rain, wind, tarp, wall, fire }
     step(dt, o) {
-      this.g = o.g; this.t += dt; const T = this.t; this.rain = ease(this.rain, o.rain, o.rain > this.rain ? 1.3 : 1.8, dt); this.wind = ease(this.wind, o.wind, 1.8, dt); this.tarp = ease(this.tarp, o.tarp, 7, dt); this.wall = ease(this.wall, o.wall, 7, dt); this.fire = o.fire;
+      this.g = o.g; this.t += dt; this.dt = dt; this.tn = o.tent ?? -1; if (this.tn < 0) this.tent.k = -1; const T = this.t; this.rain = ease(this.rain, o.rain, o.rain > this.rain ? 1.3 : 1.8, dt); this.wind = ease(this.wind, o.wind, 1.8, dt); this.tarp = ease(this.tarp, o.cloth ? +(o.cloth.n > 3) : o.tarp, 7, dt); const cl0 = this.cl; if (!o.cloth) this.cl = null; else { if (!cl0) this.cl = { k: o.cloth.n, a: o.cloth.n, f: 1, pool: 0, pop: 0 }; const c = this.cl; if (c.k !== o.cloth.n) { c.a = c.k; c.k = o.cloth.n; c.f = 0; } c.f = Math.min(1, c.f + dt / .35); c.pool = ease(c.pool, cl((o.cloth.pool - .3) / .7), 9, dt); c.pop = Math.max(0, c.pop - dt * 2.5); c.leak = o.cloth.leak; if (c.leak) { this.every('leak', 16, dt, () => { const x = (R() - .5) * .3; this.bits.push({ x, y: 1.95, z: .1, vx: 0, vy: -1, g: 9, t: .62, r: .016, drip: 1 }); }); this.every('steam', 8, dt, () => this.puff(.42)); } } this.wall = ease(this.wall, o.wall, 7, dt); this.fire = o.fire;
       const gust = .78 + .22 * Math.sin(T * 1.7) + .16 * Math.sin(T * 4.1 + 1), blocked = this.wall > .5; this.gust = this.wind * gust; this.lean = ease(this.lean, this.gust * (blocked ? .05 : 1), 5, dt);
       // 비
       const n = this.rain < .02 ? 0 : Math.round((120 + 330 * this.rain) * cl(this.rain * 3)); while (this.dr.length < n) this.dr.push(this.drop(this.dr.length < 40 || this.rain > .5)); if (this.dr.length > n) this.dr.length = n; const sl = .05 + this.gust * .25;
@@ -47,12 +54,20 @@
     streaks(X, f) { const g = this.g, sl = .05 + this.gust * .25, L = this.fire; for (const d of this.dr) { if (!f(d.z)) continue; const [x, y, s] = this.p(d.x, d.y, d.z); if (y < -40 || y > g.H + 40) continue; const far = d.z < -3, len = d.l * s * (far ? 1.5 : 1.15), w = Math.max(1.5, Math.min(5.2, s * .036)), a = d.a * (far ? .34 : d.z > .9 ? .36 : .62) * cl(this.rain * 1.5); X.save(); X.translate(x, y); X.rotate(sl); X.globalAlpha = a; X.drawImage(COLD, -w / 2, -len, w, len); const q = Math.hypot(x - g.cx, (y - g.cy + g.U) * .8) / g.U; if (q < 2.3) { X.globalAlpha = Math.min(1, a * L * (2.3 - q) * .9); X.drawImage(WARM, -w / 2, -len, w, len); } X.restore(); } X.globalAlpha = 1; }
     leaf(X, q) { const [x, y, s] = this.p(q.x, q.y, q.z), w = q.s * s * 1.5, k = Math.sin(q.f), lit = cl(this.fire * (1.6 - Math.hypot(x - this.g.cx, y - this.g.cy) / this.g.U / 2.4), .3, 1); X.save(); X.translate(x, y); X.rotate(q.a); X.scale(1, q.rest ? .55 : Math.max(.12, Math.abs(k))); X.globalAlpha = cl(q.t * 2) * (.75 + .25 * lit); X.drawImage(LEAF[q.k], -w / 2, -w * .29, w, w * .58); X.restore(); X.globalAlpha = 1; }
     dust(X, f) { for (const q of this.du) { if (!f(q)) continue; const [x, y, s] = this.p(q.x, q.y, q.z), w = q.s * s * 1.5, h = q.s * s * (q.up && q.y < 1.1 ? .85 : .42); X.globalAlpha = cl(q.a) * .50 * cl(this.wind * 1.4); X.drawImage(DUST[q.k], x - w / 2, y - h / 2, w, h); } X.globalAlpha = 1; }
+    // 두 장을 겹쳐 바꾼다: 새 그림이 먼저 짙어지고 옛 그림이 뒤따라 옅어진다
+    drape(X, L) {
+      const c = this.cl, g = this.g, w = 4.8 * g.U, h = 3.5 * g.U, x = g.cx - w / 2, y = g.cy - 3 * g.U + Math.sin(c.pop * 9) * c.pop * g.U * .05, put = (k, a) => { if (a < .02) return; const i = cloth(k, 0), j = cloth(k, 1); if (!i.naturalWidth) return; X.globalAlpha = a; X.drawImage(i, x, y, w, h); if (j.naturalWidth) { X.globalCompositeOperation = 'lighter'; X.globalAlpha = cl(a * L * .36); X.drawImage(j, x, y, w, h); X.globalCompositeOperation = 'source-over'; } }, two = (a, b, f) => { put(a, cl(2 - 2 * f)); put(b, cl(2 * f)); };
+      if (c.f < 1) two(c.a, c.k, c.f); else if (c.k > 3 && c.pool > .02) two(4, 5, c.pool); else put(c.k, 1); X.globalAlpha = 1;
+      for (let i = 0; i < c.k; i++) { const [ax, ay] = this.corner(i), [bx, by] = this.peg(i), q = peg(), s = g.U * (i < 2 ? .46 : .34); X.lineCap = 'round'; for (const [col, lw] of [['rgba(20,14,8,.55)', .034], ['#cdb07a', .020]]) { X.strokeStyle = col; X.lineWidth = Math.max(lw > .03 ? 3 : 1.7, g.U * lw); X.beginPath(); X.moveTo(ax, ay); X.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + g.U * .06, bx, by - s * .42); X.stroke(); }
+        X.fillStyle = 'rgba(0,0,0,.45)'; X.beginPath(); X.ellipse(bx, by + s * .06, s * .3, s * .09, 0, 0, 7); X.fill(); if (q) X.drawImage(q, 0, 0, q.width, q.height * .74, bx - s * q.width / q.height * .5, by - s * .68, s * q.width / q.height, s * .74); }
+    }
     prop(X, n, a, cy, h, L, dx, dy) { if (a < .02 || !IM[n + 0].width) return; const g = this.g, w = 4.8 * g.U, x = g.cx - w / 2 + dx, y = g.cy - (cy + h / 2) * g.U + dy; X.globalAlpha = a; X.drawImage(IM[n + 0], x, y, w, h * g.U); X.globalCompositeOperation = 'lighter'; X.globalAlpha = cl(a * L * (n === 'wall' ? .24 : .36)); X.drawImage(IM[n + 1], x, y, w, h * g.U); X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1; }
     // 불보다 뒤: 하늘의 비, 타프, 바람막이
     back(X, L) {
       if (!this.g) return; const g = this.g, r = this.rain; if (r > .02) { const v = X.createLinearGradient(0, 0, 0, g.H); v.addColorStop(0, `rgba(70,84,108,${.30 * r})`); v.addColorStop(.55, `rgba(120,136,160,${.26 * r})`); v.addColorStop(1, `rgba(40,46,60,${.16 * r})`); X.fillStyle = v; X.fillRect(0, 0, g.W, g.H); this.streaks(X, z => z <= .1); }
       this.dust(X, q => q.z < -.4 && !(this.wall > .5 && q.x > wallX(q.z))); for (const q of this.lf) if (q.z < 0 && !q.up) this.leaf(X, q); const fl = this.gust * Math.sin(this.t * 17) * .006 * g.U;
-      this.prop(X, 'tarp', this.tarp, 1.25, 3.5, L, 0, -(1 - this.tarp) * g.U * .25); this.prop(X, 'wall', this.wall, .5, 2, L, fl, (1 - this.wall) * g.U * .12);
+      if (this.tn >= 0) this.tent.draw(X, L, g, this.tn, this.wall > .5 ? .15 : this.gust, this.t, this.dt);
+      if (this.cl) this.drape(X, L); else this.prop(X, 'tarp', this.tarp, 1.25, 3.5, L, 0, -(1 - this.tarp) * g.U * .25); this.prop(X, 'wall', this.wall, .5, 2, L, fl, (1 - this.wall) * g.U * .12);
     }
     // 불보다 앞
     front(X) {
