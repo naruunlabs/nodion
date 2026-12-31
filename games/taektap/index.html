@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-target="web" data-version="1.5.1" lang="ko" data-game="taektap"><head><meta charset="utf-8"><title>TAEKTAP</title>
+<html data-target="web" data-version="1.7.0" lang="ko" data-game="taektap"><head><meta charset="utf-8"><title>TAEKTAP</title>
 <meta name="description" content="나타나는 송판과 기왓장을 눌러 깨는 게임"><meta name="theme-color" content="#2a1a10"><meta name="robots" content="noindex,nofollow"><meta property="og:type" content="website"><meta property="og:title" content="TAEKTAP"><meta property="og:description" content="송판과 기왓장을 톡톡 깨 보세요. 설치 없이 바로!"><meta property="og:url" content="https://nodion.kr/games/taektap/"><meta property="og:image" content="https://nodion.kr/games/taektap/img/preview.jpg"><meta property="og:image:width" content="800"><meta property="og:image:height" content="400"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
@@ -30,8 +30,12 @@ h1{font-size:40px;line-height:1.05;margin:0 0 4px;font-weight:900}h2{font-size:2
 #card{background:linear-gradient(145deg,#fff7db,#fbdb9e);border:2px solid #ffc95d;box-shadow:0 5px #84451c,0 10px 22px #11080499}
 #go{background:linear-gradient(#f45322,#c42912);box-shadow:inset 0 2px #ffb769,0 3px #831b09}
 .how>div{font-weight:900}
-.music{flex-shrink:0}.music svg{fill:none;stroke:currentColor;stroke-width:2}.music[aria-pressed=false]{opacity:.72}#r{gap:3px}#sc{font-size:clamp(25px,8vw,40px)}@media(max-width:375px){#r .ic{width:36px;height:40px}#lv img{width:21px}#lv{margin-right:0;gap:0}}</style><link rel="stylesheet" href="phone.css"><script src="fit.js"></script><script src="pwa.js" defer></script></head><body>
+.music{flex-shrink:0}.music svg{fill:none;stroke:currentColor;stroke-width:2}.music[aria-pressed=false]{opacity:.72}#r{gap:3px}#sc{font-size:clamp(25px,8vw,40px)}@media(max-width:375px){#r .ic{width:36px;height:40px}#lv img{width:21px}#lv{margin-right:0;gap:0}}
+#pause{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 58px);right:14px;width:36px;height:36px;z-index:6}#bt:has(+ #pause:not([hidden])){right:58px}.run-summary{display:flex;justify-content:space-between;gap:8px;margin:0 0 10px;padding:9px 10px;background:#efd1a1;border-radius:12px;font-size:14px}.run-summary strong{color:#972b15}.resume-card{text-align:center}.resume-card h2{margin-bottom:12px}.resume-card .btn{margin-top:8px}
+.dan{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;padding:4px;background:linear-gradient(120deg,#33232c,#191828);font-size:12px;line-height:1.65;color:#fff2d2;margin:8px 0;text-align:left}.dan strong{color:#ffd363;font-size:15px}#card{max-height:94dvh;overflow-y:auto}
+@media(max-height:650px){.dan{margin:3px 0;padding:1px}.dan svg{height:38px}}
+</style><link rel="stylesheet" href="phone.css"><script src="fit.js"></script><script src="pwa.js" defer></script></head><body>
 <canvas id="c" aria-label="나타나는 송판을 눌러 깨는 게임 화면"></canvas>
 <div id="hud"><div id="sb"><div id="sc">0</div><div id="sub"></div></div><div id="r"><div id="lv"><img src="img/fist.webp" alt="목숨"><img src="img/fist.webp" alt=""><img src="img/fist.webp" alt=""></div><button class="ic" id="mute" aria-label="효과음 켜고 끄기"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wv" d="M17 8.5a5 5 0 0 1 0 7"/></svg></button><button class="ic" id="home" aria-label="처음으로"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></button></div></div>
-<div id="bt" hidden><b></b><div id="bb"><i></i></div><span></span></div><div class="sheet" id="sheet"><div id="card"></div></div><div id="toast"><span></span></div>
+<div id="bt" hidden><b></b><div id="bb"><i></i></div><span></span></div><button id="pause" class="ic" aria-label="일시정지" hidden><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button><div class="sheet" id="sheet"><div id="card"></div></div><div id="toast"><span></span></div>
 <script src="core.js"></script><script src="bgm.js" data-track="break"></script><script src="snd.js"></script><script src="share.js"></script><script src="game.js"></script></body></html>

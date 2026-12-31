@@ -4,12 +4,26 @@ const $ = i => document.getElementById(i), cv = $('c'), X = cv.getContext('2d'),
 const NAMES = ['board', 'gold', 'tile3', 'tile2', 'tile1', 'ice', 'pot', 'fist', 'fistg'], BGS = ['dojang', 'hanok', 'snow', 'dawn'], I = {}; for (const n of [...NAMES, ...BGS]) { I[n] = new Image(); I[n].src = `img/${n}.${BGS.includes(n) ? 'jpg' : 'webp'}`; }
 const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''), newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 let sv = { me: rid(), best: 0, bestB: 0, belt: 0, friends: [], fx: 0, seen: {} }; try { sv = Object.assign(sv, JSON.parse(localStorage.getItem('break-v1') || '{}')); } catch {} const store = () => { try { localStorage.setItem('break-v1', JSON.stringify(sv)); } catch {} }; store();
+const rank = () => BreakCore.rank(sv);
+const prizes = ['흰 도복','검은띠 도복','금사 자수띠','검은 도복','적염 격파','황금 도복','새벽 수련장','푸른 불꽃','용 문양 도복','명예의 전당','명예 문장'];
+function uniform(promoted=false) {
+  const {level:l,name,left}=rank(), c=l>=8?'#23364b':l>=5?'#ffc349':l>=3?'#393846':'#fff9ea';
+  const art=`<svg viewBox="0 0 96 84" width="58" height="52" aria-hidden="true">
+    <path fill="${c}" stroke="#bb914a" stroke-width="2" d="M36 6 18 14 2 45 17 53 27 36 23 77 48 74 73 77 69 36 79 53 94 45 78 14 60 6Z"/>
+    <path fill="#151620" d="M34 5H62L48 25Z"/><path fill="none" stroke="#10121a" stroke-width="6" d="M34 6 48 29 62 6"/>
+    <path stroke="${l?'#10111a':'#eee'}" stroke-width="8" fill="none" d="M24 49H72M48 49 38 69M48 49 59 68"/>
+    ${l>=2?'<path stroke="#ffc753" stroke-width="3" d="M51 62l6-4m-4 8 6-4"/>':''}
+    <text x="60" y="40" font-size="14" text-anchor="middle" fill="${l>=8?'#ffcb53':'#b83c24'}">${l>=8?'龍':'◆'}</text>
+    </svg>`;
+  return `<div class="dan">${art}<div><strong>${promoted?'승단! ':''}${name}</strong> · ${prizes[Math.min(l,10)]}<br>${l?'다음 등급까지 '+num(left)+'개':'한 판에 180개 격파'}</div></div>`;
+}
+let paused = false;
 let W, H, S, g = null, state = 'title', T = 0, foe = null, parts = [], shards = [], pops = [], bolts = [], punch = null, shake = 0, stop = 0, flash = 0, red = 0, bg = 'dojang', old = null, fade = 1, beat = 0, bn = 0, hold = 0, cracks = {}, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TOP = () => 112, BOT = () => 43;
 function size() { const r = Math.min(2, devicePixelRatio || 1); W = document.body.clientWidth; H = document.body.clientHeight; cv.width = W * r; cv.height = H * r; X.setTransform(r, 0, 0, r, 0, 0); S = Math.min(W / COLS * .90, (H - TOP() - BOT()) / ROWS * .88); }
 addEventListener('resize', size); size();
 const at = i => { const cw = W / COLS, ch = (H - TOP() - BOT()) / ROWS, c = i.slot % COLS, r = Math.floor(i.slot / COLS); return [cw * (c + .5) + i.jx * Math.max(0, cw - S) * .9, TOP() + ch * (r + .5) + i.jy * Math.max(0, ch - S) * .9]; };
-const img = i => i.kind === 'wood' ? I.board : i.kind === 'tile' ? I['tile' + i.hp] : I[i.kind];
+const img = i => i.kind === 'wood' ? I.board : i.kind === 'tile' ? I['tile' + Math.min(i.hp,3)] : I[i.kind];
 // ---------- 조각 미리 잘라 두기
 const CUT = {};
 function cutAll() {
@@ -26,7 +40,7 @@ function burst(kind, x, y, w, src) {
   const n = still ? 6 : kind === 'ice' ? 22 : 15; for (let i = 0; i < n && parts.length < 260; i++) { const a = Math.random() * 6.3, v = 60 + Math.random() * 330, z = kind === 'wood' ? 2.6 : 1; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 110, w: (2 + Math.random() * 5) * z, h: 2 + Math.random() * 4, a, va: (Math.random() - .5) * 20, c: DUST[kind][i % 3], t: .5 + Math.random() * .5, g: 900 }); }
 }
 function deco(x, y) { // 꾸미기 효과
-  if (sv.fx === 1) for (let i = 0; i < 22; i++) parts.push({ x: x + (Math.random() - .5) * S * .8, y: y + Math.random() * S * .4, vx: (Math.random() - .5) * 90, vy: -90 - Math.random() * 260, r: S * (.06 + Math.random() * .12), c: ['255,90,20', '255,160,40', '255,215,110'][i % 3], t: .35 + Math.random() * .4, g: -200, glow: 1 });
+  if (sv.fx === 1 || rank().level >= 4) for (let i = 0; i < 22; i++) parts.push({ x: x + (Math.random() - .5) * S * .8, y: y + Math.random() * S * .4, vx: (Math.random() - .5) * 90, vy: -90 - Math.random() * 260, r: S * (.06 + Math.random() * .12), c: rank().level>=7 ? '55,180,255' : ['255,90,20', '255,160,40', '255,215,110'][i % 3], t: .35 + Math.random() * .4, g: -200, glow: 1 });
   if (sv.fx === 2) { const p = [[x + (Math.random() - .5) * S, -10]]; while (p[p.length - 1][1] < y) { const q = p[p.length - 1]; p.push([q[0] + (x - q[0]) * .25 + (Math.random() - .5) * 46, q[1] + 26 + Math.random() * 26]); } p[p.length - 1] = [x, y]; bolts.push({ p, t: .2 }); }
   if (sv.fx === 3) punch = { x, y, t: .2 };
 }
@@ -40,28 +54,31 @@ const SFX = {
 };
 function events() { for (const e of g.events.splice(0)) {
   const i = e.it, [x, y] = i ? at(i) : [W / 2, H / 2], im = i && (i.kind === 'tile' ? I.tile1 : img(i)), w = i && wid(i);
-  if (e.k === 'show') { if (!i.fever) { const n = sv.seen[i.kind] || 0; if (n < 3 && i.kind !== 'wood') { sv.seen[i.kind] = n + 1; i.tip = { gold: '빨리!', pot: '✕ 안 돼!' }[i.kind]; store(); } } }
-  else if (e.k === 'break') { const k = i.kind; burst(k, x, y, w, im);
+  if (e.k === 'show') { if (!i.fever) { const n = sv.seen[i.kind] || 0; if (n < 3 && i.kind !== 'wood') { sv.seen[i.kind] = n + 1; i.tip = { gold: '보너스!', pot: '✕ 안 돼!' }[i.kind]; store(); } } }
+  else if (e.k === 'break') { const k = i.kind; if (sv.bestB && g.broken===sv.bestB+1) banner('격파 신기록!', '#ffd35e'); burst(k, x, y, w, im);
     if(!still)impact={x,y,t:T};
     if(e.combo>1 && !still) {
       pops=pops.filter(p=>!p.combo);
       pops.push({s:e.combo+' COMBO',x:W*.5,y:Math.max(154,y-S*.54),c:'#ffbc20',z:1.55,t:.72,combo:true});
-    } SFX[k](); deco(x, y); pop('+' + e.pts + (e.quick ? ' 빨라요' : ''), x, y - S * .3, e.quick ? '#9df5ff' : k === 'gold' ? '#ffe680' : '#fff', k === 'gold' ? 1.4 : 1); if (!still) shake = Math.max(shake, k === 'wood' ? 5 : 9); if (k === 'gold' || k === 'ice') stop = .045; if (e.combo % 10 === 0 && e.mult > 1 && !g.fever) { pop(`점수 ${e.mult}배`, W / 2, H * .3, '#ffd23c', 1.7); Snd.tone(523 * e.mult / 2, .3, { v: .2 }); } navigator.vibrate?.(12); }
+    } SFX[k](); deco(x, y); pop((i.giant?'대형! ':k==='gold'?'황금! ':'')+'+' + e.pts + (e.quick ? ' 빨라요' : ''), x, y - S * .3, e.quick ? '#9df5ff' : k === 'gold' ? '#ffe680' : '#fff', k === 'gold' ? 1.4 : 1); if (!still) shake = Math.max(shake, k === 'wood' ? 5 : 9); if (k === 'gold' || k === 'ice') stop = .045; if (e.combo % 10 === 0 && e.mult > 1 && !g.fever) { pop(`점수 ${e.mult}배`, W / 2, H * .3, '#ffd23c', 1.7); Snd.tone(523 * e.mult / 2, .3, { v: .2 }); } navigator.vibrate?.(12); }
   else if (e.k === 'crack') { if (i.kind === 'tile') { burst('tile', x, y - S * .1 * i.hp, w, im); SFX.tile(); } else { cracks[i.id] = mkCrack(); Snd.noise(.09, { f: 4200, type: 'highpass', v: .6 }); } i.hitT = .12; shake = still ? 0 : 4; }
   else if (e.k === 'miss') { SFX.miss(); red = 1; pop('놓쳤어요', x, y, '#ff9a86', 1.2); } else if (e.k === 'trap') { burst('pot', x, y, w, im); SFX.pot(); red = 1; shake = still ? 0 : 14; pop('화분이 깨졌어요!', x, y, '#ff9a86', 1.2); navigator.vibrate?.(120); }
-  else if (e.k === 'belt') { banner(BELT[e.belt][0] + '!', '#fff'); $('bt').classList.remove('up'); void $('bt').offsetWidth; $('bt').classList.add('up'); [0, 4, 7, 12].forEach((n, k) => Snd.tone(523 * 2 ** (n / 12), .35, { at: k * .08, v: .22 })); SFX.shout(); setBg(e.belt); if (e.belt > sv.belt) { sv.belt = e.belt; store(); } }
+  else if (e.k === 'belt') { banner(BELT[e.belt][0] + '!', '#fff'); $('bt').classList.remove('up'); void $('bt').offsetWidth; $('bt').classList.add('up'); [0, 4, 7, 12].forEach((n, k) => Snd.tone(523 * 2 ** (n / 12), .35, { at: k * .08, v: .22 })); SFX.shout(); setBg(e.belt);  }
   else if (e.k === 'fever') { banner('기합 시간!', '#ffd23c'); flash = 1; SFX.shout(); [0, 7, 12, 19].forEach((n, k) => Snd.tone(392 * 2 ** (n / 12), .3, { at: k * .06, v: .22 })); } else if (e.k === 'feverEnd') pop('다시 집중!', W / 2, H * .4, '#fff', 1.6);
   else if (e.k === 'over') finish();
 } hud(); }
-const wid = i => { const m = img(i), r = i.kind === 'tile' ? I.tile3 : m; return S * r.width / Math.max(r.width, r.height); };
+const wid = i => { const m = img(i), r = i.kind === 'tile' ? I.tile3 : m; return S * (i.giant ? 1.16 : 1) * r.width / Math.max(r.width, r.height); };
 function mkCrack() { const a0 = Math.random() * 6; return Array.from({ length: 5 }, (_, i) => { const a = a0 + i * 1.257 + Math.random() * .5, p = [[0, 0]]; for (let k = 1; k < 5; k++) p.push([Math.cos(a) * k * .085 + (Math.random() - .5) * .06, Math.sin(a) * k * .085 + (Math.random() - .5) * .06]); return p; }); }
-const sceneOf = b => sv.fx === 3 && sv.friends.length >= 5 ? 'dawn' : ['dojang', 'dojang', 'hanok', 'hanok', 'snow', 'snow'][b]; function setBg(b) { const n = sceneOf(b); if (n === bg) return; old = bg; bg = n; fade = 0; }
+const sceneOf = b => rank().level >= 9 ? 'hanok' : rank().level >= 6 ? 'dawn' : sv.fx === 3 && sv.friends.length >= 5 ? 'dawn' : ['dojang', 'dojang', 'hanok', 'hanok', 'snow', 'snow'][b]; function setBg(b) { const n = sceneOf(b); if (n === bg) return; old = bg; bg = n; fade = 0; }
 function beltBar() { const e = $('bt'), on = g && (state === 'play' || state === 'over'); e.hidden = !on; if (!on) return; e.classList.toggle('white',g.belt===0); const b = g.belt, c = BELT[b], n = BELT[b + 1], [t, bar, s] = e.children; t.textContent = c[0]; bar.style.background = c[2]; bar.firstChild.style.background = n ? n[2] : c[2]; bar.firstChild.style.width = n ? Math.min(100, (g.broken - c[1]) / (n[1] - c[1]) * 100) + '%' : '100%'; s.textContent = n ? `${Math.max(0, n[1] - g.broken)}` : ''; }
-function hud() { beltBar(); $('sc').textContent = num(g ? g.score : 0); $('sub').textContent = !g || state === 'title' ? '' : foe ? (g.score > foe.score ? '역전!' : `친구 ${num(foe.score)}`) : g.mult > 1 ? `×${g.mult}` : ''; [...$('lv').children].forEach((e, i) => e.className = g && i >= g.lives ? 'x' : ''); }
-function tap(e) { Snd.on(); if (state !== 'play' || hold > 0) return; const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let q = null, d = S * .66; for (const i of g.items) { const [ix, iy] = at(i), k = Math.hypot(ix - x, iy - y); if (k < d) { d = k; q = i; } } if (q) { g.hit(q.id); events(); } else parts.push({ x, y, vx: 0, vy: 0, r: 16, c: '255,255,255', t: .16, g: 0, glow: 1 }); }
+function hud() { beltBar(); $('sc').textContent = num(g ? g.score : 0); $('sub').textContent = !g || state === 'title' ? '' : foe ? (g.score > foe.score ? '역전!' : `친구 ${num(foe.score)}`) : sv.bestB && g.broken>sv.bestB ? '신기록 '+num(g.broken) : sv.bestB && sv.bestB-g.broken<20 ? '경신까지 '+(sv.bestB-g.broken+1)+'개' : g.mult > 1 ? `×${g.mult}` : ''; [...$('lv').children].forEach((e, i) => e.className = g && i >= g.lives ? 'x' : ''); }
+function tap(e) { Snd.on(); if (state !== 'play' || paused || hold > 0) return; const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let q = null, d = S * .66; for (const i of g.items) { const [ix, iy] = at(i), k = Math.hypot(ix - x, iy - y); if (k < d) { d = k; q = i; } } if (q) { g.hit(q.id); events(); } else parts.push({ x, y, vx: 0, vy: 0, r: 16, c: '255,255,255', t: .16, g: 0, glow: 1 }); }
 cv.addEventListener('pointerdown', tap); addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 'play') hold = 1; });
-function start(seed, f) { BGM.start(); $('home').hidden = false; foe = f || null; g = new Game(seed); window.__g = g; state = 'play'; parts = []; shards = []; pops = []; cracks = {}; bg = sceneOf(0); old = null; fade = 1; beat = 0; hold = .9; $('sheet').hidden = true; hud(); Snd.tone(98, .7, { v: .5 }); Snd.tone(196, .5, { v: .25 }); }
+function pauseGame() { if (state !== 'play' || paused) return; paused = true; BGM.stop(); $('pause').hidden = true; card('<div class="resume-card"><h2>일시정지</h2><button class="btn" id="resume">계속</button><button class="btn w" id="restart">다시</button></div>'); $('resume').onclick = resumeGame; $('restart').onclick = () => start(foe ? g.seed : newSeed(), foe); }
+function resumeGame() { if (!paused || state !== 'play') return; paused = false; hold = .9; $('sheet').hidden = true; $('pause').hidden = false; BGM.start(); }
+$('pause').onclick = pauseGame; document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && state === 'play') paused ? resumeGame() : pauseGame(); });
+function start(seed, f) { paused = false; $('pause').hidden = false; BGM.start(); $('home').hidden = false; foe = f || null; g = new Game(seed,{legacy:!!f?.legacy}); window.__g = g; state = 'play'; parts = []; shards = []; pops = []; cracks = {}; bg = sceneOf(0); old = null; fade = 1; beat = 0; hold = .9; $('sheet').hidden = true; hud(); Snd.tone(98, .7, { v: .5 }); Snd.tone(196, .5, { v: .25 }); }
 // ---------- 결과와 도전장
 const beltTag = b => `<span class="belt"><i style="background:${BELT[b][2]}"></i>${BELT[b][0]}</span>`;
 function stamp(id) { if (!id || id === sv.me || sv.friends.includes(id)) return ''; sv.friends.push(id); const n = sv.friends.length, k = FX.findIndex(f => f[1] === n); if (k > 0) sv.fx = k; store(); return k > 0 ? `<p class="new">${FX[k][0]} 효과 선물!</p>` : ''; }
@@ -70,14 +87,14 @@ function card(h) { $('card').innerHTML = h; $('sheet').hidden = false; $('card')
 let tt; const toast = s => { $('toast').firstChild.textContent = s; $('toast').className = 'on'; clearTimeout(tt); tt = setTimeout(() => $('toast').className = '', 2200); };
 const say = r => { if (r === 'copied') toast('복사했어요. 카톡에 붙여넣기'); else if (r === 'fail') toast('크롬에서 열어 주세요'); };
 const how = (a, b) => `<div class="how"><div><img src="img/board.webp" alt="">톡</div><div><img src="img/tile3.webp" alt="">×3</div><div><img src="img/ice.webp" alt="">×2</div><div class="no"><img src="img/pot.webp" alt="">✕</div></div>`;
-function title() { BGM.stop(); g = null; state = 'title'; foe = null; hud(); $('home').hidden = true; card(`<h1>TAEKTAP</h1>${how()}${sv.best ? `<div class="rec">${beltTag(sv.belt)}<b>최고 ${num(sv.best)}</b></div>` : ''}<button class="btn" id="go">시작</button>${sv.friends.length ? fxRow() : ''}`); $('go').onclick = () => { Snd.on(); start(newSeed()); }; }
+function title() { paused = false; $('pause').hidden = true; BGM.stop(); g = null; state = 'title'; foe = null; hud(); $('home').hidden = true; card(`<h1>TAEKTAP</h1>${how()}${uniform()}${sv.best ? `<div class="rec">${beltTag(sv.belt)}<b>최고 ${num(sv.best)}</b></div>` : ''}<button class="btn" id="go">시작</button>${sv.friends.length ? fxRow() : ''}`); $('go').onclick = () => { Snd.on(); start(newSeed()); }; }
 function finish() {
-  state = 'over'; const rec = g.score > sv.best, b0 = sv.best; sv.best = Math.max(sv.best, g.score); sv.bestB = Math.max(sv.bestB, g.broken); store(); Snd.tone(196, .9, { to: 65, v: .4, type: 'triangle' }); const G = g, F = foe;
+  state = 'over'; $('pause').hidden = true; const rec = g.score > sv.best, b0 = sv.best; sv.best = Math.max(sv.best, g.score); const before=rank().level; BreakCore.credit(sv,g); store(); Snd.tone(196, .9, { to: 65, v: .4, type: 'triangle' }); const G = g, F = foe;
   setTimeout(() => { if (g !== G) return; state = 'end'; hud(); const won = F && G.score > F.score, tie = F && G.score === F.score, st = F ? stamp(F.from) : '', gap = F ? Math.abs(F.score - G.score) : 0;
     card(`${F ? `<h2>${won ? '이겼어요!' : tie ? '비겼어요!' : `아깝다! ${num(gap)}점 차`}</h2><div class="vs"><div class="${won ? 'win' : ''}">나<b>${num(G.score)}</b></div><div class="${won || tie ? '' : 'win'}">친구<b>${num(F.score)}</b></div></div>${st}` : `<div class="num"><b>${num(G.score)}</b><span>${beltTag(G.belt)}${rec ? '<em>최고!</em>' : ''}</span></div>`}
-      <button class="btn" id="again">다시</button><button class="btn y" id="send">${F ? '결과 보내기' : '친구와 대결'}</button>${F ? '<button class="btn w" id="solo">혼자 하기</button>' : fxRow()}`);
+      ${uniform(rank().level>before)}<div class="run-summary"><span>격파 <strong>${num(G.broken)}</strong></span><span>${BELT[G.belt + 1] ? `다음 띠 <strong>${BELT[G.belt + 1][1] - G.broken}</strong>개` : '검은띠 달성'}</span></div><button class="btn" id="again">다시</button><button class="btn y" id="send">${F ? '결과 보내기' : '친구와 대결'}</button>${F ? '<button class="btn w" id="solo">혼자 하기</button>' : fxRow()}`);
     $('again').onclick = () => start(F ? G.seed : newSeed(), F); if ($('solo')) $('solo').onclick = () => start(newSeed());
-    $('send').onclick = async () => { const o = F ? { title: 'TAEKTAP', text: `🥋 대결 결과! 나 ${num(G.score)}점, 너 ${num(F.score)}점. ${won ? '내가 이겼다!' : tie ? '비겼다!' : '네가 이겼어!'} 눌러서 도장 받아.`, url: Share.url(Link.result({ seed: G.seed, theirs: F.score, score: G.score, broken: G.broken, them: F.from, me: sv.me })) } : { title: 'TAEKTAP', text: `🥋 격파 ${G.broken}개, ${num(G.score)}점! 나를 이길 수 있어?`, url: Share.url(Link.challenge({ seed: G.seed, score: G.score, broken: G.broken, me: sv.me })) }; window.__sent = o; say(await Share.send(o)); }; }, 1100);
+    $('send').onclick = async () => { const o = F ? { title: 'TAEKTAP', text: `🥋 대결 결과! 나 ${num(G.score)}점, 너 ${num(F.score)}점. ${won ? '내가 이겼다!' : tie ? '비겼다!' : '네가 이겼어!'} 눌러서 도장 받아.`, url: Share.url(Link.result({ seed: G.seed, theirs: F.score, score: G.score, broken: G.broken, them: F.from, me: sv.me })+(F.legacy?"":".v2")) } : { title: 'TAEKTAP', text: `🥋 격파 ${G.broken}개, ${num(G.score)}점! 나를 이길 수 있어?`, url: Share.url(Link.challenge({ seed: G.seed, score: G.score, broken: G.broken, me: sv.me })+".v2") }; window.__sent = o; say(await Share.send(o)); }; }, 1100);
 }
 function open() { const l = Link.read(location.hash), full = location.href; if (l) history.replaceState(null, '', location.pathname + location.search); title(); if (!l) return;
   if (l.k === 'c') { if (l.from === sv.me) { card(`<h2>내 도전장</h2><div class="num"><b>${num(l.score)}</b></div><button class="btn" id="go">혼자 하기</button>`); $('go').onclick = () => { Snd.on(); start(newSeed()); }; return; }
@@ -91,7 +108,7 @@ $('mute').onclick = () => { Snd.on(); $('wv').style.display = Snd.toggle() ? 'no
 function cover(n, a) { const m = I[n]; if (!m.width) return; const k = Math.max(W / m.width, H / m.height) * 1.03; X.globalAlpha = a; X.drawImage(m, (W - m.width * k) / 2, (H - m.height * k) * .5, m.width * k, m.height * k); X.globalAlpha = 1; }
 function item(i) {
   const m = img(i); if (!m.width) return; const [x, y] = at(i), w = wid(i), h = w * m.height / m.width, a = i.age, left = i.life - a, inn = Math.min(1, a / .16), k = inn < 1 ? 1 - Math.pow(1 - inn, 3) * (1 - .0) + Math.sin(inn * 3.14) * .14 : 1, low = i.fever ? 0 : Math.max(0, 1 - left / (i.life * .35)), out = i.fever ? 1 : Math.min(1, left / .12), z = k * (.55 + .45 * out) * (1 - low * .10); if (i.hitT > 0) i.hitT -= .016;
-  X.save(); X.translate(x + (low > 0 ? Math.sin(T * 46) * low * 2.6 : 0) + (i.hitT > 0 ? Math.sin(T * 90) * 4 : 0), y); X.scale(z, z); X.globalAlpha = Math.min(1, inn * 1.6) * out; X.fillStyle = '#0000004d'; X.beginPath(); X.ellipse(S * .04, h * .5, w * .46, S * .075, 0, 0, 7); X.fill(); X.rotate(i.rot * (i.kind === 'pot' || i.kind === 'tile' ? .06 : .22)); X.drawImage(m, -w / 2, -h / 2, w, h);
+  X.save(); X.translate(x + (low > 0 ? Math.sin(T * 46) * low * 2.6 : 0) + (i.hitT > 0 ? Math.sin(T * 90) * 4 : 0), y); X.scale(z, z); X.globalAlpha = Math.min(1, inn * 1.6) * out; X.fillStyle = '#0000004d'; X.beginPath(); X.ellipse(S * .04, h * .5, w * .46, S * .075, 0, 0, 7); X.fill(); X.rotate(i.rot * (i.kind === 'pot' || i.kind === 'tile' ? .06 : .22)); if(i.giant){X.shadowColor="#ff9b29";X.shadowBlur=14;} X.drawImage(m, -w / 2, -h / 2, w, h);
   if (cracks[i.id]) { X.lineWidth = 2.4; X.strokeStyle = '#fff'; X.shadowColor = '#2b83b0'; X.shadowBlur = 4; for (const p of cracks[i.id]) { X.beginPath(); p.forEach((q, n) => X[n ? 'lineTo' : 'moveTo'](q[0] * w, q[1] * w)); X.stroke(); } X.shadowBlur = 0; }
   X.restore();
   if (i.kind === 'tile' || i.kind === 'ice') {
@@ -121,6 +138,11 @@ function flashHit(){
 function draw() {
   X.save(); if (shake > .3) X.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
   if (fade < 1 && old) cover(old, 1); cover(bg, fade); const v = X.createLinearGradient(0, 0, 0, H); v.addColorStop(0, '#000000a0'); v.addColorStop(.16, '#00000030'); v.addColorStop(1, '#00000038'); X.fillStyle = v; X.fillRect(-20, -20, W + 40, H + 40);
+  if (rank().level >= 9) {
+    X.save(); X.strokeStyle='#e9bf65'; X.lineWidth=2; X.strokeRect(6,6,W-12,H-12);
+    X.fillStyle='#ffe594'; X.font='bold 12px sans-serif'; X.textAlign='center';
+    X.fillText('✦  '+rank().name+'  ✦',W/2,H-15); X.restore();
+  }
   if (g && g.fever > 0) { X.fillStyle = `rgba(255,190,40,${.24 + .06 * Math.sin(T * 12)})`; X.fillRect(-20, -20, W + 40, H + 40); }
   if (g && (state === 'play' || state === 'over')) for (const i of g.items) item(i);
   for (const s of shards) { X.save(); X.globalAlpha = Math.min(1, s.t * 2.2); X.translate(s.x, s.y); X.rotate(s.a); X.scale(1, .35 + .65 * Math.abs(Math.cos(s.f * .5))); X.drawImage(s.s.c, -s.w / 2, -s.h / 2, s.w, s.h); X.restore(); }
@@ -141,7 +163,7 @@ function draw() {
 }
 let prev = performance.now();
 function frame(n) {
-  let dt = Math.min(.05, (n - prev) / 1000); prev = n; T += dt; if (stop > 0) { stop -= dt; dt *= .12; }
+  let dt = Math.min(.05, (n - prev) / 1000); prev = n; if (paused || document.hidden) { draw(); requestAnimationFrame(frame); return; } T += dt; if (stop > 0) { stop -= dt; dt *= .12; }
   if (hold > 0) hold -= dt; else if (state === 'play') { g.step(dt); events(); }
   fade = Math.min(1, fade + dt * 1.6); shake *= Math.pow(.0008, dt); red = Math.max(0, red - dt * 2.2); flash = Math.max(0, flash - dt * 2.4); if (punch && (punch.t -= dt) <= 0) punch = null; for (const b of bolts) b.t -= dt; bolts = bolts.filter(b => b.t > 0);
   for (const s of shards) { s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 1350 * dt; s.a += s.va * dt; s.f += s.vf * dt; } shards = shards.filter(s => s.t > 0 && s.y < H + 120); for (const p of parts) { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; if (p.va) p.a += p.va * dt; } parts = parts.filter(p => p.t > 0); for (const p of pops) p.t -= dt; pops = pops.filter(p => p.t > 0); draw(); requestAnimationFrame(frame);

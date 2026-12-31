@@ -14,9 +14,10 @@
     plan() {
       const t = this.next, r = this.r, a = r(), b = r(), j = [r(), r(), r()]; this.n++;
       let k = 'wood'; if (this.n > 6) { const pot = t > 14 ? Math.min(.2, .1 + (t - 14) * .002) : 0, gold = .05, tile = t > 7 ? .16 : .05, ice = t > 20 ? .18 : 0; k = a < pot ? 'pot' : a < pot + gold ? 'gold' : a < pot + gold + tile ? 'tile' : a < pot + gold + tile + ice ? 'ice' : 'wood'; }
-      const life = lifeAt(t) * KIND[k].life, free = []; for (let i = 0; i < SLOTS; i++) if (this.busy[i] <= t) free.push(i); this.next += gapAt(t) * (.8 + .4 * r()); if (!free.length) return null; const s = free[Math.floor(b * free.length)]; this.busy[s] = t + life + .28; return { kind: k, slot: s, life, jx: j[0] - .5, jy: j[1] - .5, rot: j[2] - .5, at: t };
+      const giant = !this.c.legacy && k === "tile" && t > 18 && j[2] < .22;
+      const life = lifeAt(t) * KIND[k].life + (giant ? .48 : 0), free = []; for (let i = 0; i < SLOTS; i++) if (this.busy[i] <= t) free.push(i); this.next += gapAt(t) * (.8 + .4 * r()); if (!free.length) return null; const s = free[Math.floor(b * free.length)]; this.busy[s] = t + life + .28; return { giant, kind: k, slot: s, life, jx: j[0] - .5, jy: j[1] - .5, rot: j[2] - .5, at: t };
     }
-    add(o) { const it = { id: ++this.id, hp: KIND[o.kind].hp, age: 0, ...o }; this.items.push(it); this.ev('show', { it }); return it; }
+    add(o) { const it = { id: ++this.id, hp: o.giant ? 5 : KIND[o.kind].hp, age: 0, ...o }; this.items.push(it); this.ev('show', { it }); return it; }
     step(dt) {
       if (this.over) return;
       if (this.fever > 0) { this.fever -= dt; this.fn -= dt; if (this.fn <= 0) { this.fn = .07; const used = new Set(this.items.map(i => i.slot)), free = []; for (let i = 0; i < SLOTS; i++) if (!used.has(i)) free.push(i); if (free.length > 2) this.add({ kind: 'wood', slot: free[Math.floor(this.fr() * free.length)], life: 9, jx: this.fr() - .5, jy: this.fr() - .5, rot: this.fr() - .5, fever: 1 }); } for (const i of this.items) i.age += dt; if (this.fever <= 0) { this.fever = 0; this.items = []; this.rest = this.c.rest; this.ev('feverEnd'); } return; }
@@ -29,7 +30,7 @@
       const i = this.items.find(x => x.id === id); if (!i || this.over) return null; const K = KIND[i.kind];
       if (K.trap) { this.items.splice(this.items.indexOf(i), 1); this.ev('trap', { it: i }); this.hurt(); return 'trap'; }
       if (--i.hp > 0) { this.score += this.mult; this.ev('crack', { it: i }); return 'crack'; }
-      this.items.splice(this.items.indexOf(i), 1); const b0 = this.belt; this.broken++; this.combo++; this.top = Math.max(this.top, this.combo); const quick = !i.fever && i.age < i.life * .38, pts = (K.pts + (quick ? 5 : 0)) * this.mult; this.score += pts; this.ev('break', { it: i, pts, quick, mult: this.mult, combo: this.combo });
+      this.items.splice(this.items.indexOf(i), 1); const b0 = this.belt; this.broken++; this.combo++; this.top = Math.max(this.top, this.combo); const quick = !i.fever && i.age < i.life * .38, pts = ((i.giant ? 90 : K.pts) + (quick ? 5 : 0)) * this.mult; this.score += pts; this.ev('break', { it: i, pts, quick, mult: this.mult, combo: this.combo });
       if (this.belt > b0) this.ev('belt', { belt: this.belt });
       if (!this.fever && ++this.gauge >= this.c.fever) { this.gauge = 0; this.fever = this.c.feverTime; this.fn = 0; this.fevers++; this.items = []; this.ev('fever'); }
       return 'break';
@@ -39,8 +40,25 @@
   const enc = n => Math.max(0, Math.round(n)).toString(36), dec = s => parseInt(s, 36), ok = s => /^[0-9a-z]{1,12}$/.test(s);
   const Link = {
     challenge: o => `c=${[o.seed, o.score, o.broken].map(enc).join('.')}.${o.me}`, result: o => `r=${[o.seed, o.theirs, o.score, o.broken].map(enc).join('.')}.${o.them}.${o.me}`,
-    read(h) { const m = /^#?([cr])=([0-9a-z.]+)$/.exec(h || ''); if (!m) return null; const p = m[2].split('.'); if (!p.every(ok)) return null; if (m[1] === 'c' && p.length === 4) return { k: 'c', seed: dec(p[0]) >>> 0, score: dec(p[1]), broken: dec(p[2]), from: p[3] }; if (m[1] === 'r' && p.length === 6) return { k: 'r', seed: dec(p[0]) >>> 0, mine: dec(p[1]), score: dec(p[2]), broken: dec(p[3]), to: p[4], from: p[5] }; return null; }
+    read(h) { const m = /^#?([cr])=([0-9a-z.]+)$/.exec(h || ''); if (!m) return null; const p = m[2].split('.'); const legacy = !((p.length === (m[1] === "c" ? 5 : 7)) && p.at(-1) === "v2"); if (!legacy) p.pop(); if (!p.every(ok)) return null; if (m[1] === 'c' && p.length === 4) return { legacy, k: 'c', seed: dec(p[0]) >>> 0, score: dec(p[1]), broken: dec(p[2]), from: p[3] }; if (m[1] === 'r' && p.length === 6) return { legacy, k: 'r', seed: dec(p[0]) >>> 0, mine: dec(p[1]), score: dec(p[2]), broken: dec(p[3]), to: p[4], from: p[5] }; return null; }
   };
   const FX = [['기본', 0], ['불꽃', 1], ['번개', 3], ['황금 주먹', 5]];
-  const api = { Game, KIND, C, BELT, COLS, ROWS, SLOTS, Link, FX, gapAt, lifeAt }; if (typeof module !== 'undefined') module.exports = api; else root.BreakCore = api;
+  // 첫 검은띠를 딴 순간 이후의 격파만 누적. 최고 기록과 합산하지 않는다.
+  const levels = [0,500,1500,3000,5000,8000,12000,18000,25000,35000];
+  function rank(save) {
+    if (!(save.bestB >= 180 || save.belt >= 5)) return {level:0, name:'1단 도전', left:180-save.bestB};
+    const n = save.training || 0;
+    const level = n >= 35000 ? 10+Math.floor((n-35000)/10000) : levels.findIndex(v=>v>n);
+    return {level, name:level<10 ? level+'단' : 'LEGEND ★'+(level-9),
+      left:(level<10 ? levels[level] : 35000+(level-9)*10000)-n};
+  }
+  function credit(save, game) {
+    if (game.credited) return;
+    game.credited = true;
+    const add = rank(save).level ? game.broken : Math.max(0,game.broken-180);
+    save.training = (save.training || 0) + add;
+    save.bestB = Math.max(save.bestB,game.broken);
+    save.belt = Math.max(save.belt,game.belt);
+  }
+  const api = { rank, credit, Game, KIND, C, BELT, COLS, ROWS, SLOTS, Link, FX, gapAt, lifeAt }; if (typeof module !== 'undefined') module.exports = api; else root.BreakCore = api;
 })(this);
