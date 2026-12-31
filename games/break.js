@@ -1,4 +1,4 @@
-// 한 방 격파 화면
+// TAEKTAP 화면
 {
 const $ = i => document.getElementById(i), cv = $('c'), X = cv.getContext('2d'), { Game, BELT, COLS, ROWS, KIND, Link, FX } = BreakCore, num = n => n.toLocaleString('ko-KR');
 const NAMES = ['board', 'gold', 'tile3', 'tile2', 'tile1', 'ice', 'pot', 'fist', 'fistg'], BGS = ['dojang', 'hanok', 'snow', 'dawn'], I = {}; for (const n of [...NAMES, ...BGS]) { I[n] = new Image(); I[n].src = `img/${n}.${BGS.includes(n) ? 'jpg' : 'webp'}`; }
@@ -70,14 +70,14 @@ function card(h) { $('card').innerHTML = h; $('sheet').hidden = false; $('card')
 let tt; const toast = s => { $('toast').firstChild.textContent = s; $('toast').className = 'on'; clearTimeout(tt); tt = setTimeout(() => $('toast').className = '', 2200); };
 const say = r => { if (r === 'copied') toast('복사했어요. 카톡에 붙여넣기'); else if (r === 'fail') toast('크롬에서 열어 주세요'); };
 const how = (a, b) => `<div class="how"><div><img src="img/board.webp" alt="">톡</div><div><img src="img/tile3.webp" alt="">×3</div><div><img src="img/ice.webp" alt="">×2</div><div class="no"><img src="img/pot.webp" alt="">✕</div></div>`;
-function title() { BGM.stop(); state = 'title'; foe = null; hud(); card(`<h1>한 방 격파</h1>${how()}${sv.best ? `<div class="rec">${beltTag(sv.belt)}<b>최고 ${num(sv.best)}</b></div>` : ''}<button class="btn" id="go">시작</button>${sv.friends.length ? fxRow() : ''}`); $('go').onclick = () => { Snd.on(); start(newSeed()); }; }
+function title() { BGM.stop(); state = 'title'; foe = null; hud(); card(`<h1>TAEKTAP</h1>${how()}${sv.best ? `<div class="rec">${beltTag(sv.belt)}<b>최고 ${num(sv.best)}</b></div>` : ''}<button class="btn" id="go">시작</button>${sv.friends.length ? fxRow() : ''}`); $('go').onclick = () => { Snd.on(); start(newSeed()); }; }
 function finish() {
   state = 'over'; const rec = g.score > sv.best, b0 = sv.best; sv.best = Math.max(sv.best, g.score); sv.bestB = Math.max(sv.bestB, g.broken); store(); Snd.tone(196, .9, { to: 65, v: .4, type: 'triangle' }); const G = g, F = foe;
   setTimeout(() => { if (g !== G) return; state = 'end'; hud(); const won = F && G.score > F.score, tie = F && G.score === F.score, st = F ? stamp(F.from) : '', gap = F ? Math.abs(F.score - G.score) : 0;
     card(`${F ? `<h2>${won ? '이겼어요!' : tie ? '비겼어요!' : `아깝다! ${num(gap)}점 차`}</h2><div class="vs"><div class="${won ? 'win' : ''}">나<b>${num(G.score)}</b></div><div class="${won || tie ? '' : 'win'}">친구<b>${num(F.score)}</b></div></div>${st}` : `<div class="num"><b>${num(G.score)}</b><span>${beltTag(G.belt)}${rec ? '<em>최고!</em>' : ''}</span></div>`}
       <button class="btn" id="again">다시</button><button class="btn y" id="send">${F ? '결과 보내기' : '친구와 대결'}</button>${F ? '<button class="btn w" id="solo">혼자 하기</button>' : fxRow()}`);
     $('again').onclick = () => start(F ? G.seed : newSeed(), F); if ($('solo')) $('solo').onclick = () => start(newSeed());
-    $('send').onclick = async () => { const o = F ? { title: '한 방 격파', text: `🥋 대결 결과! 나 ${num(G.score)}점, 너 ${num(F.score)}점. ${won ? '내가 이겼다!' : tie ? '비겼다!' : '네가 이겼어!'} 눌러서 도장 받아.`, url: Share.url('break.html', Link.result({ seed: G.seed, theirs: F.score, score: G.score, broken: G.broken, them: F.from, me: sv.me })) } : { title: '한 방 격파', text: `🥋 격파 ${G.broken}개, ${num(G.score)}점! 나를 이길 수 있어?`, url: Share.url('break.html', Link.challenge({ seed: G.seed, score: G.score, broken: G.broken, me: sv.me })) }; window.__sent = o; say(await Share.send(o)); }; }, 1100);
+    $('send').onclick = async () => { const o = F ? { title: 'TAEKTAP', text: `🥋 대결 결과! 나 ${num(G.score)}점, 너 ${num(F.score)}점. ${won ? '내가 이겼다!' : tie ? '비겼다!' : '네가 이겼어!'} 눌러서 도장 받아.`, url: Share.url('break.html', Link.result({ seed: G.seed, theirs: F.score, score: G.score, broken: G.broken, them: F.from, me: sv.me })) } : { title: 'TAEKTAP', text: `🥋 격파 ${G.broken}개, ${num(G.score)}점! 나를 이길 수 있어?`, url: Share.url('break.html', Link.challenge({ seed: G.seed, score: G.score, broken: G.broken, me: sv.me })) }; window.__sent = o; say(await Share.send(o)); }; }, 1100);
 }
 function open() { const l = Link.read(location.hash), full = location.href; if (l) history.replaceState(null, '', location.pathname + location.search); if (!l) return title(); state = 'title';
   if (l.k === 'c') { if (l.from === sv.me) { card(`<h2>내 도전장</h2><div class="num"><b>${num(l.score)}</b></div><button class="btn" id="go">혼자 하기</button>`); $('go').onclick = () => { Snd.on(); start(newSeed()); }; return; }

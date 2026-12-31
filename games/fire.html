@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>오늘의 불씨</title>
+<html lang="ko"><head><meta charset="utf-8"><title>FIREMELLOW</title>
 <meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0e1418">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
@@ -45,13 +45,14 @@ canvas{position:fixed;left:0;top:0}#bg,#fx{width:100%;height:100%}
 #woods .wood img{max-width:96%;max-height:46px;object-fit:contain;transform:rotate(-12deg);filter:drop-shadow(0 4px 4px #000a)}
 .mode{border:1px solid #ffffff52;background:#1020379e;backdrop-filter:blur(10px);text-align:center;justify-content:center!important}
 .mode.hot{background:#3d241880;color:#ffdfad}
-.music{flex-shrink:0}.music svg{fill:none;stroke:currentColor;stroke-width:2}.music[aria-pressed=false]{opacity:.72}.top{gap:5px}.top .music{margin-right:0}</style><link rel="stylesheet" href="phone.css"><script src="fit.js"></script><script src="pwa.js" defer></script></head><body>
+.music{flex-shrink:0}.music svg{fill:none;stroke:currentColor;stroke-width:2}.music[aria-pressed=false]{opacity:.72}.top{gap:5px}.top .music{margin-right:0}#intro .game-name{font-size:clamp(23px,calc(var(--w)*.10),44px);white-space:nowrap}
+</style><link rel="stylesheet" href="phone.css"><script src="fit.js"></script><script src="pwa.js" defer></script></head><body>
 <canvas id="bg"></canvas><canvas id="fl"></canvas><canvas id="fx" aria-label="호숫가 모닥불"></canvas>
 <div id="tip"></div>
 <div class="top ui"><button class="ic" id="bl" aria-label="바람 불어넣기"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h6"/></svg></button><button class="ic" id="ph" aria-label="엽서 찍기"><svg viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg></button><button class="ic" id="se" aria-label="소리와 자동 설정"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button class="ic" id="ho" aria-label="처음으로"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></button></div>
 <div id="pan" class="ui" hidden><label>불<input type="range" id="v-fire" min="0" max="1.4" step=".05"></label><label>물<input type="range" id="v-water" min="0" max="1" step=".05"></label><label>비<input type="range" id="v-rain" min="0" max="1" step=".05"></label><div style="margin-top:8px">가만히 보기</div><div class="seg" id="auto"><button data-a="">직접</button><button data-a="low">잔잔</button><button data-a="mid">포근</button><button data-a="high">활활</button></div><div style="margin-top:8px">잠들기 타이머</div><div class="seg" id="slp"><button data-m="0" class="on">끔</button><button data-m="15">15분</button><button data-m="30">30분</button><button data-m="60">60분</button></div></div><div id="dark"></div>
 <div id="woods" class="ui"></div>
-<div id="intro"><div><h1>오늘의 불씨</h1><button class="mode" id="m-rest"><b>휴식</b></button><button class="mode hot" id="m-camp"><b>캠핑</b><span id="m-say"></span></button></div></div>
+<div id="intro"><div><h1 class="game-name">FIREMELLOW</h1><button class="mode" id="m-rest"><b>휴식</b></button><button class="mode hot" id="m-camp"><b>캠핑</b><span id="m-say"></span></button></div></div>
 <div id="pop"></div>
 <div id="card" hidden><img id="pic" alt="오늘 밤의 엽서"><div><button id="cl">불 앞으로</button></div></div>
 <script src="fire-core.js"></script><script src="fire-sound.js"></script><script src="bgm.js" data-track="fire"></script><script src="snd.js"></script><script src="camp-core.js"></script><script src="camp.js"></script><script src="weather.js"></script>

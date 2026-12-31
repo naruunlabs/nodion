@@ -1,4 +1,4 @@
-// 오늘의 불씨 · 캠핑 모드 규칙(화면과 분리)
+// FIREMELLOW · 캠핑 모드 규칙(화면과 분리)
 (function (root) {
   const GEAR = {
     fan: { name: '부채', say: '불을 확!' },

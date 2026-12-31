@@ -1,4 +1,4 @@
-// 작은 카페 · 규칙(화면과 분리)
+// CAFEBLOX · 규칙(화면과 분리)
 (function (root) {
   const N = 6, MORE = 1, STAR3 = 3;
   const ING = { coffee: '커피', water: '물', milk: '우유', choco: '초코', berry: '딸기' };

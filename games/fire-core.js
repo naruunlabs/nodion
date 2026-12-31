@@ -1,4 +1,4 @@
-// 오늘의 불씨 · 규칙(화면과 분리)
+// FIREMELLOW · 규칙(화면과 분리)
 (function (root) {
   const TYPES = {
     twig:  { name: '잔가지',  dur: 28,  ign: 1.6, pow: 0.42, ember: 0.05, crackle: 1.6 },

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>작은 카페</title>
+<html lang="ko"><head><meta charset="utf-8"><title>CAFEBLOX</title>
 <meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0e1418">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
@@ -63,7 +63,8 @@ h1{display:flex;justify-content:space-between;align-items:center;margin-bottom:1
 
 .opt .pc{margin:2px 0 10px}.opt.off{opacity:.45}.opt .pc .t{border-radius:23%}
 #scene .guest.ok .bod{filter:drop-shadow(0 0 5px #ffe89b)}
-.music{flex-shrink:0}.music svg{fill:none;stroke:currentColor;stroke-width:2}.music[aria-pressed=false]{opacity:.72}.top>span:last-child{gap:4px!important}</style><link rel="stylesheet" href="phone.css"><script src="fit.js"></script><script src="pwa.js" defer></script></head><body>
+.music{flex-shrink:0}.music svg{fill:none;stroke:currentColor;stroke-width:2}.music[aria-pressed=false]{opacity:.72}.top>span:last-child{gap:4px!important}.game-title{flex-wrap:wrap;gap:8px}.game-title .game-name{font-size:clamp(24px,calc(var(--w)*.088),38px);white-space:nowrap}
+</style><link rel="stylesheet" href="phone.css"><script src="fit.js"></script><script src="pwa.js" defer></script></head><body>
 <div id="app"><div id="scene"></div><div id="mid"><div id="board" aria-label="재료판"></div></div><div id="foot"><div id="bar"><span id="turns"></span><button id="perk" hidden></button></div><div id="tray"></div></div></div>
 <div id="toast"></div><div class="sheet" id="sheet"><div id="card"></div></div>
 <script src="cafe-core.js"></script><script src="cafe-art.js"></script><script src="bgm.js" data-track="cafe"></script><script src="snd.js"></script><script src="share.js"></script>
@@ -157,19 +158,19 @@ function morning() {
 function open(perk) { begin(new Day(sv.day, newSeed(), { perk, dog: has(2) })); }
 function begin(day) { BGM.start(); Snd.on(); d = day; window.__d = d; sel = null; busy = wiping = false; $('sheet').hidden = true; board(); scene(); tray(); Snd.tone(1046, .3, { v: .18 }); Snd.tone(1318, .4, { at: .12, v: .18 }); }
 function title() { F = null; d = null; scene(); tray(); board();
-card(`<h1>작은 카페${sv.stars ? `<span class="st"><svg viewBox="0 0 24 24"><path d="${STAR}" fill="#f3a712"/></svg>${sv.stars}</span>` : ''}</h1>${sv.friends.length ? gifts() : ''}<button class="btn" id="go">${sv.day > 1 ? '이어하기' : '시작'}</button>${sv.day > 1 ? '<button class="lk" id="rs">처음부터</button>' : ''}`);
+card(`<h1 class="game-title"><span class="game-name">CAFEBLOX</span>${sv.stars ? `<span class="st"><svg viewBox="0 0 24 24"><path d="${STAR}" fill="#f3a712"/></svg>${sv.stars}</span>` : ''}</h1>${sv.friends.length ? gifts() : ''}<button class="btn" id="go">${sv.day > 1 ? '이어하기' : '시작'}</button>${sv.day > 1 ? '<button class="lk" id="rs">처음부터</button>' : ''}`);
 $('go').onclick = () => { Snd.on(); morning(); }; if ($('rs')) $('rs').onclick = () => { sv = { day: 1, got: {}, stars: 0, score: 0, best: sv.best, me: sv.me, friends: sv.friends }; store(); morning(); }; }
 
 function stamp(id) { if (!id || id === sv.me || sv.friends.includes(id)) return ''; sv.friends.push(id); store(); const n = sv.friends.length, g = GIFT.find(x => x[1] === n) ; return g ? `<p class="new">${g[0]} 선물!</p>` : ' '; }
 const gifts = () => `<div class="gf">${GIFT.map((g, k) => `<span class="${has(k) ? 'on' : ''}">${g[0]}<small>${has(k) ? '✓' : `친구 ${g[1]}명`}</small></span>`).join('')}</div>`;
 const vs = (a, b, x, y, w) => `<div class="vs"><div class="${w > 0 ? 'win' : ''}">${x}<b>${num(a.score)}</b>${tied(a, b, a)}</div><div class="${w < 0 ? 'win' : ''}">${y}<b>${num(b.score)}</b>${tied(a, b, b)}</div></div>`, tied = (a, b, x) => a.score === b.score && a.used !== b.used ? `재료 ${x.used}번` : '';
 async function post(o) { window.__sent = o; const r = await Share.send(o), e = $('say'); if (e) e.textContent = { sent: '보냈어요!', copied: '복사했어요. 카톡에 붙여넣기', cancel: '', fail: '다시 눌러 주세요' }[r]; }
-function send(day) { const n = day.guests.filter(g => g.done).length; post({ title: '작은 카페', text: `☕ 오늘 손님 ${n}명, ${num(day.score)}점! 똑같은 손님, 똑같은 재료로 나를 이길 수 있어?`, url: Share.url('cafe.html', Link.challenge({ seed: day.seed, how: how(day), score: day.score, used: day.used, me: sv.me })) }); }
+function send(day) { const n = day.guests.filter(g => g.done).length; post({ title: 'CAFEBLOX', text: `☕ 오늘 손님 ${n}명, ${num(day.score)}점! 똑같은 손님, 똑같은 재료로 나를 이길 수 있어?`, url: Share.url('cafe.html', Link.challenge({ seed: day.seed, how: how(day), score: day.score, used: day.used, me: sv.me })) }); }
 function duel(l) { F = l; begin(redo(l.seed, l.how)); }
 function endDuel() {
   const l = F, day = d, w = versus(day, l), st = stamp(l.from), own = l.from === sv.me; d.ended = true; scene();
   setTimeout(() => { if (d !== day) return; card(`<h2>${w > 0 ? '내가 이겼어요!' : w ? '친구가 이겼어요' : '비겼어요!'}</h2>${vs(day, l, '나', own ? '지난번 나' : '친구', w)}${st}${st ? gifts() : ''}${own ? '' : '<button class="btn y" id="send">결과 보내기</button><p class="say" id="say"></p>'}<button class="btn alt c" id="re">다시</button><button class="btn" id="mine">내 카페</button>`);
-    if ($('send')) $('send').onclick = () => post({ title: '작은 카페', text: `☕ 대결 결과! 나 ${num(day.score)}점, 너 ${num(l.score)}점. ${w > 0 ? '내가 이겼다!' : w ? '네가 이겼어!' : '비겼다!'} 눌러서 도장 받아.`, url: Share.url('cafe.html', Link.result({ seed: day.seed, how: l.how, theirs: l, score: day.score, used: day.used, them: l.from, me: sv.me })) });
+    if ($('send')) $('send').onclick = () => post({ title: 'CAFEBLOX', text: `☕ 대결 결과! 나 ${num(day.score)}점, 너 ${num(l.score)}점. ${w > 0 ? '내가 이겼다!' : w ? '네가 이겼어!' : '비겼다!'} 눌러서 도장 받아.`, url: Share.url('cafe.html', Link.result({ seed: day.seed, how: l.how, theirs: l, score: day.score, used: day.used, them: l.from, me: sv.me })) });
     $('re').onclick = () => duel(l); $('mine').onclick = morning; }, 900);
 }
 function arrive() {

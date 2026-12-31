@@ -1,4 +1,4 @@
-// 작은 카페 그림. 그림은 sim/art 에서 구운 img/ 파일(좌표는 360×190 그림 기준)
+// CAFEBLOX 그림. 그림은 sim/art 에서 구운 img/ 파일(좌표는 360×190 그림 기준)
 (function () {
   const C = { coffee: '#3a2015', water: '#4db4d6', milk: '#fbf5ea', choco: '#8f4a22', berry: '#d93445' };
   const pic = (n, x, y, w, h) => `<image href="img/${n}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
