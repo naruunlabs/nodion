@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html data-target="web" data-version="0.1.0" lang="ko" data-wide><head><meta charset="utf-8"><title>시루하루</title>
+<meta name="description" content="시루와 하루, 두 고양이와 지내는 거실"><meta name="theme-color" content="#f3e3cc"><meta name="robots" content="noindex,nofollow"><meta property="og:type" content="website"><meta property="og:title" content="시루하루"><meta property="og:description" content="시루와 하루, 두 고양이와 쉬어 가는 거실. 설치 없이 바로!"><meta property="og:url" content="https://nodion.kr/games/siruharu/"><meta property="og:image" content="https://nodion.kr/games/siruharu/img/preview.jpg"><meta property="og:image:width" content="800"><meta property="og:image:height" content="400"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="style.css"><script src="fit.js"></script><script src="pwa.js" defer></script></head><body>
+<canvas id="c" aria-label="햇살 드는 거실에서 지내는 두 고양이, 시루와 하루"></canvas>
+<div id="name">시루하루</div>
+<div id="top"><button id="seen" hidden aria-label="발견한 장면"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="4.6" ry="3.8"/><circle cx="6" cy="11" r="1.9"/><circle cx="10" cy="7.4" r="2"/><circle cx="14.200" cy="7.4" r="2"/><circle cx="18" cy="11" r="1.9"/></svg></button><button id="mute" aria-label="소리 켜고 끄기"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wv" d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path id="sl" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
+<div id="found" role="status" hidden><canvas width="360" height="230"></canvas><b></b></div>
+<nav id="keys" aria-label="돌보기"><button data-k="food">밥 주기</button><button data-k="water">물 채우기</button><button data-k="litter">모래 치우기</button><button data-k="wand">낚싯대 흔들기</button></nav>
+<div id="load">시루하루</div>
+<script src="snd.js"></script><script src="core.js"></script><script src="gl.js"></script><script src="rig.js"></script><script src="room.js"></script><script src="game.js"></script></body></html>

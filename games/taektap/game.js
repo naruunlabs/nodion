@@ -6,17 +6,29 @@ const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b 
 let sv = { me: rid(), best: 0, bestB: 0, belt: 0, friends: [], fx: 0, seen: {} }; try { sv = Object.assign(sv, JSON.parse(localStorage.getItem('break-v1') || '{}')); } catch {} const store = () => { try { localStorage.setItem('break-v1', JSON.stringify(sv)); } catch {} }; store();
 const rank = () => BreakCore.rank(sv);
 const prizes = ['흰 도복','검은띠 도복','금사 자수띠','검은 도복','적염 격파','황금 도복','새벽 수련장','푸른 불꽃','용 문양 도복','명예의 전당','명예 문장'];
-function uniform(promoted=false) {
-  const {level:l,name,left}=rank(), c=l>=8?'#23364b':l>=5?'#ffc349':l>=3?'#393846':'#fff9ea';
-  const art=`<svg viewBox="0 0 96 84" width="58" height="52" aria-hidden="true">
-    <path fill="${c}" stroke="#bb914a" stroke-width="2" d="M36 6 18 14 2 45 17 53 27 36 23 77 48 74 73 77 69 36 79 53 94 45 78 14 60 6Z"/>
-    <path fill="#151620" d="M34 5H62L48 25Z"/><path fill="none" stroke="#10121a" stroke-width="6" d="M34 6 48 29 62 6"/>
-    <path stroke="${l?'#10111a':'#eee'}" stroke-width="8" fill="none" d="M24 49H72M48 49 38 69M48 49 59 68"/>
-    ${l>=2?'<path stroke="#ffc753" stroke-width="3" d="M51 62l6-4m-4 8 6-4"/>':''}
-    <text x="60" y="40" font-size="14" text-anchor="middle" fill="${l>=8?'#ffcb53':'#b83c24'}">${l>=8?'龍':'◆'}</text>
-    </svg>`;
-  return `<div class="dan">${art}<div><strong>${promoted?'승단! ':''}${name}</strong> · ${prizes[Math.min(l,10)]}<br>${l?'다음 등급까지 '+num(left)+'개':'한 판에 180개 격파'}</div></div>`;
+// 띠 그림: 매듭과 양 갈래 끝. 흰 띠는 어두운 윤곽, 검은 띠는 밝은 가장자리와 재봉선으로 구분한다
+function beltArt(b) {
+  const c=BELT[b][2], dark=b===5, edge=dark?'#f3d9a0':b===0?'#4a3a2c':'#2a1a10', seam=dark?'#d9b25c':b===0?'#a5937c':'#ffffff8c';
+  const band='M6 13Q45 20 90 20T174 13L175 33Q135 40 90 40T5 33Z', l='M82 34 50 68 65 76 94 42Z', r='M98 34 130 68 115 76 86 42Z', k='M73 17Q90 11 107 17L110 41Q90 48 70 41Z';
+  const part=(d,x='')=>`<path d="${d}" fill="${c}" stroke="${edge}" stroke-width="2.4" stroke-linejoin="round"/>${x}`;
+  return `<svg class="bart" viewBox="0 0 180 80" aria-hidden="true">${part(l,`<path d="M85 41 57 71" stroke="${seam}"/>`)}${part(r,`<path d="M95 41 123 71" stroke="${seam}"/>`)}${part(band,`<path fill="none" stroke="${seam}" d="M8 19Q45 26 90 26T172 19M8 27Q45 34 90 34T172 27"/><path fill="#0002" d="M5 29Q45 35 90 35T175 29L175 33Q135 40 90 40T5 33Z"/>`)}${part(k,`<path fill="none" stroke="${seam}" d="M76 23Q90 18 104 23M75 35Q90 41 105 35"/><path fill="#fff3" d="M76 19Q90 14 104 19L104 23Q90 18 76 23Z"/>`)}</svg>`.replaceAll('stroke="'+seam+'"','stroke="'+seam+'" stroke-width="1.5" stroke-dasharray="4 2.5"');
 }
+// 도복: 깃은 늘 검정, 허리띠는 화면에 크게 보여 주는 띠와 같은 색
+function uniform(b, promoted=false) {
+  const {level:l,name,left}=rank(), c=l>=8?'#23364b':l>=5?'#ffc349':l>=3?'#393846':'#fffdf7', deep=l>=8||l===3||l===4, B=BELT[b][2], be=b===5?'#f3d9a0':'#3a2b20', col='M33 5 48 43 63 5';
+  const art=`<svg class="uni" viewBox="0 0 96 86" width="88" height="79" aria-hidden="true">
+    <path fill="${c}" stroke="${deep?'#d8b26a':'#8d7250'}" stroke-width="1.8" stroke-linejoin="round" d="M35 5 18 13 2 46 17 54 26 38 22 82H74L70 38 79 54 94 46 78 13 61 5Z"/>
+    <path fill="none" stroke="#0002" stroke-width="2" d="M26 38 29 24M70 38 67 24M48 46V82"/>
+    <path fill="#d9a877" d="M38 4H58L48 30Z"/><path fill="#0003" d="M38 4H58L56 9H40Z"/>
+    <path fill="none" stroke="${deep?'#e6c98d':'#8d7250'}" stroke-width="10.5" stroke-linejoin="round" d="${col}"/><path fill="none" stroke="#15151b" stroke-width="8.5" stroke-linejoin="round" d="${col}"/>
+    <path fill="none" stroke="#15151b" stroke-width="8.5" d="M48 42 53 53"/>
+    <g stroke-linejoin="round"><path fill="none" stroke="${be}" stroke-width="10.5" d="M23 55H73M47 57 38 76M49 57 58 76"/><path class="ob" stroke="${B}" stroke-width="7.5" fill="none" d="M24 55H72M47 57 38.6 74.6M49 57 57.4 74.6"/><path fill="${B}" stroke="${be}" stroke-width="1.5" d="M43 50H53V60H43Z"/></g>
+    ${l>=2&&b===5?'<path stroke="#ffc753" stroke-width="2.4" d="M54 70l6-3m-4.500 6.500 6-3"/>':''}
+    <text x="66" y="42" font-size="12" text-anchor="middle" fill="${l>=8?'#ffcb53':deep?'#ffb39f':'#b83c24'}">${l>=8?'龍':'◆'}</text>
+    </svg>`;
+  return `<div class="dan">${art}<div><strong>${promoted?'승단! ':''}${name}</strong><br>${prizes[Math.min(l,10)]}<br>${l?'다음 등급까지 '+num(left)+'개':'한 판에 180개 격파'}</div></div>`;
+}
+const beltHero = (b, label, note='') => `<div class="bh${b===5?' dk':''}">${label?`<small>${label}</small>`:''}${beltArt(b)}<strong>${BELT[b][0]}</strong>${note?`<span>${note}</span>`:''}</div>`;
 let paused = false;
 let W, H, S, g = null, state = 'title', T = 0, foe = null, parts = [], shards = [], pops = [], bolts = [], punch = null, shake = 0, stop = 0, flash = 0, red = 0, bg = 'dojang', old = null, fade = 1, beat = 0, bn = 0, hold = 0, cracks = {}, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TOP = () => 112, BOT = () => 43;
@@ -71,7 +83,7 @@ const wid = i => { const m = img(i), r = i.kind === 'tile' ? I.tile3 : m; return
 function mkCrack() { const a0 = Math.random() * 6; return Array.from({ length: 5 }, (_, i) => { const a = a0 + i * 1.257 + Math.random() * .5, p = [[0, 0]]; for (let k = 1; k < 5; k++) p.push([Math.cos(a) * k * .085 + (Math.random() - .5) * .06, Math.sin(a) * k * .085 + (Math.random() - .5) * .06]); return p; }); }
 const sceneOf = b => rank().level >= 9 ? 'hanok' : rank().level >= 6 ? 'dawn' : sv.fx === 3 && sv.friends.length >= 5 ? 'dawn' : ['dojang', 'dojang', 'hanok', 'hanok', 'snow', 'snow'][b]; function setBg(b) { const n = sceneOf(b); if (n === bg) return; old = bg; bg = n; fade = 0; }
 function beltBar() { const e = $('bt'), on = g && (state === 'play' || state === 'over'); e.hidden = !on; if (!on) return; e.classList.toggle('white',g.belt===0); const b = g.belt, c = BELT[b], n = BELT[b + 1], [t, bar, s] = e.children; t.textContent = c[0]; bar.style.background = c[2]; bar.firstChild.style.background = n ? n[2] : c[2]; bar.firstChild.style.width = n ? Math.min(100, (g.broken - c[1]) / (n[1] - c[1]) * 100) + '%' : '100%'; s.textContent = n ? `${Math.max(0, n[1] - g.broken)}` : ''; }
-function hud() { beltBar(); $('sc').textContent = num(g ? g.score : 0); $('sub').textContent = !g || state === 'title' ? '' : foe ? (g.score > foe.score ? '역전!' : `친구 ${num(foe.score)}`) : sv.bestB && g.broken>sv.bestB ? '신기록 '+num(g.broken) : sv.bestB && sv.bestB-g.broken<20 ? '경신까지 '+(sv.bestB-g.broken+1)+'개' : g.mult > 1 ? `×${g.mult}` : ''; [...$('lv').children].forEach((e, i) => e.className = g && i >= g.lives ? 'x' : ''); }
+function hud() { beltBar(); $('sc').textContent = num(g ? g.score : 0); $('sub').textContent = !g || state === 'title' || state === 'end' ? '' : foe ? (g.score > foe.score ? '역전!' : `친구 ${num(foe.score)}`) : sv.bestB && g.broken>sv.bestB ? '신기록 '+num(g.broken) : sv.bestB && sv.bestB-g.broken<20 ? '경신까지 '+(sv.bestB-g.broken+1)+'개' : g.mult > 1 ? `×${g.mult}` : ''; [...$('lv').children].forEach((e, i) => e.className = g && i >= g.lives ? 'x' : ''); }
 function tap(e) { Snd.on(); if (state !== 'play' || paused || hold > 0) return; const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let q = null, d = S * .66; for (const i of g.items) { const [ix, iy] = at(i), k = Math.hypot(ix - x, iy - y); if (k < d) { d = k; q = i; } } if (q) { g.hit(q.id); events(); } else parts.push({ x, y, vx: 0, vy: 0, r: 16, c: '255,255,255', t: .16, g: 0, glow: 1 }); }
 cv.addEventListener('pointerdown', tap); addEventListener('contextmenu', e => e.preventDefault());
 function pauseGame() { if (state !== 'play' || paused) return; paused = true; BGM.stop(); $('pause').hidden = true; card('<div class="resume-card"><h2>일시정지</h2><button class="btn" id="resume">계속</button><button class="btn w" id="restart">다시</button></div>'); $('resume').onclick = resumeGame; $('restart').onclick = () => start(foe ? g.seed : newSeed(), foe); }
@@ -80,19 +92,18 @@ $('pause').onclick = pauseGame; document.addEventListener('visibilitychange', ()
 addEventListener('keydown', e => { if (e.key === 'Escape' && state === 'play') paused ? resumeGame() : pauseGame(); });
 function start(seed, f) { paused = false; $('pause').hidden = false; BGM.start(); $('home').hidden = false; foe = f || null; g = new Game(seed,{legacy:!!f?.legacy}); window.__g = g; state = 'play'; parts = []; shards = []; pops = []; cracks = {}; bg = sceneOf(0); old = null; fade = 1; beat = 0; hold = .9; $('sheet').hidden = true; hud(); Snd.tone(98, .7, { v: .5 }); Snd.tone(196, .5, { v: .25 }); }
 // ---------- 결과와 도전장
-const beltTag = b => `<span class="belt"><i style="background:${BELT[b][2]}"></i>${BELT[b][0]}</span>`;
 function stamp(id) { if (!id || id === sv.me || sv.friends.includes(id)) return ''; sv.friends.push(id); const n = sv.friends.length, k = FX.findIndex(f => f[1] === n); if (k > 0) sv.fx = k; store(); return k > 0 ? `<p class="new">${FX[k][0]} 효과 선물!</p>` : ''; }
 const fxRow = () => `<div class="fx">${FX.map((f, i) => { const ok = sv.friends.length >= f[1]; return `<button data-fx="${i}" class="${sv.fx === i ? 'on' : ''}" ${ok ? '' : 'disabled'}>${f[0]}<small>${ok ? (i ? '✓' : '') : `친구 ${f[1]}명`}</small></button>`; }).join('')}</div>`;
 function card(h) { $('card').innerHTML = h; $('sheet').hidden = false; $('card').querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { sv.fx = +b.dataset.fx; store(); $('card').querySelectorAll('[data-fx]').forEach(x => x.classList.toggle('on', x === b)); Snd.on(); bg = sceneOf(0); deco(W / 2, H * .25); }); }
 let tt; const toast = s => { $('toast').firstChild.textContent = s; $('toast').className = 'on'; clearTimeout(tt); tt = setTimeout(() => $('toast').className = '', 2200); };
 const say = r => { if (r === 'copied') toast('복사했어요. 카톡에 붙여넣기'); else if (r === 'fail') toast('크롬에서 열어 주세요'); };
 const how = (a, b) => `<div class="how"><div><img src="img/board.webp" alt="">톡</div><div><img src="img/tile3.webp" alt="">×3</div><div><img src="img/ice.webp" alt="">×2</div><div class="no"><img src="img/pot.webp" alt="">✕</div></div>`;
-function title() { paused = false; $('pause').hidden = true; BGM.stop(); g = null; state = 'title'; foe = null; hud(); $('home').hidden = true; card(`<h1>TAEKTAP</h1>${how()}${uniform()}${sv.best ? `<div class="rec">${beltTag(sv.belt)}<b>최고 ${num(sv.best)}</b></div>` : ''}<button class="btn" id="go">시작</button>${sv.friends.length ? fxRow() : ''}`); $('go').onclick = () => { Snd.on(); start(newSeed()); }; }
+function title() { paused = false; $('pause').hidden = true; BGM.stop(); g = null; state = 'title'; foe = null; hud(); $('home').hidden = true; card(`<h1>TAEKTAP</h1>${how()}${sv.best ? beltHero(sv.belt, '최고 띠', `최고 ${num(sv.best)}점`) : beltHero(0, '', `노란 띠까지 ${BELT[1][1]}개`)}${uniform(sv.best ? sv.belt : 0)}<button class="btn" id="go">시작</button>${sv.friends.length ? fxRow() : ''}`); $('go').onclick = () => { Snd.on(); start(newSeed()); }; }
 function finish() {
   state = 'over'; $('pause').hidden = true; const rec = g.score > sv.best, b0 = sv.best; sv.best = Math.max(sv.best, g.score); const before=rank().level; BreakCore.credit(sv,g); store(); Snd.tone(196, .9, { to: 65, v: .4, type: 'triangle' }); const G = g, F = foe;
   setTimeout(() => { if (g !== G) return; state = 'end'; hud(); const won = F && G.score > F.score, tie = F && G.score === F.score, st = F ? stamp(F.from) : '', gap = F ? Math.abs(F.score - G.score) : 0;
-    card(`${F ? `<h2>${won ? '이겼어요!' : tie ? '비겼어요!' : `아깝다! ${num(gap)}점 차`}</h2><div class="vs"><div class="${won ? 'win' : ''}">나<b>${num(G.score)}</b></div><div class="${won || tie ? '' : 'win'}">친구<b>${num(F.score)}</b></div></div>${st}` : `<div class="num"><b>${num(G.score)}</b><span>${beltTag(G.belt)}${rec ? '<em>최고!</em>' : ''}</span></div>`}
-      ${uniform(rank().level>before)}<div class="run-summary"><span>격파 <strong>${num(G.broken)}</strong></span><span>${BELT[G.belt + 1] ? `다음 띠 <strong>${BELT[G.belt + 1][1] - G.broken}</strong>개` : '검은띠 달성'}</span></div><button class="btn" id="again">다시</button><button class="btn y" id="send">${F ? '결과 보내기' : '친구와 대결'}</button>${F ? '<button class="btn w" id="solo">혼자 하기</button>' : fxRow()}`);
+    card(`${F ? `<h2>${won ? '이겼어요!' : tie ? '비겼어요!' : `아깝다! ${num(gap)}점 차`}</h2><div class="vs"><div class="${won ? 'win' : ''}">나<b>${num(G.score)}</b></div><div class="${won || tie ? '' : 'win'}">친구<b>${num(F.score)}</b></div></div>${st}` : `<div class="num"><b>${num(G.score)}</b><span>${rec ? '<em>최고!</em>' : ''}</span></div>`}
+      ${beltHero(G.belt, '이번 판')}${uniform(G.belt, rank().level>before)}<div class="run-summary"><span>격파 <strong>${num(G.broken)}</strong></span><span>${BELT[G.belt + 1] ? `다음 띠 <strong>${BELT[G.belt + 1][1] - G.broken}</strong>개` : '검은 띠 달성'}</span></div><button class="btn" id="again">다시</button><button class="btn y" id="send">${F ? '결과 보내기' : '친구와 대결'}</button>${F ? '<button class="btn w" id="solo">혼자 하기</button>' : fxRow()}`);
     $('again').onclick = () => start(F ? G.seed : newSeed(), F); if ($('solo')) $('solo').onclick = () => start(newSeed());
     $('send').onclick = async () => { const o = F ? { title: 'TAEKTAP', text: `🥋 대결 결과! 나 ${num(G.score)}점, 너 ${num(F.score)}점. ${won ? '내가 이겼다!' : tie ? '비겼다!' : '네가 이겼어!'} 눌러서 도장 받아.`, url: Share.url(Link.result({ seed: G.seed, theirs: F.score, score: G.score, broken: G.broken, them: F.from, me: sv.me })+(F.legacy?"":".v2")) } : { title: 'TAEKTAP', text: `🥋 격파 ${G.broken}개, ${num(G.score)}점! 나를 이길 수 있어?`, url: Share.url(Link.challenge({ seed: G.seed, score: G.score, broken: G.broken, me: sv.me })+".v2") }; window.__sent = o; say(await Share.send(o)); }; }, 1100);
 }

@@ -1,0 +1,6 @@
+/* 모바일 세로 화면 기준. PC·펼친 폰에서는 가운데에 폰 모양으로 보인다. --w·--h 는 fit.js 가 실제 보이는 크기로 채운다 */
+:root{--h:100dvh;--w:min(100vw,56dvh);--sb:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}.no-share #send{display:none!important}
+html{height:100%;overflow:hidden;background:#0e1418}
+body{position:relative;width:var(--w)!important;height:var(--h)!important;min-height:0!important;margin:0 auto!important;overflow:hidden;transform:translateZ(0)}
+@media(orientation:landscape) and (max-height:480px){html:not([data-wide]) body::after{content:"폰을 세로로 돌려 주세요";position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#0e1418;color:#fff;font-size:20px;text-align:center}}

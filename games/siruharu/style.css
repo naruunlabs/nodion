@@ -1,0 +1,11 @@
+*{box-sizing:border-box}html{background:#e9d5b8!important}html,body{margin:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{font:700 16px/1.4 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#4a3020;background:#f3e3cc}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;z-index:3}
+button{font:inherit;color:inherit;border:0;cursor:pointer}#top button{width:48px;height:48px;border-radius:50%;background:#fff8ebdd;box-shadow:0 2px 8px #6b422133;display:grid;place-items:center;padding:0}#top svg{width:24px;fill:none;stroke:#6b4a33;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}#seen svg{fill:#c9805f;stroke:none}
+#sl{display:none}.off #sl{display:block}.off #wv{display:none}
+#name{position:absolute;left:16px;top:max(16px,env(safe-area-inset-top));font-size:25px;font-weight:900;letter-spacing:-.5px;color:#6b4a33;text-shadow:0 1px 0 #fff8,0 0 10px #fff6e0;z-index:2;pointer-events:none;transition:opacity 1.6s}#name.bye{opacity:0}
+#found{position:absolute;z-index:4;left:50%;top:max(70px,9%);width:min(216px,62vw);transform:translateX(-50%) rotate(-2.5deg);background:#fffdf7;padding:9px 9px 10px;border-radius:5px;box-shadow:0 8px 24px #5a341855;text-align:center;animation:in .5s cubic-bezier(.2,1.4,.5,1)}#found canvas{display:block;width:100%;border-radius:2px;background:#eadbc2}#found b{display:block;margin-top:7px;font-size:17px}@keyframes in{from{opacity:0;transform:translateX(-50%) translateY(-18px) rotate(3deg)}}
+#keys{position:absolute;left:8px;bottom:8px;z-index:5}#keys button{position:absolute;left:0;bottom:0;min-height:48px;white-space:nowrap;padding:0 16px;border-radius:14px;background:#fff8eb;opacity:0;pointer-events:none}#keys button:focus-visible{opacity:1}button:focus-visible{outline:3px solid #d9774f;outline-offset:2px}
+#load{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#f3e3cc;font-size:30px;font-weight:900;color:#8a6240;transition:opacity .6s}#load.bye{opacity:0;pointer-events:none}
+[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){#found{animation:none}#name,#load{transition:none}}
