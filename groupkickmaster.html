@@ -268,6 +268,138 @@ html.embed .app.running .side-note{bottom:24px}
 .gw-back{align-self:flex-start;margin-bottom:8px;padding:6px 0;font-size:13px;font-weight:900;color:#c7d0dc;background:none;border:0;cursor:pointer}.gw-back:hover{color:#fff}
 #trainingEditor .km-box{width:100%;max-height:none;overflow:visible;background:transparent;border:0;border-radius:0;padding:0}#trainingEditor #comboTitle,#trainingEditor #comboClose,#trainingEditor #comboUse{display:none}#trainingEditor .km-box>p:first-of-type{display:none}.group-welcome[data-view="training"] h2{margin:0 0 4px}.gw-back{margin-bottom:2px}#trainingEditor #comboOrder{max-height:none}#trainingEditor .km-presets{margin-top:0}
 </style>
+<style id="group-look-2027">
+:root{--k:min(.078125vw,.125vh)}
+
+.top{top:18px;width:620px;height:66px;display:flex;align-items:center;justify-content:center;gap:18px;white-space:nowrap;background:linear-gradient(90deg,transparent,#071425e6 24% 76%,transparent)}
+.top .routine-name,.top .name{width:auto;margin:0;font-size:36px;font-weight:900;letter-spacing:-.05em;line-height:1;color:#fff;text-shadow:0 2px 8px #000}
+.top .meta{margin:0;padding-left:18px;border-left:2px solid #ffffff38;font-size:20px;font-weight:900;letter-spacing:-.04em;line-height:1.35;color:#ffb98e}
+.top .meta b{color:#ffb98e}
+.top .progress{position:absolute;left:0;right:0;bottom:0;height:4px;margin:0;border-radius:0;background:linear-gradient(90deg,transparent,#ff6a1a55 20% 80%,transparent)}
+.top .progress i{background:#ff6a1a}
+#countText,#progress,.side-note{display:none!important}
+
+.cue{top:max(calc(104*var(--k)),90px);left:50%;transform:translateX(-50%);width:min(calc(880*var(--k)),96vw);min-width:0}
+.cue .beat{font-size:max(calc(24*var(--k)),15px);letter-spacing:-.02em;color:#ffb98e}
+.cue h2,.cue h2.soft{margin-top:2px;font-size:calc(84*var(--k));text-shadow:0 2px 3px #0009,0 5px 16px #000a}
+.cue p{margin-top:calc(6*var(--k));font-size:max(calc(20*var(--k)),13px);color:#d3dfed}
+
+.rail{top:calc(236*var(--k));right:28px;width:max(calc(250*var(--k)),150px)}
+.st-lab{font-size:max(calc(20*var(--k)),13px);letter-spacing:-.03em;color:#fff}
+.st.next .st-name{display:block;height:auto;min-height:0;font-size:max(calc(38*var(--k)),20px);line-height:1.15;letter-spacing:-.06em;word-break:keep-all;overflow:visible}
+.st.next .when{font-size:max(calc(20*var(--k)),13px)}
+.st-val{font-size:max(calc(84*var(--k)),44px);color:#ff6a1a}
+.st-val small{font-size:max(calc(30*var(--k)),17px);color:#fff}
+.st.done:after{background:linear-gradient(90deg,transparent,#ff6a1a)}
+.st.dup{visibility:hidden}
+
+.g-over{--kr:"Noto Sans KR","Malgun Gothic",sans-serif;--num:"Archivo","Arial Black","Noto Sans KR",sans-serif;padding:12px;background:#040a14b8;backdrop-filter:blur(5px)}
+.g-over .sc-num small{margin:22px 0 0 10px;font-size:26px;letter-spacing:-.04em}
+@media (max-height:690px) and (min-width:701px){.g-over .sc-num small{margin:8px 0 0 5px;font-size:14px}}
+.strip{bottom:max(calc(22*var(--k)),12px);gap:calc(10*var(--k));max-width:calc(100vw - 320px)}
+.strip .chip,.strip .chip.soft{font-size:max(calc(18*var(--k)),12px)}
+.arena{translate:0 calc(36*var(--k));scale:.94}
+
+body:has(#finishScreen:not([hidden])) :is(.control-stack,#start){visibility:hidden}
+
+.group-welcome[data-view="list"]{bottom:max(calc(58*var(--k)),40px);gap:calc(16*var(--k));overflow:hidden}
+[data-view="list"] h2{margin:4px 0 0;font-size:max(calc(44*var(--k)),24px)}
+[data-view="list"] .gw-eyebrow{font-size:max(calc(17*var(--k)),12px);letter-spacing:0;color:#ff803d}
+[data-view="list"] :is(.gw-intro,.gw-note){display:none}
+[data-view="list"] .gw-cards:not([hidden]){flex:1;min-height:0;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:max(calc(18*var(--k)),10px)}
+.gw-card,.gw-card[aria-pressed="true"]{min-height:0;padding:0;gap:0;overflow:hidden;border:3px solid #66819588;border-radius:max(calc(24*var(--k)),16px);background:#0c1929;box-shadow:0 12px 26px #0006}
+.gw-card[aria-pressed="true"]:after{display:none}
+.gw-card:hover{border-color:#ff8c42}
+.gw-card .g-pic{position:relative;flex:1;min-height:0;overflow:hidden;background:#15181b}
+.gw-card .g-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gw-card .g-pic:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 74%,#0c1929e6)}
+.gw-card .g-name{display:flex;flex-direction:column;gap:max(calc(9*var(--k)),4px);padding:max(calc(20*var(--k)),10px) max(calc(24*var(--k)),14px) max(calc(24*var(--k)),12px);border-top:4px solid #ff6a1a;background:linear-gradient(115deg,#1b3047,#0e1c2c)}
+.gw-card .g-name strong{font-size:max(calc(38*var(--k)),21px);line-height:1.1;letter-spacing:-.06em;color:#fff;word-break:keep-all}
+.gw-card .g-name .gw-description{font-size:max(calc(20*var(--k)),13px);font-weight:800;line-height:1.3;letter-spacing:-.04em;color:#d3dfed;word-break:keep-all}
+@media (orientation:landscape) and (max-height:560px){
+ .top{top:8px;width:min(400px,46vw);height:42px;gap:12px}.top .routine-name,.top .name{font-size:23px}.top .meta{padding-left:12px;font-size:14px}
+ .cue{top:56px}
+}
+@media (orientation:portrait){
+ :root{--k:min(.125vw,.1vh)}
+ .top{top:96px;left:50%;transform:translateX(-50%);width:min(96vw,620px);height:46px;gap:12px}
+ .top .routine-name,.top .name{font-size:min(34px,6.6vw)}.top .meta{padding-left:12px;font-size:min(20px,3.8vw)}
+ .cue{top:156px}.cue h2,.cue h2.soft{font-size:min(84px,11vw)}
+ .rail{top:calc(156px + min(190px,30vw));right:16px}
+}
+
+@media (orientation:portrait) and (max-width:700px){
+ html.embed .group-welcome[data-view="list"]{left:12px;right:12px;top:335px;padding:0}
+}
+@media (orientation:landscape) and (max-height:560px){.arena{translate:0 6px}}
+@media (orientation:portrait) and (min-width:701px){
+ [data-view="list"] .gw-cards:not([hidden]){grid-auto-flow:row;grid-auto-rows:minmax(0,1fr)}
+}
+@media (orientation:portrait){
+ .strip{max-width:96vw;bottom:190px;flex-wrap:wrap;justify-content:center}
+ .arena{bottom:260px;translate:0 0;scale:.8;transform-origin:center bottom}
+}
+.g-over{--a:#e3172e;--b:#ff636e;--fill:#ff6a1a;--ink2:#241208;--g:#ff6a1a;--l:#ff8c42;--tag:#ff5765}
+.sc-box{--wash:color-mix(in srgb,var(--a) 12%,transparent);--edge:color-mix(in srgb,var(--a) 38%,transparent)}
+.sc-box{position:relative;box-sizing:border-box;width:min(526px,100%);max-height:100%;overflow:auto;scrollbar-width:none;padding:24px 32px 22px;text-align:center;
+ color:#f5f8ff;font-family:var(--kr);text-shadow:none;letter-spacing:normal;line-height:normal;border:1px solid #ffffff26;border-radius:24px;
+ background:radial-gradient(ellipse 80% 55% at 50% -20%,var(--wash),transparent),linear-gradient(145deg,#162133,#0e1726 55%,#0c1421);
+ box-shadow:inset 0 1px #ffffff09,0 20px 48px #0006;animation:scIn .35s cubic-bezier(.2,1.3,.4,1) both}
+.sc-box *{box-sizing:border-box}
+.sc-box::-webkit-scrollbar{display:none}
+.sc-box::after{content:"";position:absolute;top:0;left:39%;width:22%;height:3px;background:var(--a);border-radius:0 0 5px 5px;box-shadow:0 0 18px var(--a)}
+@keyframes scIn{from{transform:scale(.86);opacity:0}to{transform:none;opacity:1}}
+.sc-tag{display:flex;justify-content:center;align-items:center;gap:10px;font:italic 900 14px Arial,sans-serif;letter-spacing:.12em;color:var(--tag,var(--b))}
+.sc-tag::before,.sc-tag::after{content:"";width:24px;height:1px;background:var(--edge)}
+.sc-title{margin:6px 0 0;font-size:22px;font-weight:900;letter-spacing:-.035em;color:#f5f8ff;word-break:keep-all}
+.sc-cols{display:flex;gap:18px;justify-content:center;margin-top:16px}
+.sc-p{flex:1 1 0;min-width:0;align-self:flex-start}
+.sc-ring{position:relative;width:min(212px,50vw);aspect-ratio:1;margin:0 auto;border-radius:50%;background:radial-gradient(circle,var(--wash),transparent 66%)}
+.sc-ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from -.5deg,#cbdcf599 0deg 1deg,transparent 1deg 6deg);
+ -webkit-mask:radial-gradient(closest-side,transparent 94%,black 95%);mask:radial-gradient(closest-side,transparent 94%,black 95%)}
+.sc-ring::after{content:"";position:absolute;inset:14%;border-radius:50%;border:1px solid #ffffff15}
+.sc-ring svg{position:absolute;inset:6%;width:88%;height:88%;transform:rotate(-90deg)}
+.sc-ring circle{stroke-width:4.6}
+.sc-arc{stroke:var(--a)}
+.sc-arc.go{animation:scTrace 1s ease-out both}
+@keyframes scTrace{from{stroke-dashoffset:289}}
+.sc-num{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:900;font-size:min(78px,16vw);line-height:1;
+ letter-spacing:-.065em;font-variant-numeric:tabular-nums;color:#fff}
+.sc-num.long{font-size:min(50px,11vw)}
+.sc-num small{margin:20px 0 0 6px;font-size:.31em;font-weight:800;color:var(--b)}
+.sc-num.long small{margin:12px 4px 0 3px}
+.sc-msg{margin-top:8px;font-size:24px;font-weight:900;letter-spacing:-.04em;color:var(--b)!important;word-break:keep-all}
+.sc-line{margin:8px auto 0;max-width:420px;font-size:15px;font-weight:700;line-height:1.45;color:#adbed0;word-break:keep-all}
+.sc-line b{color:var(--l)}
+.sc-num small{color:var(--l)}
+.sc-msg{color:#f7fafc!important}
+.sc-box .sc-btns{display:flex;gap:10px;max-width:398px;margin:22px auto 0}
+.sc-box .sc-btns button{flex:1 1 0;display:block;width:auto;min-width:0;height:auto;min-height:0;margin:0;padding:14px 4px;border:1px solid #ffffff1f;border-radius:12px;background:#1c293b;color:#e7f1ff;
+ font:850 17px/1.3 var(--kr);letter-spacing:normal;box-shadow:none;cursor:pointer;white-space:nowrap}
+.sc-box .sc-btns button:first-child{border-color:transparent;background:var(--fill);color:var(--ink2)}
+.sc-box .sc-btns button:active{transform:scale(.98)}
+.sc-box .sc-btns button::before{content:"";display:inline-block;width:18px;height:18px;margin-right:7px;vertical-align:-3px;background:currentColor;
+ -webkit-mask:var(--sc-ic) center/contain no-repeat;mask:var(--sc-ic) center/contain no-repeat}
+.sc-box .sc-btns button:first-child{--sc-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10a9 9 0 1 1 1 7M3 4v7h7'/%3E%3C/svg%3E")}
+.sc-box .sc-btns button:last-child{--sc-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'/%3E%3C/svg%3E")}
+@media (max-width:700px){
+ .sc-box{padding:18px 12px}
+ .sc-title{font-size:17px}
+ .sc-num small{margin-top:9px}
+}
+@media (max-height:690px) and (min-width:701px){
+ .sc-box{padding:12px 24px}.sc-tag{display:none}.sc-title{margin:0;font-size:17px}.sc-cols{margin-top:7px}
+ .sc-ring{width:clamp(90px,25vh,167px)}.sc-num{font-size:9vh}.sc-num.long{font-size:6vh}.sc-msg{margin-top:3px;font-size:18px}.sc-line{margin-top:3px;font-size:14px}
+ .sc-box .sc-btns{margin-top:10px}.sc-box .sc-btns button{padding:8px}
+}
+@media (pointer:coarse){
+ .sc-box .sc-btns button{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+ .sc-box,.sc-arc.go,.sc-bar .tr b.go{animation:none}
+}
+
+</style>
 </head>
 <body>
 <select id="routine" hidden aria-hidden="true" tabindex="-1"></select>
@@ -317,7 +449,7 @@ html.embed .app.running .side-note{bottom:24px}
     <div class="side-note">좌우는 학생 기준 · 화면 오른쪽 = 내 오른쪽</div>
     <div class="overlay countdown" id="countdown" hidden><div class="box"><b class="big" id="countNum">3</b><span class="sub" id="countSub"></span><div class="cd-seq" id="cdSeq"></div></div></div>
     <div class="overlay rest" id="restScreen" hidden><div class="box"><span class="lab" id="restLabel">다음 세트 준비</span><b class="big" id="restNum">15</b><em id="restNext"></em></div></div>
-    <div class="overlay finish" id="finishScreen" hidden><div class="card"><h3>운동 <em>끝</em></h3><div class="sum" id="finishSum"></div><p id="finishNote">화면의 수업 진행 기록입니다. 학생의 실제 성공 횟수는 측정하지 않습니다.</p><div class="row"><button class="again" id="finAgain">다시 시작</button><button id="finClose">닫기</button></div></div></div>
+    <div class="overlay finish g-over" id="finishScreen" hidden><div class="sc-box"><div class="sc-tag">GROUP KICK</div><div class="sc-title" id="finTitle"></div><div class="sc-cols"><div class="sc-p"><div class="sc-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.08)"/><circle class="sc-arc go" cx="50" cy="50" r="46" fill="none" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0"/></svg><div class="sc-num" id="finNum"></div></div><div class="sc-msg">다 함께 완주!</div><div class="sc-line" id="finLine"></div></div></div><div class="sc-btns"><button id="finAgain" type="button">다시 하기</button><button id="finClose" type="button">수업 고르기</button></div></div></div>
   </section>
 </main>
 <div id="comboModal" role="dialog" aria-modal="true" aria-labelledby="comboTitle" hidden>
@@ -772,9 +904,11 @@ function finishAll(){
   running=false;paused=false;phase='done';segToken++;clearTimeout(tickTimer);clearTimeout(sayTimer);clearTimeout(hitTimer);clearTimeout(callTimer);
   keepAwake(false);cancelSpeech();V.upcoming=null;V.announced=false;speak('운동 끝');chime();
   const sets=+$('sets').value;
-  $('finishSum').innerHTML=rotateOn()?`<div><span>전체 루틴</span><b>${totalDone}<small style="font-size:.5em">회</small></b></div><div><span>A팀 / B팀</span><b>${Math.ceil(totalDone/2)} / ${Math.floor(totalDone/2)}</b></div>`:`<div><span>세트</span><b>${sets}</b></div><div><span>완주</span><b>${totalDone}<small style="font-size:.5em;color:#aab3c2"> ${unit()}</small></b></div>`;
+  $('finTitle').textContent=routine().name+' · '+(rotateOn()?'A/B 교대':sets+'세트');
+  $('finNum').innerHTML=`<span>${totalDone}</span><small>${unit()}</small>`;$('finNum').classList.toggle('long',totalDone>99);
+  $('finLine').innerHTML=(rotateOn()?`A팀 <b>${Math.ceil(totalDone/2)}</b> · B팀 <b>${Math.floor(totalDone/2)}</b><br>`:'')+'화면 기준 진행 기록이에요.';
   $('finishScreen').hidden=false;$('beat').textContent='FINISH';
-  setControls();
+  setControls();if(HOST){try{HOST.setGroupRunning(true);}catch(e){}}   
 }
 function stopAll(){
   runToken++;segToken++;resumeToken++;clearTimeout(tickTimer);clearTimeout(sayTimer);clearTimeout(hitTimer);clearTimeout(callTimer);
@@ -929,8 +1063,9 @@ function setNextLabel(text){
 }
 function paintNext(){
   const box=$('stNextBox'),u=V.upcoming;
-  if(!u){setNextLabel(running?'세트 마무리':'—');$('stWhen').textContent=running?'다음 동작 없음':'대기';box.classList.remove('on');return;}
+  if(!u){box.classList.remove('dup');setNextLabel(running?'세트 마무리':'—');$('stWhen').textContent=running?'다음 동작 없음':'대기';box.classList.remove('on');return;}
   setNextLabel(callOnly()?'구령을 들어요':P.plain(u));
+  const plain=id=>$(id).textContent.replace(/\s/g,'');box.classList.toggle('dup',running&&plain('cue')===plain('stNext'));   
   box.classList.toggle('on',!!V.announced);
   if(running&&phase==='run'){const b=beatsUntilUpcoming();$('stWhen').textContent=V.announced?(b<=0?'지금':`${b}박 후`):'대기';}
   else $('stWhen').textContent=running?'곧':'첫 동작';
@@ -1013,7 +1148,7 @@ function bind(){
   $('start').onclick=()=>{if(running){reset();return;}start();};$('pause').onclick=togglePause;$('reset').onclick=reset;
   $('again').onclick=againBundle;$('fsBtn').onclick=toggleFs;
   $('finAgain').onclick=()=>{$('finishScreen').hidden=true;phase='idle';start();};
-  $('finClose').onclick=()=>{$('finishScreen').hidden=true;reset();};
+  $('finClose').onclick=()=>{$('finishScreen').hidden=true;reset();setGwView('list');};
   $('exitGroup').onclick=()=>{stopAll();if(HOST){try{HOST.closeGroupOverlay();return;}catch(e){}}location.replace(P.exitUrl);};
   document.addEventListener('keydown',e=>{
     if(!$('comboModal').hidden||e.altKey||e.ctrlKey||e.metaKey) return;
@@ -1033,15 +1168,18 @@ function bind(){
   });
 }
 
+function groupCard(pic,title,text){
+  const box=document.createElement('span'),img=document.createElement('img'),name=document.createElement('span'),strong=document.createElement('strong'),desc=document.createElement('span');
+  box.className='g-pic';img.src=`assets/group-${pic}.webp`;img.alt='';box.append(img);
+  name.className='g-name';strong.textContent=title;desc.className='gw-description';desc.textContent=text;name.append(strong,desc);
+  return [box,name];
+}
 function initGroupWelcome(){
   const cards=$('groupWelcomeCards');
   cards.replaceChildren(...P.routines.map((r,i)=>{
     const b=document.createElement('button');b.type='button';b.className='gw-card';b.dataset.groupRoutine=String(i);
-    const kind=document.createElement('span');kind.className='gw-kind';kind.textContent='발차기';
-    const name=document.createElement('strong');name.textContent=r.name;
-    const desc=document.createElement('span');desc.className='gw-description';desc.textContent='기본 순서를 고르거나 직접 만들어 찹니다';
     
-    b.append(kind,name,desc);b.onclick=()=>{if(running)return;ri=i;$('routine').value=String(i);fillGoals();onSetting();setGwView('training');};return b;
+    b.append(...groupCard('train',r.name,'호루라기에 맞춰 순서대로 차요'));b.onclick=()=>{if(running)return;ri=i;$('routine').value=String(i);fillGoals();onSetting();setGwView('training');};return b;
   }));
   $('groupWelcomeStart').onclick=()=>{if(!running)start();};
   $('gwBack').onclick=()=>{if(!running)setGwView('list');};
@@ -1050,10 +1188,7 @@ function initGroupWelcome(){
     HOST.akmPrepareKickGroupGame().then(allowed=>{
       if(!allowed || !HOST.akmCanOpenKickGroupGame()) return;
       const b=document.createElement('button');b.type='button';b.className='gw-card';
-      const kind=document.createElement('span');kind.className='gw-kind';kind.textContent='격파';
-      const name=document.createElement('strong');name.textContent='단체 격파';
-      const desc=document.createElement('span');desc.className='gw-description';desc.textContent='날아오는 나무 송판을 함께 차서 깨뜨립니다';
-      b.append(kind,name,desc);b.onclick=()=>{if(!running)HOST.openKickGroupGame();};cards.prepend(b);
+      b.append(...groupCard('break','단체 격파','날아오는 송판을 함께 차서 깨뜨려요'));b.onclick=()=>{if(!running)HOST.openKickGroupGame();};cards.prepend(b);
     }).catch(()=>{});
   }
 }
@@ -1077,7 +1212,6 @@ function init(){
   
   $('trainingEditor').append(document.querySelector('#comboModal .km-box'));
   fillGoals();bind();bindCombo();initGroupWelcome();idleView();setControls();paintFs();store.save();
-  if($('finishNote')) $('finishNote').textContent='화면의 수업 진행 기록입니다. 학생의 실제 성공 횟수는 측정하지 않습니다.';
   if(P.init) P.init();
   requestAnimationFrame(frame);
 }
