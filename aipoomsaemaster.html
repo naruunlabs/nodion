@@ -736,6 +736,18 @@ body:not(.recording) #stopTip span{color:#ffffffb8}
   body:not(.recording) #stopTip{bottom:calc(var(--sab) + 72px)}
   body:not(.recording) #stopTip strong,body:not(.recording) #stopTip span{font-size:min(21px,3.7vw)}
 }
+
+#gFold{display:none;position:fixed;z-index:24;left:22px;top:calc(var(--sat) + 130px);padding:12px 18px;border:1px solid #f5b82966;border-radius:12px;background:#08111fdb;color:#ffe38b;font-size:18px;font-weight:900;letter-spacing:-.04em}
+body.group-running:not(.lesson-open) #gFold{display:block}
+body.group-running:not(.lesson-open) #groupLesson{display:none}
+#gFoldClose{float:right;padding:5px 10px;border:1px solid #f5b82966;border-radius:8px;color:#ffe38b;font-size:14px;font-weight:900}
+.gctl button{font-size:clamp(16px,1.56vw,26px)}
+@media (max-width:860px){#gPausedTag{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 92px);white-space:nowrap}}
+#groupEnd .sc-num small{margin:22px 0 0 10px;font-size:26px;letter-spacing:-.04em}
+@media (max-height:690px) and (min-width:701px){#groupEnd .sc-num small{margin:8px 0 0 5px;font-size:14px}}
+@media (orientation:landscape) and (max-height:560px){#gFold{top:calc(var(--sat) + 96px);padding:8px 14px;font-size:15px}
+  #groupLesson{top:calc(var(--sat) + 90px);bottom:calc(var(--sab) + 96px)}}
+@media (max-width:700px) and (orientation:portrait){#gFold{left:12px;top:calc(var(--sat) + 108px);padding:8px 13px;font-size:15px}}
 </style>
 </head>
 <body data-sport="poomsae">
@@ -884,7 +896,9 @@ body:not(.recording) #stopTip span{color:#ffffffb8}
   <div id="meter"></div>
   <div id="clock" class="num">0:00</div>
 </div>
+<button type="button" id="gFold" aria-controls="groupLesson">수업 설정 ›</button>
 <aside id="groupLesson" aria-label="단체 수업 조작">
+  <button type="button" id="gFoldClose">닫기</button>
   <div class="gl-title" id="glTitle">태극 1장</div>
   <label class="lb-label" for="selGLevelLive">수업 단계</label><select class="lb-select" id="selGLevelLive"><option value="beginner">초급</option><option value="intermediate">중급</option><option value="advanced">고급</option></select>
   <label class="lb-label" for="selGKiaiLive">기합</label><div class="gl-audio"><select class="lb-select" id="selGKiaiLive"><option value="0">기합1</option><option value="1">기합2</option><option value="2">기합3</option><option value="3">기합4</option><option value="4">기합5</option></select><button type="button" id="gKiaiPlay" aria-label="선택한 기합 듣기">듣기</button></div>
@@ -920,6 +934,7 @@ body:not(.recording) #stopTip span{color:#ffffffb8}
 <div id="countdown" hidden><div class="cd-n" id="cdN">5</div><div class="cd-t" id="cdT">준비 자세로 서 주세요</div></div>
 <div id="stopTip" hidden><strong>동작 끝에서 <em>한 박자 멈춰요</em></strong><span>멈춘 자세로 점수를 매겨요</span></div>
 
+<div class="modal" id="groupEnd" hidden><div class="sc-box"><div class="sc-tag">GROUP POOMSAE</div><div class="sc-title" id="geTitle"></div><div class="sc-cols"><div class="sc-p"><div class="sc-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.08)"/><circle class="sc-arc go" cx="50" cy="50" r="46" fill="none" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0"/></svg><div class="sc-num"><span id="geNum">18</span><small>동작</small></div></div><div class="sc-msg">다 함께 끝까지 했어요!</div><div class="sc-line">화면의 시범을 끝까지 따라 했어요.</div></div></div><div class="sc-btns"><button type="button" id="geAgain">다시 하기</button><button type="button" id="gePick">품새 고르기</button></div></div></div>
 <div class="modal" id="mResult" hidden><div class="m-box" id="resultBox"></div></div>
 <div class="modal" id="mKey" hidden><div class="m-box" id="keyBox"></div></div>
 <div class="modal" id="mRecs" hidden><div class="m-box" id="recsBox"></div></div>
@@ -951,7 +966,7 @@ body:not(.recording) #stopTip span{color:#ffffffb8}
 <script id="psm-core">
 
 var PSM = (function(){
-  var VERSION = '2.2.1';   
+  var VERSION = '2.2.2';   
 
   var DEFAULT_CFG = {
     SMOOTH: 0.5,        
@@ -2194,12 +2209,16 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
   function startGroup(){
     warmGroupAudio();
     groupRunning=true; groupWantPlay=true; setGroupPaused(false);
+    $('groupEnd').hidden=true; foldLesson(true);
     document.body.classList.add('group-running');
     $('btnStart').hidden=true; $('btnEnd').hidden=false; $('btnEnd').textContent='중지';
     try{ navigator.wakeLock && navigator.wakeLock.request('screen').then(function(w){ wakeLock=w; }).catch(function(){}); }catch(e){}
     var r=robot(); if(r){ applyRobot(); playRobot(r); } else if(!robotWait) loadGroupFrame();
   }
+  
+  function foldLesson(b){ document.body.classList.toggle('lesson-open', !b); }
   function stopGroup(quiet){
+    $('groupEnd').hidden=true;
     if(!groupRunning && !quiet) return;
     window.__psmStopKiai();
     groupRunning=false; groupWantPlay=false; setGroupPaused(false);
@@ -2211,7 +2230,12 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
   window.__psmGroupTap=function(){ if(groupRunning) toggleGroupPause(); };   
   function toggleGroupPause(){ var r=robot(); if(!r) return; if(groupPaused){ r.resume(); setGroupPaused(false); } else { r.pause(); setGroupPaused(true); } }
   
-  window.__psmGroupDone=function(){ if(groupRunning) stopGroup(); };
+  window.__psmGroupDone=function(){
+    if(!groupRunning) return;
+    stopGroup();
+    $('geTitle').textContent=PSM.POOMSAE_NAME[pref.poomsae]+' · '+(parseFloat(pref.gSpeed)||1)+'배 속도'; $('geNum').textContent=lastMove(KEY);
+    $('groupEnd').hidden=false;
+  };
 
   function toggleFullscreen(){
     var d=document, el=d.documentElement;
@@ -2268,6 +2292,9 @@ if(typeof module!=='undefined' && module.exports) module.exports=PSM;
     $('lobby').hidden=false;
     $('btnStart').addEventListener('click', startFromLobby);
     $('fsBtn').addEventListener('click', toggleFullscreen);
+    $('gFold').addEventListener('click', function(){ foldLesson(false); }); $('gFoldClose').addEventListener('click', function(){ foldLesson(true); });
+    $('geAgain').addEventListener('click', function(){ $('groupEnd').hidden=true; startFromLobby(); });
+    $('gePick').addEventListener('click', function(){ $('groupEnd').hidden=true; $('pkBtn').click(); });
     $('btnEnd').addEventListener('click', function(){ if(groupRunning) stopGroup(); else finishSession('수동'); });
     $('btnCancel').addEventListener('click', cancelSession);
     $('btnKey').addEventListener('click', openKey);
