@@ -16,26 +16,19 @@ const BASE = {
 const MAX = 6, PAD = 14, SLOT = { x: 640, y: 330 };
 
 const STEPS = [['카드에', '손 대기'], ['가운데로', '가져오기'], ['한 손 번쩍!', '놀이 시작']];
-const man = i => `<svg viewBox="0 0 90 90" class="ps-man m${i}" aria-hidden="true">
-  ${i === 0 ? '<rect class="c" x="62" y="26" width="24" height="17" rx="4"/>' : ''}
-  ${i === 1 ? '<rect class="s" x="31" y="37" width="30" height="22" rx="5"/>' : ''}
-  <g class="b"><circle cx="40" cy="20" r="11"/><path d="M40 36V56M36 58L32 82M44 58L48 82M32 38L24 58"/></g>
-  <path class="arm" d="M48 38L68 38"/>
-  ${i === 1 ? '<rect class="c mv" x="56" y="29" width="24" height="17" rx="4"/>' : ''}
-</svg>`;
 
-export function createPicker({ games, wrap, vision, art, say, onPut, onGrab, onStart, steps: stepTx = STEPS, opt, size4, size6 }) {
+export function createPicker({ games, wrap, vision, art, say, onPut, onGrab, onStart, steps: stepTx = STEPS, icons, slot = '여기에<br>쏙!', opt, size4, size6 }) {
   const PICK = { ...BASE, ...opt }, n = Math.min(MAX, games.length), { w: CW, h: CH, ys } = n <= 4 ? size4 : size6;
 
   const home = i => ({ x: 640 + (i % 2 ? 1 : -1) * (PICK.REACH + PAD + CW / 2), y: ys[i >> 1] });
   const root = document.createElement('div'); root.className = 'ps-root';
   root.innerHTML = `
-    <div class="ps-slot click-ok" id="psSlot"><span>여기에<br>쏙!</span></div>
+    <div class="ps-slot click-ok" id="psSlot"><span>${slot}</span></div>
     ${games.slice(0, n).map((_, i) => `<div class="ps-home" style="left:${home(i).x}px;top:${home(i).y}px;width:${CW}px;height:${CH}px"></div>`).join('')}
     <div id="psCards"></div>
     <div class="ps-go" id="psGo">손을 들고 있으면 시작!</div>
     <svg class="ps-ring" id="psRing" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" pathLength="100"/></svg>
-    <div class="ps-guide">${stepTx.map((s, i) => `<div class="ps-step"><b>${i + 1}</b>${man(i)}<p>${s[0]}<br><em>${s[1]}</em></p></div>`).join('')}</div>`;
+    <div class="ps-guide">${stepTx.map((s, i) => `<div class="ps-step"><b>${i + 1}</b>${icons[i]}<p>${s[0]}<br><em>${s[1]}</em></p></div>`).join('')}</div>`;
   wrap.appendChild(root);
   const $ = s => root.querySelector(s);
   const slotEl = $('#psSlot'), goEl = $('#psGo'), ringEl = $('#psRing'), ringFg = ringEl.querySelector('.fg'), steps = [...root.querySelectorAll('.ps-step')];

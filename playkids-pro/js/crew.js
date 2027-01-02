@@ -15,7 +15,6 @@ function body(L) {
 export class Crew {
   constructor(max = 3) {
     this.max = max; this.tracks = []; this.team = []; this.locked = false; this.adopt = false; this.nid = 1;
-    this.reachOf = () => FULL;
     this.fps = 0; this.last = 0;
   }
 
@@ -39,9 +38,9 @@ export class Crew {
     }
     if (!this.locked || this.adopt) for (const o of D.sort((a, b) => b.size - a.size)) {
       if (usedD.has(o) || this.tracks.length >= (this.adopt ? 1 : CAND)) continue;
-      const k = { id: this.nid++, cx: o.cx, sy: o.sy, size: o.size, energy: 0, pts: null, tops: [], c: -1, name: '', ri: -1, reach: null, upT: 0, r: null, ready: false };
+      const k = { id: this.nid++, cx: o.cx, sy: o.sy, size: o.size, energy: 0, pts: null, tops: [], c: -1, reach: null, upT: 0, r: null, ready: false };
       this._see(k, o, t, dt); this.tracks.push(k);
-      if (this.adopt) { k.c = 0; k.name = this.adopt.name || ''; k.ri = this.adopt.ri ?? -1; k.reach = this.adopt.reach ?? null; this.team = [k]; this.adopt = null; }
+      if (this.adopt) { k.c = 0; this.team = [k]; this.adopt = null; }
     }
     if (!this.locked) this.tracks = this.tracks.filter(k => t - k.seen < 0.7);
     this.tick(t);
@@ -72,7 +71,6 @@ export class Crew {
   list(all = false) {
     let a = this.locked ? this.team : [...this.tracks].sort((p, q) => q.size - p.size).slice(0, all ? CAND : this.max);
     a = a.filter(k => k.L).sort((p, q) => p.cx - q.cx);
-    if (!this.locked) a.forEach((k, i) => { k.pre = this.reachOf(i); });
     return a;
   }
 
@@ -81,10 +79,9 @@ export class Crew {
     const free = [0, 1, 2].filter(c => !this.team.some(k => k.c === c));
     for (const k of this.team) if (k.c < 0) k.c = free.shift() ?? 0;
   }
-  lockEmpty(who = {}) { this.team = []; this.tracks = []; this.locked = true; this.adopt = who; }
+  lockEmpty() { this.team = []; this.tracks = []; this.locked = true; this.adopt = true; }
   release() { this.locked = false; this.adopt = null; this.team = []; for (const k of this.tracks) { k.c = -1; k.ready = false; k.upT = 0; k.r = null; k.best = null; k.reach = null; k.guess = false; } }
   active() { return this.team.filter(k => !k.away); }
-  swap(a, b) { for (const f of ['name', 'ri']) [a[f], b[f]] = [b[f], a[f]]; }
 
   half(k) {
     const T = this.team, i = T.indexOf(k), lo = i > 0 ? (T[i - 1].cx + k.cx) / 2 : 24, hi = i >= 0 && i < T.length - 1 ? (T[i + 1].cx + k.cx) / 2 : W - 24;
@@ -97,32 +94,27 @@ export class Crew {
 }
 
 export function liftY(k, y) {
-  const reach = k ? k.reach ?? k.pre ?? FULL : FULL;
+  const reach = k ? k.reach ?? FULL : FULL;
   if (!k || reach >= 1.15) return y;
   const top = k.sy - reach * k.size, bot = k.sy + 1.1 * k.size, full = k.sy - FULL * k.size;
   if (y >= bot) return y;
   return Math.max(60, full + (y - top) / (bot - top) * (bot - full));
 }
 
-export function createTags(layer, crew, cols, { onSwap } = {}) {
-  const map = new Map(); let sel = null, opt = { at: 'head', minY: 96 };
+export function createTags(layer, crew, cols) {
+  const map = new Map(); let opt = { at: 'head', minY: 96 };
   const root = document.createElement('div'); root.className = 'tags'; layer.appendChild(root);
   function get(k) {
     let e = map.get(k.id); if (e) return e;
-    const el = document.createElement('div'); el.className = 'tag'; el.innerHTML = '<span class="tg-n"></span><span class="tg-b"><i></i></span><span class="tg-m"></span>';
+    const el = document.createElement('div'); el.className = 'tag'; el.innerHTML = '<span class="tg-b"><i></i></span><span class="tg-m"></span>';
     root.appendChild(el);
-    e = { el, n: el.children[0], b: el.children[1].firstChild, m: el.children[2], x: k.cx, y: 0, p: null, msg: '', st: '' };
-    el.onclick = () => {
-      if (!crew.locked && !k.ready) return;
-      if (sel && sel !== k) { const a = sel; sel = null; map.get(a.id)?.el.classList.remove('sel'); crew.swap(a, k); onSwap?.(a, k); }
-      else { sel = sel === k ? null : k; el.classList.toggle('sel', sel === k); }
-    };
+    e = { el, b: el.children[0].firstChild, m: el.children[1], x: k.cx, y: 0, p: null, msg: '', st: '' };
     map.set(k.id, e); return e;
   }
   return {
     set(k, o) { const e = get(k); Object.assign(e, o); },
     mode(o) { opt = { at: 'head', minY: 96, ...o }; },
-    clear() { map.clear(); root.innerHTML = ''; sel = null; },
+    clear() { map.clear(); root.innerHTML = ''; },
     clearState() { for (const e of map.values()) { e.p = null; e.msg = ''; e.st = ''; } },
     update(list, dt) {
       const live = new Set(list.map(k => k.id));
@@ -133,9 +125,8 @@ export function createTags(layer, crew, cols, { onSwap } = {}) {
         e.x += (k.cx - e.x) * q; e.y = e.y ? e.y + (ty - e.y) * q : ty;
         e.el.style.transform = `translate(${Math.max(96, Math.min(W - 96, e.x))}px,${e.y}px) translate(-50%,-50%)`;
         e.el.style.setProperty('--pc', k.c >= 0 ? cols[k.c] : '#94A3B8');
-        e.el.className = `tag${k.away ? ' away' : ''}${e.st ? ' ' + e.st : ''}${sel === k ? ' sel' : ''}${k.c < 0 ? ' wait' : ''}${e.p == null ? ' nobar' : ''}`;
-        const nm = opt.names === false ? '' : k.name || '', ms = k.away ? '쉬는 중' : e.msg;
-        if (e.n.textContent !== nm) e.n.textContent = nm;
+        const ms = k.away ? '쉬는 중' : e.msg;
+        e.el.className = `tag${k.away ? ' away' : ''}${e.st ? ' ' + e.st : ''}${k.c < 0 ? ' wait' : ''}${e.p == null ? ' nobar' : ''}${e.p == null && !ms ? ' none' : ''}`;
         if (e.m.textContent !== ms) e.m.textContent = ms;
         e.b.style.width = `${Math.min(1, e.p ?? 0) * 100}%`;
       }
@@ -143,12 +134,11 @@ export function createTags(layer, crew, cols, { onSwap } = {}) {
   };
 }
 
-export function createGather({ crew, tags, max, measure, wait, nameOf, say, onReady, onDone }) {
+export function createGather({ crew, tags, max, measure, wait, say, onReady, onDone }) {
   const LOW = measure ? -0.1 : 0.45, HOLD = measure ? 1.0 : 0.45;
   let first = 0, all = 0, n = 0, over = false;
-  tags.mode({ minY: 178, names: false });
-  function names() { crew.tracks.filter(k => k.ready).sort((a, b) => a.cx - b.cx).forEach((k, i) => { if (!k.fixed) Object.assign(k, nameOf(i)); }); }
-  function ready(k) { k.ready = true; k.c = [0, 1, 2].find(c => !crew.tracks.some(q => q !== k && q.ready && q.c === c)) ?? 0; n++; names(); onReady(k, n); }
+  tags.mode({ at: 'chest' });
+  function ready(k) { k.ready = true; k.c = [0, 1, 2].find(c => !crew.tracks.some(q => q !== k && q.ready && q.c === c)) ?? 0; n++; onReady(k, n); }
   function end(ks) { if (over) return; over = true; tags.clearState(); onDone(ks); }
   return {
     get left() { return first ? Math.max(0, wait - first) : null; },

@@ -1,39 +1,30 @@
 
-import { SILVER_GAMES, createSilverGame } from './games.js?v=1230a';
-import { SilverVision, W, H, PCOL } from './vision.js?v=1230a';
-import { createTags, createGather } from './crew.js?v=1230a';
+import { SILVER_GAMES, createSilverGame } from './games.js?v=0102b';
+import { SilverVision, W, H, PCOL } from './vision.js?v=0102b';
+import { createTags, createGather } from './crew.js?v=0102b';
 import { speak, sfx, setVoice, voiceOn, unlock } from './voice.js';
-import { createPicker } from './pick.js?v=1230a';
+import { createPicker } from './pick.js?v=0102b';
 import { startLicense, LOCAL } from './license.js?v=1225a';
 
 const STORE_KEY = 'naruunplay.silver.v3';
 const state = {
   theme: 'bright',
-  posture: 'seated', speed: 'slow', mode: 'auto',
-  centerName: '노디온 데이케어센터',
-  seniors: [
-    { name: '김영순 어르신' },
-    { name: '박철수 어르신' },
-    { name: '이옥자 어르신' },
-    { name: '최병호 어르신' }
-  ],
-  seniorIdx: 0, logs: []
+  posture: 'seated', speed: 'slow', mode: 'auto'
 };
-try { const sv = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (sv) Object.assign(state, sv); } catch (e) {}
+try { const sv = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (sv) for (const k in state) if (sv[k]) state[k] = sv[k]; } catch (e) {}
 const save = () => {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({
-      theme: state.theme, posture: state.posture, speed: state.speed, mode: state.mode,
-      centerName: state.centerName, seniors: state.seniors, seniorIdx: state.seniorIdx,
-      logs: state.logs.slice(0, 600)
+      theme: state.theme, posture: state.posture, speed: state.speed, mode: state.mode
     }));
   } catch (e) {}
 };
+save();
 
 const $ = id => document.getElementById(id);
 const uiLayer = $('uiLayer'), fxCv = $('fxCanvas'), fg = fxCv.getContext('2d');
 const vision = new SilverVision($('video')), crew = vision.crew;
-const tags = createTags($('tagLayer'), crew, PCOL, { onSwap: (a, b) => { keepReach([a, b]); toast('성함을 서로 바꿨습니다'); } });
+const tags = createTags($('tagLayer'), crew, PCOL);
 
 function applyTheme() {
   document.documentElement.dataset.theme = state.theme === 'dark' ? 'dark' : 'bright';
@@ -50,52 +41,44 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 
+const HAND = '<svg viewBox="0 0 48 48"><path d="M15 25V12a3 3 0 016 0v10V8a3 3 0 016 0v14V11a3 3 0 016 0v13-7a3 3 0 016 0v14c0 8-5 13-12 13-6 0-9-3-12-8l-6-9c-2-3 2-6 5-3z"/></svg>';
 let picker = null;
 const RESULT_S = 6;
 
-const app = { phase: 'attract', t: 0, st: 0, presentT: 0, absentT: 0, gi: -1, game: null, paused: false, gather: null, lastN: 0 };
+const app = { phase: 'attract', t: 0, st: 0, presentT: 0, absentT: 0, gi: -1, game: null, paused: false, gather: null };
 
 function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2300); }
-
-const today = () => new Date().toLocaleDateString('sv-SE');
-const seniorAt = i => {
-  const n = state.seniors.length; if (n <= i) return { name: `참여 어르신 ${i + 1}`, ri: -1 };
-  const ri = (state.seniorIdx + i) % n; return { name: state.seniors[ri].name, ri };
-};
-
-const savedReach = ri => { const s = state.seniors[ri]; return s?.reachDay === today() ? s.reach : null; };
-function keepReach(ks) { for (const k of ks) if (state.seniors[k.ri] && k.reach != null && !k.guess)
-     Object.assign(state.seniors[k.ri], { reach: Math.round(k.reach * 100) / 100, reachDay: today() }); save(); }
-crew.reachOf = i => savedReach(seniorAt(i).ri);
-const headCount = () => state.mode === 'group' ? 1 : Math.max(1, Math.min(crew.max, crew.locked ? crew.team.length : app.lastN || vision.playerCount));
-function curWho() {
-  if (state.mode === 'group') return `${state.centerName} 어르신 모두`;
-  if (crew.locked && crew.team.length) return crew.team.map(k => k.name).join(' · ');
-  return Array.from({ length: headCount() }, (_, i) => seniorAt(i).name).join(' · ');
-}
 function fmtClock(sec) {
   const s = Math.max(0, Math.floor(sec));
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
-function updateHud({ sub, step = 0, totalSteps = 4, time = 0, rightCap = '진행', rightVal = '1 / 4' }) {
-  $('playSub').textContent = sub;
+function updateHud({ step = 0, totalSteps = 4, time = 0, rightCap = '진행', rightVal = '1 / 4' }) {
   $('playTime').textContent = fmtClock(time);
   $('playRightCap').textContent = rightCap;
   $('playRightVal').textContent = rightVal;
   const dots = $('stepDots');
-  if (dots.children.length !== totalSteps) {
-    dots.innerHTML = Array.from({ length: totalSteps }, () => '<i></i>').join('');
-  }
-  [...dots.children].forEach((d, i) => {
-    d.className = i < step ? 'done' : i === step ? 'cur' : '';
-  });
+  if (dots.children.length !== totalSteps) dots.innerHTML = '<i></i>'.repeat(totalSteps);
+  [...dots.children].forEach((d, i) => { d.className = i < step ? 'ok' : i === step ? 'now' : ''; });
 }
+
+function word(name) {
+  const el = document.createElement('img'); el.className = 'w-pop'; el.src = `./img/ui/w_${name}.webp`; el.alt = '';
+  $('wordLayer').appendChild(el); setTimeout(() => el.remove(), 1900);
+}
+
+function scene(id) {
+  const st = $('stage'); if (st.dataset.sc === id) return; st.dataset.sc = id;
+  for (const el of st.querySelectorAll('.fr')) el.style.setProperty('--im', `url("${new URL(`./img/ui/fr_${id}_${el.classList.contains('b') ? 'bot' : 'top'}.webp`, location.href)}")`);
+}
+const ICON = { stretch: 'rosette', lantern: 'lantern', harvest: 'basket', market: 'basket' };
 
 function buildSelectCards() {
   picker = createPicker({
     games: SILVER_GAMES, wrap: $('selectWrap'), vision,
-    art: G => `<img src="${G.img}" alt="${G.name}" draggable="false">`,
+    art: G => `<img class="bg" src="${G.img}" alt="" draggable="false"><img class="tt" src="./img/ui/t_${G.id}.webp" alt="" draggable="false">`,
+    slot: '여기로<br>가져오세요',
+    icons: ['<div class="si"><img class="c" src="./img/ui/scene_harvest.webp" alt=""><i class="paw">' + HAND + '</i></div>', '<div class="si"><i class="slot"></i><img class="c mv" src="./img/ui/scene_harvest.webp" alt=""><i class="paw mv">' + HAND + '</i></div>', '<div class="si"><img class="pal" src="./img/ui/u_right_up.webp" alt=""></div>'],
     onGrab: () => sfx.gentle(), onPut: () => sfx.ok(),
     say: G => speak(`${G.name}. 한 손을 들고 계시면 시작합니다.`, { priority: true }),
     onStart: startProgram,
@@ -108,19 +91,20 @@ function buildSelectCards() {
 
 function go(ph) {
   app.phase = ph; app.st = app.t; app.paused = false;
-  const isHome = ph === 'attract' || ph === 'select', wait = ph === 'gather';
-  const inPlay = ph === 'play' || ph === 'count';
+  const isHome = ph === 'attract' || ph === 'select', wait = ph === 'gather', inPlay = ph === 'play' || ph === 'count', G = SILVER_GAMES[app.gi];
+  document.body.dataset.ph = ph; scene(isHome ? 'stretch' : G.id); dock(false);
+  if (!isHome) for (const id of ['ptTitle', 'gatherTitle']) { $(id).src = `./img/ui/t_${G.id}.webp`; $(id).alt = G.name; }
+  if (!isHome) $('ptIcon').src = `./img/ui/${ICON[G.id]}.webp`;
   $('selectTop').classList.toggle('on', isHome);
-  $('playTop').classList.toggle('on', !isHome && !wait);
+  $('aiBadgeTxt').hidden = !isHome;
+  $('playTop').classList.toggle('on', inPlay);
   $('gatherWrap').classList.toggle('on', wait);
-  $('selectWrap').classList.toggle('on', ph === 'attract' || ph === 'select');
+  $('selectWrap').classList.toggle('on', isHome);
   $('playWrap').classList.toggle('on', inPlay);
   $('centerOv').classList.toggle('on', ph === 'count' || ph === 'result');
-  $('telemetryBar').classList.toggle('on', inPlay || wait);
-  $('homeDockRight').classList.toggle('on', isHome);
-  $('homeDockLeft').classList.toggle('on', isHome);
 
-  if (ph === 'attract' || ph === 'select') {
+  if (isHome) {
+    $('wordLayer').innerHTML = '';
     app.game = null; app.gather = null; crew.release(); tags.clear(); $('playWrap').innerHTML = ''; $('centerOv').innerHTML = '';
     $('selectPrompt').textContent = ph === 'attract'
       ? '카메라 앞에 편하게 앉아 주세요'
@@ -130,7 +114,8 @@ function go(ph) {
   $('dkPause').textContent = '잠시 쉬기';
   $('dkReplay').hidden = ph !== 'play' || !app.game?.replay;
   $('dkSkip').textContent = app.game?.replay ? '단계 건너뛰기' : '다음';
-  $('dkAll').hidden = !wait; $('dkPause').hidden = wait;
+  $('dkAll').hidden = !wait; $('dkPause').hidden = !inPlay; $('dkStop').hidden = isHome || ph === 'result';
+  $('dockPostureBtn').hidden = !isHome;
   $('dkHint').hidden = ph !== 'play';
   $('dkSkip').hidden = ph !== 'play';
 }
@@ -140,45 +125,38 @@ function startProgram(idx) {
   if (crew.locked) crew.release();
   tags.clear();
   crew.max = state.mode === 'trio' ? 3 : 2;
-  const seen = crew.list(), one = seniorAt(0), r = savedReach(one.ri);
+  const seen = crew.list();
   if (state.mode === 'group') { begin(); return; }
-  if (!seen.length) { crew.lockEmpty({ ...one, reach: r }); begin(); return; }
-  if (seen.length === 1 && crew.list(true).length === 1 && r != null) { Object.assign(seen[0], one, { reach: r }); crew.lock(seen); begin(); return; }
+  if (!seen.length) { crew.lockEmpty(); begin(); return; }
   app.gather = createGather({
-    crew, tags, max: crew.max, measure: true, wait: 12, nameOf: seniorAt, say: '손을 들어 주세요',
-    onReady: () => sfx.ok(), onDone: ks => { crew.lock(ks); keepReach(ks); begin(); }
+    crew, tags, max: crew.max, measure: true, wait: 12, say: '손을 들어 주세요',
+    onReady: () => sfx.ok(), onDone: ks => { crew.lock(ks); begin(); }
   });
-  $('gatherName').textContent = SILVER_GAMES[idx].name;
   go('gather'); speak(seen.length > 1 ? '함께하실 분은 한 손을 편한 만큼 들어 주세요.' : '한 손을 편한 만큼 들어 주세요.', { priority: true });
 }
 function begin() {
   const G = SILVER_GAMES[app.gi];
-  app.gather = null; app.lastN = state.mode === 'group' ? 0 : Math.max(1, crew.team.length);
+  app.gather = null;
   const m = state.mode === 'group' ? 'group' : crew.team.length >= 2 ? 'multi' : 'solo';
   $('playWrap').innerHTML = '';
-  app.game = createSilverGame(G.id, { canPick: () => app.phase === 'play' && !app.paused, speed: state.speed, mode: m, crew, tags, vision, ui: $('playWrap'), hud: updateHud });
+  app.game = createSilverGame(G.id, { canPick: () => app.phase === 'play' && !app.paused, speed: state.speed, mode: m, crew, tags, vision, ui: $('playWrap'), hud: updateHud, word });
   go('count'); renderDrawer();
-  $('centerOv').innerHTML = `<div class="count-circle glass"><span class="cd-name">${G.name}</span><b id="cdNum">3</b></div>`;
+  $('centerOv').innerHTML = `<div class="count"><div class="c-lamp"><b id="cdNum">3</b></div><img class="c-title" src="./img/ui/t_${G.id}.webp" alt="${G.name}"></div>`;
 }
 
 function finishProgram() {
   const G = SILVER_GAMES[app.gi], r = app.game.result(), many = crew.team.length > 1;
-  const who = curWho(), now = new Date();
-  const tm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  const pLab = state.posture === 'seated' ? '앉아서' : '서서';
-
-  const per = r.per ? r.per.map(p => ({ who: p.k.name, text: `${p.text} (${crew.team.length}인 함께)` })) : [{ who, text: r.summary }];
-  state.logs.unshift(...per.map(p => ({ date: today(), time: tm, who: p.who, game: G.name, summary: `[${pLab}] ${p.text}` })));
-  save(); renderDrawer();
-  sfx.clap(); speak(many ? '모두 오늘도 정말 잘하셨습니다.' : `${who}, 오늘도 정말 잘하셨습니다.`, { priority: true });
+  sfx.clap(); speak(many ? '모두 오늘도 정말 잘하셨습니다.' : '오늘도 정말 잘하셨습니다.', { priority: true });
   go('result');
   $('centerOv').innerHTML = `
-    <div class="res-panel glass">
-      <h2>${many ? '모두 참 잘하셨습니다' : `${who}, 참 잘하셨습니다`}</h2>
-      ${many ? `<div class="res-who">${crew.team.map(k => `<span style="--pc:${PCOL[k.c]}">${esc(k.name)}</span>`).join('')}</div>` : ''}
+    <div class="res-panel">
+      <img class="res-branch" src="./img/ui/branch.webp" alt="">
+      <img class="res-word" src="./img/ui/w_${many ? 'all' : 'good'}.webp" alt="${many ? '모두 잘하셨어요' : '참 잘하셨어요'}">
       <p>${r.summary}</p>
-      <div class="res-badge">활동 일지에 자동 기록되었습니다</div>
-      <div class="res-cd" id="resCd">${RESULT_S}초 뒤 선택 화면으로 돌아갑니다</div>
+      <div class="res-cd"><i style="animation-duration:${RESULT_S}s"></i></div>
+      <small id="resCd">${RESULT_S}초 뒤 선택 화면으로 돌아갑니다</small>
+      <img class="res-rosette" src="./img/ui/rosette.webp" alt="">
+      <img class="res-pal" src="./img/ui/g_clap.webp" alt="">
     </div>
   `;
   tags.clear();
@@ -188,9 +166,8 @@ function update(dt, t) {
   const nP = vision.playerCount;
 
   $('aiBadgeTxt').textContent = vision.camOn
-    ? (nP ? `AI 자세 인식 중 · ${nP}인` : 'AI 자세 인식 중')
-    : (vision.err || 'AI 카메라 준비 중');
-  $('playAiTxt').textContent = vision.camOn ? (crew.team.length > 1 ? 'AI 모션 추적' : `AI 모션 추적 · ${curWho()}`) : (vision.err || '카메라 준비 중');
+    ? (nP ? `${nP}분 함께` : '자세 인식 중')
+    : (vision.err || '카메라 준비 중');
 
   if (app.phase === 'attract') {
     if (nP > 0) {
@@ -225,71 +202,43 @@ function drawFx(t) {
   fg.clearRect(0, 0, fxCv.width, fxCv.height);
   fg.setTransform(view.s, 0, 0, view.s, view.ox, view.oy);
   if (app.phase === 'select' || app.phase === 'attract') {
-    vision.drawBiometricSkeleton(fg, t);
-    vision.drawSelectTracking(fg, t);
+    vision.drawBiometricSkeleton(fg);
+    vision.drawHands(fg);
   } else if (app.phase === 'gather') {
-    vision.drawBiometricSkeleton(fg, t);
+    vision.drawBiometricSkeleton(fg);
   } else if (app.phase === 'play' || app.phase === 'count') {
-    vision.drawBiometricSkeleton(fg, t);
+    vision.drawBiometricSkeleton(fg);
     if (app.game?.drawFx) app.game.drawFx(fg, t);
-    if (app.gi !== 0) vision.drawHands(fg, t);
+    if (app.gi !== 0) vision.drawHands(fg);
   }
 }
 
-const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
 function renderDrawer() {
   applyTheme();
-  $('dockSeniorName').textContent = curWho();
   $('dockPostureBtn').textContent = state.posture === 'seated' ? '앉은 자세' : '선 자세';
   $('dkVoice').textContent = voiceOn ? '음성 켜짐' : '음성 꺼짐';
-  $('centerNameInp').value = state.centerName;
-  $('repCenter').textContent = state.centerName;
-  $('repDate').textContent = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
-  $('logCount').textContent = state.logs.length;
   $('fpsInfo').textContent = vision.camOn ? `지금 ${vision.playerCount}명 · 1초에 ${Math.round(crew.fps)}번 인식` : '카메라가 꺼져 있습니다';
 
   ['postureSeg', 'speedSeg', 'modeSeg'].forEach((sid, idx) => {
     const key = ['posture', 'speed', 'mode'][idx];
     $(sid)?.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === state[key]));
   });
-
-  $('rosterChips').innerHTML = state.seniors.map((s, i) => `
-    <span class="chip ${i === state.seniorIdx % Math.max(1, state.seniors.length) ? 'cur' : ''}" data-i="${i}">
-      ${esc(s.name)}${s.reachDay === today() ? ` · 팔 ${s.reach > 1 ? '높이' : s.reach > 0.4 ? '중간' : '낮게'}` : ''} <button data-del="${i}" type="button">×</button>
-    </span>
-  `).join('');
-  $('rosterChips').querySelectorAll('.chip').forEach(el => {
-    el.onclick = e => {
-      if (e.target.dataset.del != null) { state.seniors.splice(+e.target.dataset.del, 1); state.seniorIdx = 0; }
-      else state.seniorIdx = +el.dataset.i;
-      save(); renderDrawer();
-    };
-  });
-  $('logTbody').innerHTML = state.logs.length
-    ? state.logs.slice(0, 60).map(l => `<tr><td>${l.date ? esc(l.date.slice(5).replace('-', '/')) + ' ' : ''}${esc(l.time)}</td><td>${esc(l.who)}</td><td>${l.game}</td><td>${l.summary}</td></tr>`).join('')
-    : '<tr><td colspan="4" style="text-align:center;color:var(--txt-sub);padding:16px">아직 기록이 없습니다</td></tr>';
 }
 
-const openDrawer = () => { renderDrawer(); $('drawerBg').classList.add('on'); };
+let dockT = 0;
+function dock(on) { $('dock').classList.toggle('open', on); $('dkTog').setAttribute('aria-expanded', on); clearTimeout(dockT); if (on) dockT = setTimeout(() => dock(false), 9000); }
+$('dkTog').onclick = () => dock(!$('dock').classList.contains('open'));
+$('dkMore').addEventListener('pointerdown', () => dock(true));
+const openDrawer = () => { dock(false); renderDrawer(); $('drawerBg').classList.add('on'); };
 $('dockMenuBtn').onclick = openDrawer;
-$('playMenuBtn').onclick = openDrawer;
 $('drawerClose').onclick = () => $('drawerBg').classList.remove('on');
 $('drawerBg').onclick = e => { if (e.target === $('drawerBg')) $('drawerBg').classList.remove('on'); };
 
-$('dockSeniorNext').onclick = () => {
-  unlock(); if (!state.seniors.length) return;
-  state.seniorIdx = (state.seniorIdx + headCount()) % state.seniors.length;
-  save(); renderDrawer();
-  toast(`다음 어르신: ${curWho()}`);
-  speak(`다음은 ${curWho()} 차례입니다.`, { priority: true });
-};
 $('dockPostureBtn').onclick = () => {
   state.posture = state.posture === 'seated' ? 'standing' : 'seated';
   save(); renderDrawer();
   toast(state.posture === 'seated' ? '앉은 자세 모드로 전환했습니다' : '선 자세 모드로 전환했습니다');
 };
-$('dockCalBtn').onclick = () => { for (const s of state.seniors) { delete s.reach; delete s.reachDay; } save(); renderDrawer(); toast('다음 시작 때 팔 높이를 다시 잽니다.'); };
 $('dkAll').onclick = () => app.gather?.all();
 
 $('dkPause').onclick = () => { app.paused = !app.paused; $('dkPause').textContent = app.paused ? '계속하기' : '잠시 쉬기'; };
@@ -310,11 +259,6 @@ bindSeg('postureSeg', 'posture');
 bindSeg('speedSeg', 'speed');
 bindSeg('modeSeg', 'mode');
 
-$('centerNameInp').oninput = e => { state.centerName = e.target.value.trim() || '노디온 데이케어센터'; save(); renderDrawer(); };
-const addSenior = () => { const v = $('addSeniorInp').value.trim(); if (!v) return; state.seniors.push({ name: v }); $('addSeniorInp').value = ''; save(); renderDrawer(); };
-$('addSeniorBtn').onclick = addSenior; $('addSeniorInp').onkeydown = e => { if (e.key === 'Enter') addSenior(); };
-$('printLogBtn').onclick = () => window.print();
-$('clearLogBtn').onclick = () => { state.logs = []; save(); renderDrawer(); toast('기록을 비웠습니다.'); };
 $('fsBtn').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.(); };
 
 addEventListener('keydown', e => {
@@ -334,12 +278,17 @@ function frame(now) {
   vision.update(now);
   update(dt, t);
   tags.update(app.phase === 'gather' ? crew.list(true) : (app.phase === 'play' || app.phase === 'count') && crew.team.length > 1 ? crew.team : [], dt);
-  if (Math.floor(t) !== app.sec) { app.sec = Math.floor(t); $('dockSeniorName').textContent = curWho(); if ($('drawerBg').classList.contains('on')) $('fpsInfo').textContent = `지금 ${vision.playerCount}명 · 1초에 ${Math.round(crew.fps)}번 인식`; }
+  if (Math.floor(t) !== app.sec) { app.sec = Math.floor(t); if ($('drawerBg').classList.contains('on')) $('fpsInfo').textContent = `지금 ${vision.playerCount}명 · 1초에 ${Math.round(crew.fps)}번 인식`; }
   drawFx(t);
   requestAnimationFrame(frame);
 }
 
 crew.max = state.mode === 'trio' ? 3 : 2;
+
+addEventListener('load', () => {
+  const ids = SILVER_GAMES.map(g => g.id), mv = ['both_up', 'open', 'right_up', 'left_up', 'shoulder', 'clap', 'tilt'];
+  for (const n of [...ids.flatMap(i => [`t_${i}`, `fr_${i}_top`, `fr_${i}_bot`]), ...mv.flatMap(i => ['g_' + i, 'u_' + i]), 'w_good', 'w_all', 'w_nice', 'w_packed', 'peach', 'greenapple', 'orange', 'grape', 'apple', 'milk', 'bread', 'egg', 'broccoli', 'fish', 'basket', 'basket_front', 'lantern', 'rosette', 'branch']) new Image().src = `./img/ui/${n}.webp`;
+});
 buildSelectCards();
 go('attract');
 renderDrawer();

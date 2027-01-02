@@ -1,5 +1,5 @@
 
-import { Crew } from './crew.js?v=1230a';
+import { Crew } from './crew.js?v=0102b';
 const BUNDLE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/vision_bundle.mjs';
 const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/wasm';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
@@ -118,32 +118,26 @@ export class KidsVision {
   }
 
   drawBones(g) {
-    this.persons.forEach(p=>{
-      g.save();g.strokeStyle=colOf(p);g.lineCap='round';g.lineWidth=4;g.shadowColor=g.strokeStyle;g.shadowBlur=8;
-      const dots=new Set();
-      for(const [a,b] of BONES){
-        if((p[a]?.v??0)<.45 || (p[b]?.v??0)<.45)continue;
-        g.beginPath();g.moveTo(p[a].x,p[a].y);g.lineTo(p[b].x,p[b].y);g.stroke();dots.add(a);dots.add(b);
+    for (const p of this.persons) {
+      g.save(); g.lineCap = 'round'; g.globalAlpha = 0.5;
+      for (const [w, col] of [[9, '#FFFFFF'], [5, colOf(p)]]) {
+        g.lineWidth = w; g.strokeStyle = col; g.beginPath();
+        for (const [a, b] of BONES) { if ((p[a]?.v ?? 0) < 0.45 || (p[b]?.v ?? 0) < 0.45) continue; g.moveTo(p[a].x, p[a].y); g.lineTo(p[b].x, p[b].y); }
+        g.stroke();
       }
-      g.fillStyle='white';
-      for(const j of dots){g.beginPath();g.arc(p[j].x,p[j].y,5,0,Math.PI*2);g.fill();g.stroke();}
       g.restore();
-    });
+    }
   }
 
   drawHands(g, t = 0) {
     for (const h of this.hands()) {
-      const col = PCOL[h.k?.c ?? -1] || '#FF9838';
-      g.save(); g.translate(h.x, h.y);
-      g.beginPath(); g.arc(0, 0, 34, 0, Math.PI * 2);
-      g.fillStyle = col + '33'; g.fill();
-      g.strokeStyle = '#FFFFFF'; g.lineWidth = 4; g.stroke();
-      g.rotate(t * 2.2);
-      g.setLineDash([10, 8]);
-      g.beginPath(); g.arc(0, 0, 44, 0, Math.PI * 2);
-      g.strokeStyle = col; g.lineWidth = 3; g.stroke();
-      g.setLineDash([]);
-      g.beginPath(); g.arc(0, 0, 7, 0, Math.PI * 2); g.fillStyle = '#FFFFFF'; g.fill();
+      g.save(); g.translate(h.x, h.y); const s = 1 + Math.sin(t * 4) * 0.04; g.scale(s, s);
+      g.shadowColor = '#14223b55'; g.shadowBlur = 12; g.shadowOffsetY = 4;
+      g.beginPath(); g.arc(0, 0, 36, 0, Math.PI * 2); g.fillStyle = '#FFFEF6'; g.fill(); g.shadowColor = 'transparent';
+      g.beginPath(); g.arc(0, 0, 30, 0, Math.PI * 2); g.fillStyle = PCOL[h.k?.c ?? -1] || '#FF9838'; g.fill();
+      g.fillStyle = '#FFFEF6';
+      g.beginPath(); g.ellipse(0, 8, 12, 10, 0, 0, Math.PI * 2); g.fill();
+      for (const [x, y] of [[-15, -3], [-6, -13], [6, -13], [15, -3]]) { g.beginPath(); g.ellipse(x, y, 4.6, 6, x * 0.03, 0, Math.PI * 2); g.fill(); }
       g.restore();
     }
   }

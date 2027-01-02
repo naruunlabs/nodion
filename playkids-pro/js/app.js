@@ -1,20 +1,18 @@
 
-import { KIDS_GAMES, createKidsGame, poseSVG } from './games.js?v=1230a';
-import { KidsVision, W, H, PCOL } from './vision.js?v=1230a';
-import { createTags, createGather } from './crew.js?v=1230a';
+import { KIDS_GAMES, createKidsGame } from './games.js?v=0102b';
+import { KidsVision, W, H, PCOL } from './vision.js?v=0102b';
+import { createTags, createGather } from './crew.js?v=0102b';
 import { speak, sfx, setVoice, voiceOn, unlock } from './voice.js';
-import { createPicker } from './pick.js?v=1230a';
+import { createPicker } from './pick.js?v=0102b';
 import { startLicense, LOCAL } from './license.js?v=1225a';
 
-const STORE_KEY = 'naruunplay.kids.v2';
-const state = { age: 4, mode: 'auto', className: '햇살반', kids: ['민준', '서윤', '도윤', '하은', '지호'], kidIdx: 0, logs: [] };
-try { const sv = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (sv) Object.assign(state, sv); } catch (e) {}
-const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify({ className: state.className, kids: state.kids, kidIdx: state.kidIdx, logs: state.logs.slice(0, 600) })); } catch (e) {} };
+const state = { age: 4, mode: 'auto' };
+try { localStorage.removeItem('naruunplay.kids.v2'); } catch (e) {}
 
 const $ = id => document.getElementById(id);
 const uiLayer = $('uiLayer'), fxCv = $('fxCanvas'), fg = fxCv.getContext('2d');
 const vision = new KidsVision($('video')), crew = vision.crew;
-const tags = createTags($('tagLayer'), crew, PCOL, { onSwap: () => toast('이름을 서로 바꿨어요') });
+const tags = createTags($('tagLayer'), crew, PCOL);
 
 let view = { s: 1, ox: 0, oy: 0 };
 function resize() {
@@ -38,23 +36,27 @@ function burst(x, y) {
   }
 }
 
-const app = { phase: 'attract', t: 0, st: 0, presentT: 0, absentT: 0, gi: -1, game: null, paused: false, gather: null, lastN: 0 };
+function word(name, x = W / 2, y = 320, w = 420) {
+  const el = document.createElement('img');
+  el.className = 'w-pop'; el.src = `./img/ui/w_${name}.webp`; el.alt = '';
+  el.style.cssText = `left:${Math.max(w / 2 + 12, Math.min(W - w / 2 - 12, x))}px;top:${y}px;width:${w}px`;
+  $('wordLayer').appendChild(el); setTimeout(() => el.remove(), 1500);
+}
+
+function scene(id) {
+  const st = $('stage'); if (st.dataset.sc === id) return; st.dataset.sc = id;
+  for (const el of st.querySelectorAll('.fr')) el.style.setProperty('--im', `url("${new URL(`./img/ui/fr_${id}_${el.classList.contains('b') ? 'bot' : 'top'}.webp`, location.href)}")`);
+}
+
+const app = { phase: 'attract', t: 0, st: 0, presentT: 0, absentT: 0, gi: -1, game: null, paused: false, gather: null };
 
 function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2200); }
-
-const today = () => new Date().toLocaleDateString('sv-SE');
-const kidAt = i => state.kids.length > i ? { name: state.kids[(state.kidIdx + i) % state.kids.length], ri: (state.kidIdx + i) % state.kids.length } : { name: `친구 ${i + 1}`, ri: -1 };
-const headCount = () => state.mode === 'group' ? 1 : Math.max(1, Math.min(3, crew.locked ? crew.team.length : app.lastN || vision.playerCount));
-function curKid() {
-  if (state.mode === 'group') return `${state.className} 모두`;
-  if (crew.locked && crew.team.length) return crew.team.map(k => k.name).join(' · ');
-  return Array.from({ length: headCount() }, (_, i) => kidAt(i).name).join(' · ');
-}
 
 function buildCards() {
   picker = createPicker({
     games: KIDS_GAMES, wrap: $('selectWrap'), vision,
-    art: G => `<img src="./img/card_${G.id}.jpg" alt="${G.name}" draggable="false">`,
+    art: G => `<img class="bg" src="./img/card_${G.id}.jpg" alt="" draggable="false"><img class="tt t-${G.id}" src="./img/ui/t_${G.id}.webp" alt="" draggable="false">`,
+    icons: ['<div class="si"><img class="c" src="./img/card_fruits.jpg" alt=""><i class="paw"></i></div>', '<div class="si"><i class="slot"></i><img class="c mv" src="./img/card_fruits.jpg" alt=""><i class="paw mv"></i></div>', '<div class="si"><img class="pal" src="./img/ui/p_tree.webp" alt=""></div>'],
     onGrab: () => sfx.pop(), onPut: at => { sfx.star(); burst(at.x, at.y); },
     say: G => speak(`${G.name}! 한 손을 번쩍 들면 시작해요!`, { priority: true }),
     onStart: startGame,
@@ -69,7 +71,10 @@ function go(ph) {
   $('playWrap').classList.toggle('on', ph === 'play' || ph === 'count');
   $('gatherWrap').classList.toggle('on', ph === 'gather');
   $('centerOv').classList.toggle('on', ph === 'count' || ph === 'result');
+  scene(ph === 'attract' || ph === 'select' ? 'animals' : KIDS_GAMES[app.gi].id);
+  document.body.dataset.ph = ph; dock(false);
   if (ph === 'attract' || ph === 'select') {
+    $('wordLayer').innerHTML = '';
     app.game = null; app.gather = null; crew.release(); tags.clear(); $('playWrap').innerHTML = ''; $('centerOv').innerHTML = '';
     $('selectTop').textContent = ph === 'attract' ? '카메라 앞에 서 주세요!' : '하고 싶은 놀이를 가운데로 가져와요!';
     picker?.reset();
@@ -85,45 +90,40 @@ function startGame(idx, at = { x: W / 2, y: 330 }) {
   tags.clear();
   const seen = crew.list();
   if (state.mode === 'group') { begin(); return; }
-  if (!seen.length) { crew.lockEmpty(kidAt(0)); begin(); return; }
-  if (seen.length === 1 && crew.list(true).length === 1) { Object.assign(seen[0], kidAt(0)); crew.lock(seen); begin(); return; }
+  if (!seen.length) { crew.lockEmpty(); begin(); return; }
+  if (seen.length === 1 && crew.list(true).length === 1) { crew.lock(seen); begin(); return; }
   app.gather = createGather({
-    crew, tags, max: 3, measure: false, wait: 7, nameOf: kidAt, say: '손을 번쩍!',
+    crew, tags, max: 3, measure: false, wait: 7, say: '손을 번쩍!',
     onReady: k => { sfx.pop(); burst(k.cx, Math.max(170, k.sy - k.size * 1.5)); },
     onDone: ks => { crew.lock(ks); begin(); }
   });
-  $('gatherName').textContent = KIDS_GAMES[idx].name;
+  $('gatherTitle').src = `./img/ui/t_${KIDS_GAMES[idx].id}.webp`; $('gatherTitle').alt = KIDS_GAMES[idx].name;
   go('gather'); speak('같이 놀 친구는 손을 번쩍 들어요!', { priority: true });
 }
 function begin() {
   const G = KIDS_GAMES[app.gi];
-  app.gather = null; app.lastN = state.mode === 'group' ? 0 : Math.max(1, crew.team.length);
+  app.gather = null;
   const m = state.mode === 'group' ? 'group' : crew.team.length >= 2 ? 'multi' : 'solo';
   $('playWrap').innerHTML = '';
-  app.game = createKidsGame(G.id, { age: state.age, mode: m, crew, tags, vision, ui: $('playWrap'), burst });
+  app.game = createKidsGame(G.id, { age: state.age, mode: m, crew, tags, vision, ui: $('playWrap'), burst, word });
   sfx.go(); go('count'); renderDrawer();
-  $('centerOv').innerHTML = `<div class="count-pill"><span>${G.name}</span><b id="cdN">3</b></div>`;
+  $('centerOv').innerHTML = `<div class="count"><div class="c-sign"><b id="cdN">3</b></div><img class="c-title" src="./img/ui/t_${G.id}.webp" alt="${G.name}"></div>`;
 }
 
 function finishGame() {
   const G = KIDS_GAMES[app.gi], r = app.game.result(), many = crew.team.length > 1;
-  const who = curKid(), now = new Date();
-  const tm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-  const per = r.per?.length ? r.per.map(p => ({ who: p.k.name || kidAt(0).name, text: p.text + (many ? ` (${crew.team.length}명이 함께)` : '') })) : [{ who, text: r.summary }];
-  state.logs.unshift(...per.map(p => ({ date: today(), time: tm, who: p.who, game: G.name, nuri: G.nuri, summary: p.text })));
-  save(); renderDrawer();
   sfx.star(); burst(W / 2 - 180, 260); burst(W / 2 + 180, 260);
-  speak(many ? '모두 참 잘했어요!' : `${who}, 참 잘했어요!`, { priority: true });
+  speak(many ? '모두 참 잘했어요!' : '참 잘했어요!', { priority: true });
   go('result');
   $('centerOv').innerHTML = `
     <div class="res-box">
-      <div class="res-star">${'<svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7L12 17.7 5.7 21.1l1.3-7L1.8 9.2l7.1-.9z" fill="#FACC15" stroke="#F59E0B" stroke-width="1.2" stroke-linejoin="round"/></svg>'.repeat(3)}</div>
-      <h2>${many ? '모두 참 잘했어요!' : `${who}, 참 잘했어요!`}</h2>
-      ${many ? `<div class="res-who">${crew.team.map(k => `<span style="--pc:${PCOL[k.c]}">${k.name}</span>`).join('')}</div>` : ''}
+      <img class="res-word" src="./img/ui/w_${many ? 'all' : 'good'}.webp" alt="${many ? '모두 해냈어요!' : '참 잘했어요!'}">
+      <div class="res-star">${'<img src="./img/ui/star.webp" alt="">'.repeat(3)}</div>
       <p>${r.summary}</p>
-      <div class="res-badge">${G.nuri} · ${G.name} 완료</div>
-      <div class="res-cd" id="resCd">${RESULT_S}초 뒤 놀이 고르기로 돌아가요</div>
+      <div class="res-cd"><i style="animation-duration:${RESULT_S}s"></i></div>
+      <small id="resCd">${RESULT_S}초 뒤 놀이 고르기로 돌아가요</small>
+      <img class="res-medal" src="./img/ui/medal.webp" alt="">
+      <img class="res-pal" src="./img/ui/p_giraffe.webp" alt="">
     </div>
   `;
   tags.clear();
@@ -132,7 +132,7 @@ function finishGame() {
 function update(dt, t) {
   const nP = vision.playerCount;
   $('statusChip').hidden = app.phase !== 'attract' && app.phase !== 'select';
-  $('statusChip').textContent = `${state.className} · ${nP ? `${nP}인 인식` : '대기 중'}`;
+  $('statusChip').textContent = nP ? `${nP}명 함께` : '어서 와요!';
   for (const q of stars) { q.t += dt; q.vy += 620 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += 5 * dt; }
   stars = stars.filter(q => q.t < 0.95);
 
@@ -151,7 +151,7 @@ function update(dt, t) {
   } else if (app.phase === 'count') {
     const left = 3 - (t - app.st);
     const el = $('cdN'); if (el) el.textContent = String(Math.max(1, Math.ceil(left)));
-    if (left <= 0) { sfx.go(); go('play'); }
+    if (left <= 0) { sfx.go(); go('play'); word('go', W / 2, 330, 460); }
   } else if (app.phase === 'play') {
     if (!app.paused && app.game) { app.game.update(dt, t); if (app.game.done) finishGame(); }
   } else if (app.phase === 'result') {
@@ -178,69 +178,26 @@ function drawFx(t) {
   }
 }
 
-function buildNotice() {
-  const day = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' }), L = state.logs.filter(l => l.date === today());
-  if (!L.length) return `[${state.className} · ${day}] 완료된 활동이 쌓이면 알림장 문구가 자동 정리됩니다.`;
-  const gs = [...new Set(L.map(l => `${l.game}(${l.nuri})`))].join(', ');
-  return `[${state.className} · ${day} 노디온플레이 키즈]\n안녕하세요 학부모님! 오늘 아이들과 AI 신체놀이(${gs})를 즐겁게 진행했습니다.`;
-}
-const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function renderDrawer() {
-  $('classNameInp').value = state.className;
-  $('logCount').textContent = state.logs.filter(l => l.date === today()).length;
   $('fpsInfo').textContent = vision.camOn ? `지금 ${vision.playerCount}명 · 1초에 ${Math.round(crew.fps)}번 인식` : '카메라가 꺼져 있어요';
-  $('dkKid').textContent = `${curKid()} · 다음 ▶`;
   $('dkVoice').textContent = voiceOn ? '음성 켜짐' : '음소거';
-  $('rosterChips').innerHTML = state.kids.map((n, i) => `
-    <span class="chip ${i === state.kidIdx % Math.max(1, state.kids.length) ? 'cur' : ''}" data-i="${i}">${esc(n)} <button data-del="${i}" type="button">×</button></span>
-  `).join('');
-  $('rosterChips').querySelectorAll('.chip').forEach(el => {
-    el.onclick = e => {
-      if (e.target.dataset.del != null) { state.kids.splice(+e.target.dataset.del, 1); state.kidIdx = 0; }
-      else state.kidIdx = +el.dataset.i;
-      save(); renderDrawer();
-    };
-  });
-  $('noticePreview').textContent = buildNotice();
-  $('logTbody').innerHTML = state.logs.length
-    ? state.logs.slice(0, 40).map(l => `<tr><td>${l.date === today() ? '' : esc((l.date || '').slice(5).replace('-', '/')) + ' '}${esc(l.time)}</td><td>${esc(l.who)}</td><td>${l.game}</td><td>${l.summary}</td></tr>`).join('')
-    : '<tr><td colspan="4" style="text-align:center;color:#94A3B8;padding:16px">아직 기록이 없습니다</td></tr>';
 }
 
-$('dkMenu').onclick = () => { renderDrawer(); $('drawerBg').classList.add('on'); };
+let dockT = 0;
+function dock(on) { $('dock').classList.toggle('open', on); $('dkTog').setAttribute('aria-expanded', on); clearTimeout(dockT); if (on) dockT = setTimeout(() => dock(false), 8000); }
+$('dkTog').onclick = () => dock(!$('dock').classList.contains('open'));
+$('dkMore').addEventListener('pointerdown', () => dock(true));
+$('dkMenu').onclick = () => { dock(false); renderDrawer(); $('drawerBg').classList.add('on'); };
 $('drawerClose').onclick = () => $('drawerBg').classList.remove('on');
 $('drawerBg').onclick = e => { if (e.target === $('drawerBg')) $('drawerBg').classList.remove('on'); };
-$('dkKid').onclick = () => { unlock(); if (!state.kids.length) return; state.kidIdx = (state.kidIdx + headCount()) % state.kids.length; save();
-  if (crew.locked && app.phase !== 'result') crew.team.forEach((k, i) => Object.assign(k, kidAt(i)));
-  const who = Array.from({ length: headCount() }, (_, i) => kidAt(i).name).join(', ');
-  renderDrawer(); toast(`다음 차례: ${who}`); speak(`다음은 ${who} 차례예요!`, { priority: true }); };
 $('dkAll').onclick = () => app.gather?.all();
 $('dkPause').onclick = () => { app.paused = !app.paused; $('dkPause').textContent = app.paused ? '계속' : '쉬기'; };
 $('dkHint').onclick = () => app.game?.hint();
 $('dkSkip').onclick = () => app.game?.skip();
 $('dkExit').onclick = () => go(vision.playerCount > 0 ? 'select' : 'attract');
 $('dkVoice').onclick = () => { unlock(); setVoice(!voiceOn); renderDrawer(); };
-$('dkSnap').onclick = () => {
-  try {
-    const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
-    const c = tmp.getContext('2d');
-    const v = $('video');
-    if (v.readyState >= 2) { c.save(); c.translate(W, 0); c.scale(-1, 1); c.drawImage(v, 0, 0, W, H); c.restore(); }
-    c.drawImage(fxCv, 0, 0, W, H);
-    const a = document.createElement('a');
-    a.download = `노디온플레이키즈_${state.className}_${curKid()}_${new Date().toISOString().slice(0, 10)}.png`;
-    a.href = tmp.toDataURL('image/png'); a.click();
-    toast('알림장용 사진이 저장되었습니다!');
-  } catch (e) { toast('사진 저장 실패'); }
-};
 $('ageSeg').querySelectorAll('button').forEach(b => b.onclick = () => { state.age = +b.dataset.v; $('ageSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
 $('modeSeg').querySelectorAll('button').forEach(b => b.onclick = () => { state.mode = b.dataset.v; $('modeSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderDrawer(); });
-$('classNameInp').oninput = e => { state.className = e.target.value.trim() || '햇살반'; save(); renderDrawer(); };
-const addKid = () => { const v = $('addChildInp').value.trim(); if (!v) return; state.kids.push(v); $('addChildInp').value = ''; save(); renderDrawer(); };
-$('addChildBtn').onclick = addKid; $('addChildInp').onkeydown = e => { if (e.key === 'Enter') addKid(); };
-$('copyNoticeBtn').onclick = async () => { try { await navigator.clipboard.writeText(buildNotice()); toast('알림장 문구 복사 완료!'); } catch (e) {} };
-$('printLogBtn').onclick = () => window.print();
-$('clearLogBtn').onclick = () => { state.logs = []; save(); renderDrawer(); toast('기록을 비웠습니다.'); };
 $('fsBtn').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.(); };
 
 addEventListener('keydown', e => {
@@ -260,13 +217,19 @@ function frame(now) {
   vision.update(now, dt);
   update(dt, t);
   tags.update(app.phase === 'gather' ? crew.list(true) : (app.phase === 'play' || app.phase === 'count') && crew.team.length > 1 && state.mode !== 'group' ? crew.team : [], dt);
-  if (Math.floor(t) !== app.sec) { app.sec = Math.floor(t); $('dkKid').textContent = `${curKid()} · 다음 ▶`; if ($('drawerBg').classList.contains('on')) $('fpsInfo').textContent = `지금 ${vision.playerCount}명 · 1초에 ${Math.round(crew.fps)}번 인식`; }
+  if (Math.floor(t) !== app.sec) { app.sec = Math.floor(t); if ($('drawerBg').classList.contains('on')) $('fpsInfo').textContent = `지금 ${vision.playerCount}명 · 1초에 ${Math.round(crew.fps)}번 인식`; }
   drawFx(t);
   requestAnimationFrame(frame);
 }
 
 buildCards();
 renderDrawer();
+scene('animals'); document.body.dataset.ph = 'attract';
+
+addEventListener('load', () => {
+  const ids = KIDS_GAMES.map(g => g.id);
+  for (const n of [...ids.flatMap(i => [`t_${i}`, `fr_${i}_top`, `fr_${i}_bot`]), ...['apple', 'banana', 'grape', 'melon'].map(i => 'f_' + i), ...['giraffe', 'eagle', 'waist', 'heart', 'frog', 'tree'].map(i => 'p_' + i), ...['good', 'all', 'found', 'ice', 'arrive', 'go', 'ding', 'pop'].map(i => 'w_' + i), 'q1', 'q2', 'q3', 'q4', 'q5', 'ox_O', 'ox_X', 'king', 'basket', 'star', 'medal', 'sign_round', 'sign_wide']) new Image().src = `./img/ui/${n}.webp`;
+});
 
 let locked = true, looping = false;
 function setLocked(on) {

@@ -1,5 +1,5 @@
 
-import { Crew, liftY } from './crew.js?v=1230a';
+import { Crew, liftY } from './crew.js?v=0102b';
 const BUNDLE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/vision_bundle.mjs';
 const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/wasm';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
@@ -9,6 +9,8 @@ const ARM_BONES = [[11, 13], [13, 15], [12, 14], [14, 16], [11, 12]];
 const JOINT_IDS = [11, 12, 13, 14, 15, 16];
 export const PCOL = ['#10B981', '#F59E0B', '#0284C7'];
 const GRAY = '#94A3B8', colOf = k => PCOL[k?.c ?? -1] || GRAY;
+
+const HAND = new Path2D('M15 25V12a3 3 0 016 0v10V8a3 3 0 016 0v14V11a3 3 0 016 0v13-7a3 3 0 016 0v14c0 8-5 13-12 13-6 0-9-3-12-8l-6-9c-2-3 2-6 5-3z');
 
 export class SilverVision {
   constructor(video) {
@@ -107,72 +109,19 @@ export class SilverVision {
     return false;
   }
 
-  drawSelectTracking(g, t = 0, hoverProg = 0) {
-    this.persons.forEach(P => {
-      for (const ji of [11, 12, 15, 16]) {
-        const pt = P[ji];
-        if (!pt || (pt.v ?? 1) < 0.32) continue;
-        const y = ji >= 15 ? this.mapY(pt.y, P.k) : pt.y;
-        g.save();
-        g.beginPath(); g.arc(pt.x, y, 10, 0, Math.PI * 2);
-        g.fillStyle = 'rgba(52,211,153,0.22)'; g.fill();
-        g.beginPath(); g.arc(pt.x, y, 4.5, 0, Math.PI * 2);
-        g.fillStyle = '#FFFFFF';
-        g.shadowColor = '#34D399'; g.shadowBlur = 12;
-        g.fill();
-        g.restore();
+  drawBiometricSkeleton(g) {
+    for (const P of this.persons) {
+      const Y = i => i >= 15 ? this.mapY(P[i].y, P.k) : P[i].y, see = i => P[i] && (P[i].v ?? 1) >= 0.3;
+      g.save(); g.lineCap = 'round'; g.globalAlpha = 0.62;
+      for (const [w, col] of [[9, '#FFFDF6'], [5, colOf(P.k)]]) {
+        g.lineWidth = w; g.strokeStyle = col; g.beginPath();
+        for (const [a, b] of ARM_BONES) if (see(a) && see(b)) { g.moveTo(P[a].x, Y(a)); g.lineTo(P[b].x, Y(b)); }
+        g.stroke();
       }
-    });
-    for (const h of this.hands()) {
-      const col = colOf(h.k);
-      const rad = 42 + Math.sin(t * 3) * 1.8;
-      g.save(); g.translate(h.x, h.y);
-      g.beginPath(); g.arc(0, 0, rad, 0, Math.PI * 2);
-      g.fillStyle = 'rgba(52,211,153,0.08)'; g.fill();
-      g.strokeStyle = 'rgba(255,255,255,0.72)'; g.lineWidth = 2; g.stroke();
-      g.beginPath(); g.arc(0, 0, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.18, hoverProg));
-      g.strokeStyle = col; g.lineWidth = hoverProg > 0.05 ? 4.5 : 3; g.lineCap = 'round';
-      g.shadowColor = col; g.shadowBlur = 14; g.stroke();
+      g.globalAlpha = 0.9; g.fillStyle = '#FFFDF6'; g.strokeStyle = colOf(P.k); g.lineWidth = 3;
+      for (const i of JOINT_IDS) if (see(i)) { g.beginPath(); g.arc(P[i].x, Y(i), 6, 0, Math.PI * 2); g.fill(); g.stroke(); }
       g.restore();
     }
-  }
-
-  drawBiometricSkeleton(g, t = 0) {
-    this.persons.forEach(P => {
-      const col = colOf(P.k);
-      g.save();
-      g.strokeStyle = col;
-      g.lineWidth = 3;
-      g.lineCap = 'round';
-      g.shadowColor = col;
-      g.shadowBlur = 12;
-      g.globalAlpha = 0.82;
-      g.beginPath();
-      for (const [a, b] of ARM_BONES) {
-        const pa = P[a], pb = P[b];
-        if (!pa || !pb || (pa.v ?? 1) < 0.3 || (pb.v ?? 1) < 0.3) continue;
-        g.moveTo(pa.x, a >= 15 ? this.mapY(pa.y, P.k) : pa.y);
-        g.lineTo(pb.x, b >= 15 ? this.mapY(pb.y, P.k) : pb.y);
-      }
-      g.stroke();
-      g.restore();
-
-      for (const ji of JOINT_IDS) {
-        const pt = P[ji];
-        if (!pt || (pt.v ?? 1) < 0.3) continue;
-        const y = ji >= 15 ? this.mapY(pt.y, P.k) : pt.y;
-        const pulse = 1 + Math.sin(t * 4 + ji) * 0.12;
-        g.save();
-        g.beginPath(); g.arc(pt.x, y, 10 * pulse, 0, Math.PI * 2);
-        g.fillStyle = col + '33'; g.fill();
-        g.beginPath(); g.arc(pt.x, y, 5, 0, Math.PI * 2);
-        g.fillStyle = '#FFFFFF';
-        g.strokeStyle = col; g.lineWidth = 2.5;
-        g.shadowColor = col; g.shadowBlur = 10;
-        g.fill(); g.stroke();
-        g.restore();
-      }
-    });
   }
 
   drawStretchArc(g, moveId, okOf, t = 0, solo = true) {
@@ -229,33 +178,23 @@ export class SilverVision {
   }
 
   _drawTargetRing(g, x, y, col, ok, t) {
-    const rad = 22 + Math.sin(t * 4.5) * 2.5;
-    g.save();
-    g.beginPath(); g.arc(x, y, rad + 8, 0, Math.PI * 2);
-    g.fillStyle = ok ? 'rgba(52,211,153,0.25)' : 'rgba(253,230,138,0.16)';
-    g.fill();
-    g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2);
-    g.strokeStyle = col; g.lineWidth = ok ? 5 : 3.5;
-    g.shadowColor = col; g.shadowBlur = 18;
-    g.stroke();
+    const r = 27 + Math.sin(t * 4) * 2;
+    g.save(); g.setLineDash([]); g.globalAlpha = 1;
+    g.shadowColor = '#14223b66'; g.shadowBlur = 12; g.shadowOffsetY = 4;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = ok ? '#0F7A52' : '#FFFDF6D9'; g.fill(); g.shadowColor = 'transparent';
+    g.strokeStyle = ok ? '#FFFDF6' : '#D99A2B'; g.lineWidth = 6; g.stroke();
+    if (ok) { g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(x - 11, y + 1); g.lineTo(x - 3, y + 10); g.lineTo(x + 12, y - 9); g.stroke(); }
+    else { g.beginPath(); g.arc(x, y, 8, 0, Math.PI * 2); g.fillStyle = '#D99A2B'; g.fill(); }
     g.restore();
   }
 
-  drawHands(g, t = 0) {
+  drawHands(g) {
     for (const h of this.hands()) {
-      const col = colOf(h.k);
       g.save(); g.translate(h.x, h.y);
-      g.shadowColor = col; g.shadowBlur = 14;
-      g.beginPath(); g.arc(0, 0, 32, 0, Math.PI * 2);
-      g.fillStyle = col + '22'; g.fill();
-      g.strokeStyle = col; g.lineWidth = 3.5; g.stroke();
-      g.shadowBlur = 0;
-      g.rotate(-t * 1.4);
-      g.setLineDash([7, 7]);
-      g.beginPath(); g.arc(0, 0, 42, 0, Math.PI * 2);
-      g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 2; g.stroke();
-      g.setLineDash([]);
-      g.beginPath(); g.arc(0, 0, 5.5, 0, Math.PI * 2); g.fillStyle = '#FFFFFF'; g.fill();
+      g.shadowColor = '#14223b66'; g.shadowBlur = 14; g.shadowOffsetY = 4;
+      g.beginPath(); g.arc(0, 0, 37, 0, Math.PI * 2); g.fillStyle = '#FFFDF6'; g.fill(); g.shadowColor = 'transparent';
+      g.strokeStyle = colOf(h.k); g.lineWidth = 7; g.stroke();
+      g.translate(-27, -28); g.scale(1.14, 1.14); g.fillStyle = '#1F3D33'; g.fill(HAND);
       g.restore();
     }
   }
