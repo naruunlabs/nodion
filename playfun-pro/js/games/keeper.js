@@ -1,5 +1,7 @@
 
 
+import { spr, put } from '../sprites.js';
+import { CAM } from '../ui.js';
 import { C, base, PCOL, txt, skeleton, hudBar, helpRow, fmtTime, clamp, lerp, Pops, Shards, FX } from '../ui.js';
 import { CAM_W, CAM_H } from '../pose.js';
 
@@ -27,7 +29,7 @@ function guardPoints(P) {
       } else if (el) {
         x = w.x + (w.x - el.x) * 0.2; y = w.y + (w.y - el.y) * 0.2;
       }
-      pts.push({ x, y, r: 58, hand: true });
+      pts.push({ x, y, r: 58, hand: true, flip: wi === 16 });
     }
     const e = P[ei];
     if (e && (e.v ?? 1) > 0.35) pts.push({ x: e.x, y: e.y, r: 42, hand: false });
@@ -92,7 +94,7 @@ export default {
       fx.wave(b.tx, b.ty, 160, b.gold ? '#FACC15' : '#4ADE80', 0.42, 12);
       fx.glow(b.tx, b.ty, 150, b.gold ? '#FACC15' : C.lit, 0.3);
       fx.shake(s, b.gold ? 10 : 7, 0.25);
-      pops.add(b.gold ? 'SUPER! +3' : 'SAVE! +1', b.tx, b.ty - 46, b.gold ? '#FACC15' : '#4ADE80', b.gold ? 54 : 46);
+      pops.add(b.gold ? 'SUPER! +3' : 'SAVE! +1', clamp(b.tx, L.x + 144, L.x + L.w - 144), b.ty - 46, b.gold ? '#FACC15' : '#4ADE80', two ? 37 : (b.gold ? 54 : 46));
       if (bonus) {
         pops.add(st.combo + '연속! +2', L.x + L.w / 2, 224, '#FDE047', two ? 46 : 60);
         fx.edge(L, '#4ADE80', 0.35); env.snd.big();
@@ -105,7 +107,7 @@ export default {
       const st = S[s], L = env.lane(s);
       b.done = true; st.goals++; st.combo = 0; st.netShake = 0.55;
       env.snd.bad();
-      pops.add('GOAL!', b.tx, b.ty - 30, C.miss, 52);
+      pops.add('GOAL!', clamp(b.tx, L.x + 104, L.x + L.w - 104), b.ty - 30, C.miss, 52);
       fx.wave(b.tx, b.ty, 120, C.miss, 0.35, 10);
       fx.edge(L, C.miss, 0.35);
       fx.shake(s, 9, 0.25);
@@ -170,12 +172,21 @@ export default {
       g.lineCap = 'round'; g.lineJoin = 'round';
       g.strokeStyle = 'rgba(5,13,24,.75)'; g.lineWidth = 18;
       g.beginPath(); g.moveTo(G.x, G.y + G.h); g.lineTo(G.x, G.y); g.lineTo(G.x + G.w, G.y); g.lineTo(G.x + G.w, G.y + G.h); g.stroke();
-      g.strokeStyle = '#FFFFFF'; g.lineWidth = 10;
+      const coat = g.createLinearGradient(G.x,G.y,G.x,G.y+G.h);
+      coat.addColorStop(0,'#ffffff'); coat.addColorStop(0.34,'#b2eaff');
+      coat.addColorStop(0.38,'#ffffff'); coat.addColorStop(1,'#71a9ef');
+      g.strokeStyle = coat; g.lineWidth = 12;
       g.stroke();
       g.restore();
     }
 
     function drawSoccerBall(g, x, y, r, rot, gold) {
+      const icon = spr(gold ? 'foot_gold' : 'foot_ball');
+      if (icon) {
+        g.save(); g.translate(x, y); g.rotate(rot);
+        g.shadowColor = gold ? '#ffb000' : '#071028'; g.shadowBlur = gold ? 18 : 6;
+        put(g, icon, 0, 0, r*2); g.restore(); return;
+      }
       g.save(); g.translate(x, y);
       if (gold) {
         g.shadowColor = '#FACC15'; g.shadowBlur = r * 0.9;
@@ -214,7 +225,12 @@ export default {
       g.restore();
     }
 
-    function drawGlove(g, x, y, col) {
+    function drawGlove(g, x, y, col, flip) {
+      const icon = spr(col === PCOL.p1 ? 'mitt_blue' : 'mitt_red');
+      if (icon) {
+        g.save(); g.translate(x,y); g.scale(flip ? -1 : 1,1); g.rotate(-0.14);
+        put(g, icon, 0, 0, 82); g.restore(); return;
+      }
       g.save(); g.translate(x, y);
       g.shadowColor = col; g.shadowBlur = 14;
       g.fillStyle = col; g.strokeStyle = '#FFFFFF'; g.lineWidth = 4;
@@ -231,12 +247,20 @@ export default {
         const L = env.lane(s), st = S[s], G = laneGoal(L);
         g.save(); g.beginPath(); g.rect(L.x, L.y, L.w, L.h); g.clip();
         const o = fx.off(s); g.translate(o.x, o.y);
+        const scene = spr('card_keeper');
+        if (scene) {
+          g.save();
+          const width = L.h * scene.width / scene.height;
+          g.globalAlpha = CAM.on ? 0.10 : 0.44;
+          g.drawImage(scene, L.x + (L.w - width) / 2, L.y, width, L.h);
+          g.restore();
+        }
         drawGoalpost(g, L, G, st.netShake);
 
         const m = env.present(s) ? env.map(s) : null;
         if (m) {
           skeleton(g, m.P, PCOL[s], { alpha: 0.85, flash: st.flash });
-          for (const gp of guardPoints(m.P)) if (gp.hand) drawGlove(g, gp.x, gp.y, PCOL[s]);
+          for (const gp of guardPoints(m.P)) if (gp.hand) drawGlove(g, gp.x, gp.y, PCOL[s], gp.flip);
         } else {
           txt(g, '골대 앞에 서 주세요', L.x + L.w / 2, L.y + L.h / 2, { size: 28, color: C.muted, align: 'center' });
         }

@@ -25,7 +25,7 @@ const MUSIC_MAP = { bubble: 'jumprace', keeper: 'break' };
 
 const GAMES = GAME_IDS ? GAME_IDS.map(id => ALL_GAMES.find(G => G.id === id)).filter(Boolean) : ALL_GAMES;
 const ANIMALS = ['호랑이', '토끼', '곰', '용', '여우', '펭귄', '사자', '고래', '부엉이', '치타'];
-const VERSION = '0.2.7';
+const VERSION = '0.2.8';
 const RESULT_S = 5;
 const SPIN_S = 2.6;
 
@@ -421,6 +421,21 @@ function drawPosterCard(G, held, center) {
   if (!center) { rr(g, -5, -5, CW + 10, CH + 10, 26); g.fillStyle = 'rgba(4,12,24,.38)'; g.fill(); }
 }
 function cardHero(id, t, on) {
+  const wave = on ? Math.sin(t * 2.7) : 0;
+  if (id === 'bubble') {
+    put(g, spr('orb_pink'), 265, 58 + wave * 9, 74);
+    put(g, spr('orb_blue'), 329, 116 - wave * 9, 84);
+    put(g, spr('orb_star'), 291, 95 + wave * 5, 100 + wave * 5);
+    put(g, spr('orb_blue'), 342, 44 - wave * 8, 35);
+    return;
+  }
+  if (id === 'keeper') {
+    g.save(); g.translate(316, 80 + wave * 4); g.rotate(0.38 + wave * 0.12);
+    put(g, spr('mitt_blue'), 0, 0, 108); g.restore();
+    g.save(); g.translate(271, 104 - wave * 9); g.rotate(on ? t * 1.3 : 0);
+    put(g, spr('foot_ball'), 0, 0, 96); g.restore();
+    return;
+  }
   const s = on ? 1 : 0;
   if (id === 'break') {
     const hit = on ? Math.max(0, 1 - (t % 1.6) / 0.35) : 0;
@@ -438,7 +453,8 @@ function cardHero(id, t, on) {
   }
 }
 function drawCard(G, i, held, center) {
-  if (G.id === 'bubble' || G.id === 'keeper') { drawPosterCard(G, held, center); return; }
+  if ((G.id === 'bubble' || G.id === 'keeper') && !(spr('card_' + G.id) && spr('title_' + G.id) &&
+      (G.id === 'bubble' ? spr('orb_star') : spr('foot_ball')))) { drawPosterCard(G, held, center); return; }
   const art = spr('card_' + G.id), logo = spr('title_' + G.id);
   if (art && logo) {
     const col = colOf(G), t = app.t;

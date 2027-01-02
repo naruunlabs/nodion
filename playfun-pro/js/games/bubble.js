@@ -1,5 +1,7 @@
 
 
+import { spr, put } from '../sprites.js';
+import { CAM } from '../ui.js';
 import { C, base, PCOL, txt, skeleton, hudBar, helpRow, laneBg, fmtTime, glass, clamp, lerp, Pops, Shards, FX } from '../ui.js';
 import { CAM_W, CAM_H } from '../pose.js';
 
@@ -187,6 +189,20 @@ export default {
       const wobbleX = 1 + Math.sin(it.age * 5.2 + it.ph) * 0.05 + (it.pulse > 0 ? 0.16 : 0);
       const wobbleY = 1 - Math.sin(it.age * 5.2 + it.ph) * 0.05 + (it.pulse > 0 ? 0.16 : 0);
       g.translate(X, Y); g.scale(wobbleX, wobbleY);
+      const asset = it.kind === 'gold' ? 'orb_star' : it.kind === 'bomb' ? 'orb_bomb' :
+        it.kind === 'mega' ? 'orb_pink' : (it.col.name === 'pink' || it.col.name === 'violet') ? 'orb_pink' : 'orb_blue';
+      const icon = spr(asset);
+      if (icon) {
+        if (it.kind === 'mega') {
+          g.shadowColor = '#ffe95b'; g.shadowBlur = 18;
+          put(g, icon, 0, 0, R*2);
+          g.shadowBlur = 0;
+          put(g, spr('star'), 0, 0, R*1.28);
+          txt(g, String(it.hp), 0, 3, { size: 44, w: 900, color: '#241046', align:'center', base:'middle' });
+          txt(g, '연타!', 0, -R*0.66, { size: 22, w: 900, color:'#fff', align:'center', base:'middle' });
+        } else put(g, icon, 0, 0, R*2);
+        g.restore(); return;
+      }
 
       if (it.kind === 'bomb') {
 
@@ -262,6 +278,14 @@ export default {
         const L = env.lane(s), st = S[s], M = toScr(s);
         g.save(); g.beginPath(); g.rect(L.x, L.y, L.w, L.h); g.clip();
         laneBg(g, L, fever ? '#581C87' : this.tint);
+        const scene = spr('card_bubble');
+        if (scene) {
+          g.save();
+          const width = L.h * scene.width / scene.height;
+          g.globalAlpha = CAM.on ? 0.10 : 0.44;
+          g.drawImage(scene, L.x + (L.w - width) / 2, L.y, width, L.h);
+          g.restore();
+        }
         const o = fx.off(s); g.translate(o.x, o.y);
         const m = env.present(s) ? env.map(s) : null;
         if (m) {

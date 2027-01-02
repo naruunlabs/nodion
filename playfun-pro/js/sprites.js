@@ -1,6 +1,7 @@
 
 
-const NAMES = ['log', 'bat0', 'bat1', 'bat2', 'rock', 'gem', 'bush', 'car', 'car2', 'finish', 'title_escape', 'title_jumprace', 'board', 'wall', 'title_break', 'title_wall', 'card_break', 'card_jumprace', 'card_wall', 'card_escape',
+const NAMES = ['card_bubble','title_bubble','orb_blue','orb_pink','orb_star','orb_bomb',
+  'card_keeper','title_keeper','foot_ball','foot_gold','mitt_blue','mitt_red', 'log', 'bat0', 'bat1', 'bat2', 'rock', 'gem', 'bush', 'car', 'car2', 'finish', 'title_escape', 'title_jumprace', 'board', 'wall', 'title_break', 'title_wall', 'card_break', 'card_jumprace', 'card_wall', 'card_escape',
   'num', 'w_win', 'w_goal', 'w_pass', 'w_streak', 'w_draw', 'w_end', 'w_go', 'w_miss', 'w_new', 'plank', 'star', 'trophy', 'bricks', 'plate_p1', 'plate_p2', 'plate_time', 'road'];
 const IMG = {};
 for (const n of NAMES) {
